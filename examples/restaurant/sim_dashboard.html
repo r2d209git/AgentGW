@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACI 실시간 시뮬레이션</title>
+<style>
+:root{--ink:#16181d;--mute:#5d6470;--line:#e3e1db;--paper:#f7f5f0;--card:#fff;
+--ok:#1d7a4a;--okbg:#e5f4ec;--bad:#b4232c;--badbg:#fbe8e9;--skip:#8a6d12;--skipbg:#fbf3dc;
+--a:#2459c9;--b:#b2541a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+color:var(--ink);background:var(--paper)}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:14px 24px;
+background:var(--ink);color:#fff;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;letter-spacing:-.01em}
+header .meta{color:#aab0bb;font-size:12px}
+header .sp{flex:1}
+header a{color:#9cc2ff}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);
+border-radius:6px;padding:4px 10px;cursor:pointer;transition:background .15s,transform .05s}
+button:hover{background:#f0eee8}button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+header button{background:#2b2f37;color:#fff;border-color:#3b404a}
+header button:hover{background:#3b404a}
+header button.on{background:#c43b3b;border-color:#c43b3b}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:20px;padding:20px 24px}
+@media (max-width:1100px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+section h2{font-size:13px;letter-spacing:.04em;color:var(--mute);margin:0 0 12px}
+.agents{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.agents{grid-template-columns:1fr}}
+.agent{border-top:4px solid var(--a);padding-top:10px}.agent.b{border-top-color:var(--b)}
+.agent h3{margin:0 0 2px;font-size:15px}.agent .sub{color:var(--mute);font-size:12px;word-break:break-all}
+.tot{display:flex;gap:14px;margin:10px 0;align-items:center;font-variant-numeric:tabular-nums}
+.tot b{font-size:22px;display:block;line-height:1.1}
+.tot .p b{color:var(--ok)}.tot .f b{color:var(--bad)}.tot .s b{color:var(--skip)}
+.tot span{font-size:11px;color:var(--mute)}
+.tot button{margin-left:auto;font-size:12px}
+.scn{width:100%;border-collapse:collapse;font-size:12.5px}
+.scn th{font-weight:400;color:var(--mute);font-size:11px;text-align:right;padding:0 4px}
+.scn th:first-child{text-align:left}
+.scn td{padding:3px 4px;border-top:1px solid #f0eee8;vertical-align:middle}
+.scn td.n{text-align:right;font-variant-numeric:tabular-nums;width:2.5em}
+.scn td.n.nz{color:var(--bad);font-weight:700}
+.scn button{padding:1px 8px;font-size:12px}
+.feedbar{display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.feed{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
+.r{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:6px;padding:7px 10px;background:#fff}
+.r.fail{border-left-color:var(--bad);background:var(--badbg)}
+.r.skip{border-left-color:var(--skip);background:var(--skipbg)}
+.r .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.t{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+.tag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;color:#fff;background:var(--a)}
+.tag.b{background:var(--b)}
+.badge{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--okbg);color:var(--ok)}
+.fail .badge{background:var(--bad);color:#fff}.skip .badge{background:var(--skip);color:#fff}
+.r .hd .u{color:var(--mute);font-size:12px}.r .hd .ms{margin-left:auto;font-size:11.5px;color:var(--mute)}
+.steps{margin:5px 0 0;padding:0;list-style:none;font-size:12.5px}
+.steps li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:6px;padding:2px 0}
+.steps li .x{font-weight:700}.steps li.ok .x{color:var(--ok)}.steps li.no .x{color:var(--bad)}
+.steps code{font-family:var(--mono);font-size:11.5px;background:#f2f0ea;padding:0 4px;border-radius:3px}
+.steps .note{grid-column:2/4;color:var(--mute);font-size:12px}
+.steps li.no .note{color:var(--bad)}
+.side{display:flex;flex-direction:column;gap:20px;min-width:0}
+.phone{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}
+.msg{border:1px solid var(--line);border-radius:12px;padding:7px 10px;font-size:12.5px;background:#fbfaf7}
+.msg .who{font-size:11px;color:var(--mute)}
+.msg .out{float:right;font-weight:700;font-size:11px}
+.msg .out.approved{color:var(--ok)}.msg .out.denied{color:var(--bad)}.msg .out.pending{color:var(--skip)}
+.dec{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;font-size:12.5px;margin-bottom:6px}
+.dec button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.decs{margin-bottom:12px}
+textarea{width:100%;min-height:220px;font:13px/1.5 var(--mono);border:1px solid var(--line);
+border-radius:6px;padding:10px;resize:vertical;background:#fdfcf9}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--mute)}
+.hint{font-size:12px;color:var(--mute);margin:0 0 10px}
+.hint code{font-family:var(--mono);font-size:11.5px}
+label.chk{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>ACI 실시간 시뮬레이션</h1>
+  <span class="meta" id="gw"></span>
+  <span class="sp"></span>
+  <label class="meta">에이전트별 호출 간격 <input id="iv" type="range" min="0.5" max="15" step="0.5" value="4"> <span id="ivv">4</span>초</label>
+  <button id="pause">일시정지</button>
+  <a id="console" target="_blank" rel="noopener">관리 콘솔 ↗</a>
+</header>
+<main>
+  <div class="side">
+    <section>
+      <h2>에이전트 · 시나리오별 결과</h2>
+      <div class="agents" id="agents"></div>
+    </section>
+    <section>
+      <h2>호출 기록 — 기대한 응답 vs 실제 응답</h2>
+      <div class="feedbar">
+        <label class="chk"><input type="checkbox" id="onlyFail"> 불일치만 보기</label>
+        <label class="chk"><input type="checkbox" id="agA" checked> A</label>
+        <label class="chk"><input type="checkbox" id="agB" checked> B</label>
+      </div>
+      <div class="feed" id="feed"></div>
+    </section>
+  </div>
+  <div class="side">
+    <section>
+      <h2>사용자 폰 — CIBA 승인 요청</h2>
+      <p class="hint">게이트웨이가 만든 승인 문구가 그대로 폰에 표시됩니다. 사용자별로 승인/거부 응답을 바꿀 수 있습니다.</p>
+      <div class="decs" id="decisions"></div>
+      <div class="phone" id="phone"></div>
+    </section>
+    <section>
+      <h2>보완사항 메모</h2>
+      <p class="hint">관찰한 점을 적고 저장하면 <code id="notesPath">var/sim-notes.md</code> 에 남습니다.</p>
+      <textarea id="notes" placeholder="예) B의 한도 초과 거부 때 남은 한도가 콘솔 이벤트에 안 보임 → 표시 필요"></textarea>
+      <div class="row"><button id="save">저장</button><span id="saved"></span></div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+// public mode: the token arrives in the URL fragment (never sent to the server), kept per tab
+const hashToken = new URLSearchParams(location.hash.slice(1)).get("t");
+if (hashToken) { sessionStorage.setItem("simToken", hashToken); history.replaceState(null, "", location.pathname); }
+const AUTH = {"x-sim-token": sessionStorage.getItem("simToken") || ""};
+const get = (url) => fetch(url, {headers: AUTH}).then(r => { if (r.status === 401) throw new Error("token"); return r.json(); });
+const post = (url, body) => fetch(url, {method: "POST", headers: {...AUTH, "content-type": "application/json", "x-sim": "1"}, body: JSON.stringify(body)}).then(r => r.json());
+const hms = (t) => new Date(t * 1000).toLocaleTimeString("ko-KR", {hour12: false});
+const USERS = ["user-a1", "user-a2", "user-a3", "user-b1", "user-b2-deny"];
+let since = 0, paused = false, results = [];
+
+function agentCard(a) {
+  const isB = a.name === "bargain-b";
+  const card = el("div", "agent" + (isB ? " b" : ""));
+  card.append(el("h3", null, a.label), el("div", "sub", a.name + " · 사용자 " + a.users.join(", ")),
+    el("div", "sub", "키 디렉터리 " + a.directory));
+  const sum = {pass: 0, fail: 0, skip: 0};
+  for (const s of a.scenarios) for (const k in sum) sum[k] += s[k];
+  const tot = el("div", "tot");
+  for (const [k, cls, lab] of [["pass", "p", "기대대로"], ["fail", "f", "불일치"], ["skip", "s", "건너뜀"]]) {
+    const d = el("div", cls); d.append(el("b", null, sum[k]), el("span", null, lab)); tot.append(d);
+  }
+  const tg = el("button", null, a.enabled ? "이 에이전트 멈춤" : "이 에이전트 재개");
+  tg.onclick = () => post("/api/control", {agent: a.name, enabled: !a.enabled}).then(poll);
+  tot.append(tg);
+  card.append(tot);
+  const t = el("table", "scn");
+  const head = el("tr");
+  head.append(el("th", null, "시나리오"), el("th", null, "✓"), el("th", null, "✗"), el("th", null, "skip"), el("th"));
+  t.append(head);
+  for (const s of a.scenarios) {
+    const tr = el("tr");
+    const run = el("button", null, "실행"); run.title = "이 시나리오를 지금 한 번 실행";
+    run.onclick = () => { run.disabled = true; post("/api/run", {agent: a.name, scenario: s.key}).finally(() => { run.disabled = false; poll(); }); };
+    const cell = el("td"); cell.append(run);
+    tr.append(el("td", null, s.title), el("td", "n", s.pass), el("td", "n" + (s.fail ? " nz" : ""), s.fail), el("td", "n", s.skip), cell);
+    t.append(tr);
+  }
+  card.append(t);
+  if (!isB) card.append(el("div", "sub", "보유 중인 예약 " + a.held + "건 (취소 시나리오가 사용)"));
+  return card;
+}
+
+function resultCard(r) {
+  const isB = r.agent === "bargain-b";
+  const state = r.skipped ? "skip" : (r.ok ? "pass" : "fail");
+  const card = el("div", "r " + state);
+  const hd = el("div", "hd");
+  hd.append(el("span", "t", hms(r.started) + " #" + r.seq), el("span", "tag" + (isB ? " b" : ""), isB ? "B" : "A"),
+    el("b", null, r.title), el("span", "badge", r.skipped ? "건너뜀" : (r.ok ? "기대대로" : "불일치")),
+    el("span", "u", r.user), el("span", "ms", r.ms + " ms"));
+  card.append(hd);
+  const ul = el("ul", "steps");
+  if (r.skipped) ul.append(el("li", null, "· " + r.skipped));
+  for (const s of r.steps) {
+    const li = el("li", s.ok ? "ok" : "no");
+    const mid = el("span");
+    mid.append(document.createTextNode(s.label + "  "), el("code", null, "기대 " + s.expect),
+      document.createTextNode(" → "), el("code", null, "실제 " + s.status + " " + (s.error || "OK")));
+    li.append(el("span", "x", s.ok ? "✓" : "✗"), mid, el("span", "t", s.ms + "ms"));
+    if (s.note) li.append(el("span", "note", s.note));
+    ul.append(li);
+  }
+  card.append(ul);
+  return card;
+}
+
+function renderFeed() {
+  const onlyFail = $("onlyFail").checked, showA = $("agA").checked, showB = $("agB").checked;
+  const feed = $("feed"); feed.replaceChildren();
+  for (const r of results) {
+    const isB = r.agent === "bargain-b";
+    if (onlyFail && (r.ok || r.skipped)) continue;
+    if ((isB && !showB) || (!isB && !showA)) continue;
+    feed.append(resultCard(r));
+  }
+}
+
+async function poll() {
+  try {
+    const s = await get("/api/state?since=" + since);
+    paused = s.paused;
+    $("pause").textContent = paused ? "재개" : "일시정지";
+    $("pause").classList.toggle("on", paused);
+    $("gw").textContent = "게이트웨이 " + s.gateway + (paused ? " · 일시정지됨" : " · 실행 중");
+    $("console").href = location.protocol + "//" + location.hostname + ":" + s.console_port + "/admin/";
+    $("console").textContent = "관리 콘솔 (:" + s.console_port + ") ↗";
+    if (document.activeElement !== $("iv")) { $("iv").value = s.interval_s; $("ivv").textContent = s.interval_s; }
+    $("agents").replaceChildren(...s.agents.map(agentCard));
+    if (s.results.length) { results = s.results.concat(results).slice(0, 300); since = s.seq; renderFeed(); }
+  } catch (e) { $("gw").textContent = e.message === "token" ? "접속 토큰 필요 — 주소 끝에 #t=<토큰> 을 붙여 여세요" : "시뮬레이터 응답 없음"; }
+}
+
+async function pollPhone() {
+  try {
+    const p = await get("/api/phone");
+    const rows = USERS.map(u => {
+      const cur = p.control.user_decisions[u] || p.control.decision;
+      const row = el("div", "dec"); row.append(el("span", null, u));
+      for (const [d, lab] of [["approve", "승인"], ["deny", "거부"]]) {
+        const b = el("button", cur === d ? "sel" : null, lab);
+        b.onclick = () => post("/api/phone", {user: u, decision: d}).then(pollPhone);
+        row.append(b);
+      }
+      return row;
+    });
+    $("decisions").replaceChildren(...rows);
+    $("phone").replaceChildren(...p.requests.map(r => {
+      const out = r.outcome || "pending";
+      const m = el("div", "msg");
+      m.append(el("span", "out " + out, {approved: "승인됨", denied: "거부됨", pending: "대기"}[out]),
+        el("div", "who", r.login_hint + " · " + hms(r.at)), el("div", null, r.binding_message || "(문구 없음)"));
+      return m;
+    }));
+  } catch (e) { /* mock AS not reachable yet */ }
+}
+
+$("pause").onclick = () => post("/api/control", {paused: !paused}).then(poll);
+$("iv").oninput = () => { $("ivv").textContent = $("iv").value; };
+$("iv").onchange = () => post("/api/control", {interval_s: Number($("iv").value)});
+for (const id of ["onlyFail", "agA", "agB"]) $(id).onchange = renderFeed;
+$("save").onclick = () => post("/api/notes", {text: $("notes").value}).then(r => {
+  $("saved").textContent = r.saved != null ? "저장됨 " + new Date().toLocaleTimeString("ko-KR", {hour12: false}) : "저장 실패";
+});
+get("/api/notes").then(n => { $("notes").value = n.text; $("notesPath").textContent = n.path; });
+poll(); pollPhone();
+setInterval(poll, 1500); setInterval(pollPhone, 2500);
+</script>
+</body>
+</html>

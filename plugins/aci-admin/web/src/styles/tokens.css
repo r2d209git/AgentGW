@@ -1,0 +1,140 @@
+/*
+ * Design tokens — Swiss/International operations console.
+ * Ink on paper, a strict 4px grid, hairline rules instead of boxes, and colour
+ * reserved for meaning: ok / warn / danger / info. The only "brand" colour is
+ * the signal used for focus and the current selection.
+ */
+:root {
+  /* self-hosted: Pretendard (Hangul + Latin, variable) and JetBrains Mono for ids, hashes, figures */
+  --font-sans: 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic',
+    'Noto Sans KR', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'D2Coding',
+    monospace;
+
+  /* type scale (1.25) */
+  --fs-xs: 0.6875rem;
+  --fs-sm: 0.75rem;
+  --fs-md: 0.8125rem;
+  --fs-base: 0.875rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.875rem;
+  --fs-kpi: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+
+  --lh-tight: 1.15;
+  --lh-base: 1.5;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --rail-w: 216px;
+  --radius: 2px;
+  --rule: 1px;
+
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* light (paper) */
+  --c-bg: #f6f5f1;
+  --c-surface: #ffffff;
+  --c-surface-2: #efeee9;
+  --c-ink: #121212;
+  --c-ink-2: #4a4a47;
+  --c-ink-3: #77766f;
+  --c-rule: #d9d7cf;
+  --c-rule-strong: #121212;
+
+  --c-signal: #0b4fd6;
+  --c-signal-ink: #ffffff;
+  --c-signal-soft: #e2eaff;
+
+  --c-ok: #10794a;
+  --c-ok-soft: #dff2e8;
+  --c-warn: #9a5b00;
+  --c-warn-soft: #fbeed3;
+  --c-danger: #c21f1f;
+  --c-danger-soft: #fbe1df;
+  --c-info: #3c4a63;
+  --c-info-soft: #e5e9f0;
+
+  --c-add: #e2f4e7;
+  --c-add-ink: #0d5c33;
+  --c-del: #fbe4e2;
+  --c-del-ink: #8c1717;
+
+  --shadow-pop: 0 1px 0 rgba(0, 0, 0, 0.04), 0 12px 32px -8px rgba(0, 0, 0, 0.22);
+  --focus: 0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-signal);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --c-bg: #0f1012;
+    --c-surface: #16171a;
+    --c-surface-2: #1d1f23;
+    --c-ink: #ecebe6;
+    --c-ink-2: #b4b3ad;
+    --c-ink-3: #85847e;
+    --c-rule: #2c2e33;
+    --c-rule-strong: #ecebe6;
+    --c-signal: #7aa5ff;
+    --c-signal-ink: #0b1020;
+    --c-signal-soft: #1b2744;
+    --c-ok: #4cc38a;
+    --c-ok-soft: #10291e;
+    --c-warn: #f0b44c;
+    --c-warn-soft: #2e2310;
+    --c-danger: #ff6b63;
+    --c-danger-soft: #34171a;
+    --c-info: #a9b6cc;
+    --c-info-soft: #1e232c;
+    --c-add: #11291b;
+    --c-add-ink: #7fd9a3;
+    --c-del: #33161a;
+    --c-del-ink: #ff9d97;
+    --shadow-pop: 0 1px 0 rgba(255, 255, 255, 0.03), 0 16px 40px -8px rgba(0, 0, 0, 0.7);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --c-bg: #0f1012;
+  --c-surface: #16171a;
+  --c-surface-2: #1d1f23;
+  --c-ink: #ecebe6;
+  --c-ink-2: #b4b3ad;
+  --c-ink-3: #85847e;
+  --c-rule: #2c2e33;
+  --c-rule-strong: #ecebe6;
+  --c-signal: #7aa5ff;
+  --c-signal-ink: #0b1020;
+  --c-signal-soft: #1b2744;
+  --c-ok: #4cc38a;
+  --c-ok-soft: #10291e;
+  --c-warn: #f0b44c;
+  --c-warn-soft: #2e2310;
+  --c-danger: #ff6b63;
+  --c-danger-soft: #34171a;
+  --c-info: #a9b6cc;
+  --c-info-soft: #1e232c;
+  --c-add: #11291b;
+  --c-add-ink: #7fd9a3;
+  --c-del: #33161a;
+  --c-del-ink: #ff9d97;
+  --shadow-pop: 0 1px 0 rgba(255, 255, 255, 0.03), 0 16px 40px -8px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+  }
+}

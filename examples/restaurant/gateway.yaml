@@ -1,0 +1,95 @@
+# ACI gateway config for the local restaurant demo (DEV ONLY: see `dev:` flags at the bottom).
+# Relative paths are resolved against this file's directory.
+public_base_url: "http://127.0.0.1:8000"     # resource (token audience) = public_base_url + mcp_path
+mcp_path: "/mcp"
+service:
+  name: "예시레스토랑"
+  operator: "restaurant.example"
+  terms: "https://restaurant.example/aci-terms"
+upstream: { type: rest, base_url: "http://127.0.0.1:9000", timeout_s: 10 }
+authorization:
+  authorization_servers: ["https://dev-as.restaurant.example"]
+  issuer: "https://dev-as.restaurant.example"
+  jwks_file: "keys/as-public.jwks.json"
+  algs: ["EdDSA", "ES256"]
+  require_dpop: true          # mutating tools need a DPoP-bound token (RFC 9449)
+  dpop_max_age_s: 60
+  ciba:                       # step-up for scopes with step_up: ciba (mock AS: mock_as.py :9200)
+    endpoint: "http://127.0.0.1:9200/bc-authorize"
+    token_endpoint: "http://127.0.0.1:9200/token"
+    client_id: "aci-gateway-dev"
+    poll_interval_s: 1
+    timeout_s: 30
+    max_per_minute: 5         # anti-fatigue: approval pushes per user per minute (1 pending max)
+  scopes:
+    "aci:read": { risk: low }
+    "aci:reserve": { risk: medium, consent: per-session }
+    "aci:purchase": { risk: high, consent: per-transaction, step_up: ciba }
+    "aci:cancel": { risk: medium, consent: per-transaction }
+agents:
+  registered_only: true
+  allowed_directories:
+    - "http://127.0.0.1:9100/.well-known/http-message-signatures-directory"
+    # demo-only negative cases: listed, but their responses carry no valid directory signature
+    - "http://127.0.0.1:9100/unsigned/.well-known/http-message-signatures-directory"
+    - "http://127.0.0.1:9100/foreign/.well-known/http-message-signatures-directory"
+    # second agent used by run_sim.sh (+ its unsigned negative case)
+    - "http://127.0.0.1:9110/b/.well-known/http-message-signatures-directory"
+    - "http://127.0.0.1:9110/b/unsigned/.well-known/http-message-signatures-directory"
+directory:                    # Phase 3: a directory key is trusted only if the directory RESPONSE
+  require_signed_response: true   # is signed with that key (draft-meunier directory signatures)
+  max_signature_validity_s: 86400 # reject directory signatures valid for longer (expires - created)
+signature: { max_age_s: 60, require_nonce: true }
+limits: { rpm_per_agent: 600, rpm_per_user: 30 }
+metering:
+  db_path: "var/aci.db"
+  price_krw: { "aci:read": 0, "aci:reserve": 50, "aci:purchase": 50, "aci:cancel": 0 }
+receipts: { signing_key_file: "keys/receipt.jwk.json", retention_days: 1825 }
+idempotency: { ttl_s: 86400, denied_ttl_s: 600, max_keys_per_user: 1000 }
+state: { backend: memory }    # use { backend: redis, redis_url: ... } for multiple workers
+tools:
+  reservation.search:
+    scope: "aci:read"
+    title: "예약 가능 시간 조회"
+    description: "Find available reservation slots for a date and party size."
+    input_schema:
+      type: object
+      properties:
+        date: { type: string, description: "YYYY-MM-DD" }
+        party_size: { type: integer, minimum: 1 }
+      required: [date]
+    rest: { method: GET, path: "/reservations/availability" }
+  reservation.create:
+    scope: "aci:purchase"
+    title: "예약 생성 (예약금 결제)"
+    description: "Create a reservation and pay the deposit."
+    mutating: true
+    amount: { value: "/deposit", currency_const: "KRW" }
+    action: "pay_deposit"       # matched against authorization_details[].actions
+    # CIBA binding_message shown on the user's phone; rendered by the gateway from validated args
+    approval_message: "{service} {date} {time} {party_size}명, 예약금 {deposit:,}원 결제"
+    result: "/status"
+    input_schema:
+      type: object
+      properties:
+        date: { type: string }
+        time: { type: string, description: "HH:MM" }
+        party_size: { type: integer, minimum: 1 }
+        name: { type: string }
+        deposit: { type: integer, minimum: 0, description: "KRW" }
+      required: [date, time, party_size, name, deposit]
+    rest: { method: POST, path: "/reservations" }
+  reservation.cancel:
+    scope: "aci:cancel"
+    title: "예약 취소"
+    description: "Cancel a reservation by id."
+    mutating: true
+    result: "/status"
+    input_schema:
+      type: object
+      properties: { reservation_id: { type: string } }
+      required: [reservation_id]
+    rest: { method: DELETE, path: "/reservations/{reservation_id}" }
+dev:
+  allow_insecure_http: true    # demo agent directory is served over plain http on localhost
+  allow_private_ips: true      # ...and on 127.0.0.1 — NEVER enable these in production

@@ -1,0 +1,39 @@
+# Private access notes (URLs, tokens) — never commit
+접속방법.md
+
+# Runtime state, logs, dev keys
+var/
+keys/
+*.log
+*.db
+*.db-*
+*.pid
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# Rust
+target/
+
+# Node
+node_modules/
+coverage/
+
+# Local tool state
+.megamemory/
+.memsearch/
+.claude/
+.codegraph/
+*.tsbuildinfo
+
+# Generated per machine (contains admin token digests)
+examples/restaurant/gateway.admin.yaml
+.env.local

@@ -1,0 +1,4 @@
+# Generated dev keys and runtime state — never commit
+keys/
+var/
+*.log
