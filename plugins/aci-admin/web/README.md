@@ -1,37 +1,39 @@
-# aci-admin web (관리 콘솔 SPA)
+**English** | [한국어](README.ko.md)
 
-ACI 게이트웨이 관리 콘솔의 프런트엔드입니다. React 19, TypeScript strict, Vite, TanStack Query, React Router로 만들었습니다.
-빌드 결과는 `../src/aci_admin/static/`에 나가고, admin 플러그인이 이를 `/admin/`에서 서빙합니다.
+# aci-admin web (admin console SPA)
 
-## 명령
+Front end of the ACI gateway admin console, built with React 19, strict TypeScript, Vite, TanStack Query and React Router.
+The build goes to `../src/aci_admin/static/`, and the admin plugin serves it at `/admin/`.
 
-| 명령 | 내용 |
+## Commands
+
+| Command | What it does |
 |---|---|
-| `pnpm install` | 의존성 설치 |
-| `pnpm dev` | 개발 서버. `/admin/api`와 `/metrics`를 `ACI_ADMIN_TARGET`(기본 `http://127.0.0.1:9101`)으로 프록시 |
-| `pnpm dev:mock` | 백엔드 없이 메모리 mock으로 실행. 토큰 `viewer`는 viewer 역할, 그 밖의 값은 editor 역할 |
-| `pnpm test` | Vitest + Testing Library (`pnpm test -- --coverage`로 커버리지 확인) |
+| `pnpm install` | Install dependencies |
+| `pnpm dev` | Dev server. Proxies `/admin/api` and `/metrics` to `ACI_ADMIN_TARGET` (default `http://127.0.0.1:9101`) |
+| `pnpm dev:mock` | Runs on an in-memory mock with no backend. Token `viewer` gets the viewer role; any other value gets editor |
+| `pnpm test` | Vitest + Testing Library (`pnpm test -- --coverage` for coverage) |
 | `pnpm typecheck` | `tsc -b` |
-| `pnpm build` | 타입 검사 후 `../src/aci_admin/static/`로 빌드 (mock은 번들에서 빠짐) |
+| `pnpm build` | Type-checks, then builds into `../src/aci_admin/static/` (the mock is left out of the bundle) |
 
-## 실제 API로 확인하기
+## Trying it against the real API
 
 ```sh
 cd examples/restaurant && ./run_demo.sh --admin
-# http://127.0.0.1:9101/admin/ 접속, 토큰은 examples/restaurant/var/admin-tokens.txt
+# open http://127.0.0.1:9101/admin/; tokens are in examples/restaurant/var/admin-tokens.txt
 ```
 
-콘솔에서 저장한 설정은 `examples/restaurant/gateway.admin.yaml`(생성된 사본)에 기록됩니다.
+Settings saved in the console are written to `examples/restaurant/gateway.admin.yaml` (a generated copy).
 
-## 구조
+## Layout
 
-- `src/api/`: 타입(`types.ts`), HTTP 클라이언트(`client.ts`), 서버 응답 정규화(`normalize.ts`), mock(`mock.ts`), 쿼리 훅
-- `src/pages/`: 개요, 트래픽, 이벤트, 영수증, 에이전트, 설정(`config/`), 이력·감사
-- `src/lib/`: 경로 조작, 포맷, diff, CSV, JSON Schema 해석, 테마
+- `src/api/`: types (`types.ts`), HTTP client (`client.ts`), server response normalization (`normalize.ts`), mock (`mock.ts`), query hooks
+- `src/pages/`: overview, traffic, events, receipts, agents, config (`config/`), history and audit
+- `src/lib/`: path helpers, formatting, diff, CSV, JSON Schema resolution, theme, auto refresh
 
-## 보안 원칙
+## Security rules
 
-- 토큰은 sessionStorage에만 두고, 쿠키를 쓰지 않습니다(`credentials: 'omit'`).
-- 서버 문자열은 텍스트로만 렌더링합니다. `dangerouslySetInnerHTML`을 쓰지 않습니다.
-- CSP가 `'self'`만 허용하므로 인라인 스크립트, 외부 폰트, CDN을 쓰지 않습니다.
-- CSV 내보내기는 수식 주입(`=`, `+`, `-`, `@`)을 막습니다.
+- The token lives only in sessionStorage; no cookies are used (`credentials: 'omit'`).
+- Server strings are rendered as text only. `dangerouslySetInnerHTML` is never used.
+- The CSP allows only `'self'`, so there are no inline scripts, external fonts or CDNs (fonts are bundled).
+- CSV export guards against formula injection (`=`, `+`, `-`, `@`).

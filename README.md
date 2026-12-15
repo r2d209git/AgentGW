@@ -4,7 +4,7 @@
 
 **Let AI agents use your service on a user's behalf — safely, with the user in control and every call on record.**
 
-📄 Read the proposal: **[agent-connect-interface.html](https://r2d209git.github.io/ACI/agent-connect-interface.html)** ([source](agent-connect-interface.html))
+📄 Read the proposal: **[agent-connect-interface.en.html](https://r2d209git.github.io/ACI/agent-connect-interface.en.html)** ([source](agent-connect-interface.en.html) · [한국어](https://r2d209git.github.io/ACI/agent-connect-interface.html))
 
 ---
 
@@ -154,10 +154,10 @@ bash examples/restaurant/run_demo.sh --admin    # same, with the console at http
 
 | Document | Contents |
 |---|---|
-| [Proposal v0.3](https://r2d209git.github.io/ACI/agent-connect-interface.html) | The specification. Start with ch. 17 (stack & flows), 18 (install), 19 (integration) |
+| [Proposal v0.3](https://r2d209git.github.io/ACI/agent-connect-interface.en.html) ([한국어](https://r2d209git.github.io/ACI/agent-connect-interface.html)) | The specification. Start with ch. 17 (stack & flows), 18 (install), 19 (integration) |
 | [`gateway/README.md`](gateway/README.md) | All gateway settings, endpoints, observability, plugin interface |
 | [`plugins/aci-admin/README.md`](plugins/aci-admin/README.md) | Admin console: install, tokens, security |
 | [`docs/design/`](docs/design) | Implementation contracts: gateway architecture, admin console |
 | [`docs/reviews/`](docs/reviews) | Security review reports and fix verification |
 
-Most documents other than this README are written in Korean.
+The proposal and all READMEs have English and Korean versions; design and review documents under `docs/` are in Korean.
