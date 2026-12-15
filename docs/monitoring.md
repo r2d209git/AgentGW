@@ -6,7 +6,7 @@ The admin console is optional. If your team already runs Prometheus, Grafana or 
 
 ```mermaid
 flowchart LR
-  GW["ACI gateway"]
+  GW["AgentGW"]
   M["/metrics<br/>(Prometheus text)"]
   E["/admin/api/events<br/>(JSON, needs agentgw-admin)"]
   DB[("var/agentgw.db<br/>usage table")]
@@ -322,4 +322,4 @@ output {
 
 - [`gateway/README.md`](../gateway/README.md): every gateway setting, including `observability:`
 - [`plugins/agentgw-admin/README.md`](../plugins/agentgw-admin/README.md): admin console, tokens, TLS
-- [Proposal ch. 19-D](https://r2d209git.github.io/ACI/agent-connect-interface.html?lang=en#integrate): summary of operations and monitoring
+- [Proposal ch. 19-D](https://r2d209git.github.io/AgentGW/agent-connect-interface.html?lang=en#integrate): summary of operations and monitoring

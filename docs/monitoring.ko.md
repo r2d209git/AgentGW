@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart LR
-  GW["ACI 게이트웨이"]
+  GW["AgentGW"]
   M["/metrics<br/>(Prometheus 텍스트)"]
   E["/admin/api/events<br/>(JSON, agentgw-admin 필요)"]
   DB[("var/agentgw.db<br/>usage 테이블")]
@@ -322,4 +322,4 @@ output {
 
 - [`gateway/README.ko.md`](../gateway/README.ko.md): `observability:`를 포함한 게이트웨이 전체 설정
 - [`plugins/agentgw-admin/README.ko.md`](../plugins/agentgw-admin/README.ko.md): 관리 콘솔, 토큰, TLS
-- [제안서 19장 D](https://r2d209git.github.io/ACI/agent-connect-interface.ko.html?lang=ko#integrate): 운영·모니터링 요약
+- [제안서 19장 D](https://r2d209git.github.io/AgentGW/agent-connect-interface.ko.html?lang=ko#integrate): 운영·모니터링 요약
