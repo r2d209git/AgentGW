@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import aci_core
+import agentgw_core
 import httpx
 import pytest
 
-from aci_gateway import errors
-from aci_gateway.identity import directory_origin, parse_signature_agent, select_label
-from aci_gateway.pipeline import normalize_authority
+from agentgw import errors
+from agentgw.identity import directory_origin, parse_signature_agent, select_label
+from agentgw.pipeline import normalize_authority
 from conftest import DIRECTORY_URL, Env, MakeEnv, jwks_of
 
 PING = b'{"jsonrpc":"2.0","id":1,"method":"ping"}'
@@ -135,11 +135,11 @@ async def test_foreign_authority_rejected(env: Env) -> None:
 
 async def test_dictionary_signature_agent(env: Env) -> None:
     headers = {"signature-agent": f'sig1="{DIRECTORY_URL}"',
-               "content-digest": aci_core.content_digest(PING),
+               "content-digest": agentgw_core.content_digest(PING),
                "authorization": f"Bearer {env.token()}"}
     comps = ["@method", "@authority", "@path", "signature-agent", "authorization",
              "content-digest"]
-    si, sig = aci_core.sign_http_signature(
+    si, sig = agentgw_core.sign_http_signature(
         "POST", "api.example.co.kr", "/mcp", None, headers, comps, env.keys.agent,
         int(env.clock.now), None, "n-dict", "web-bot-auth",
     )

@@ -1,4 +1,4 @@
-# ACI gateway config for the local restaurant demo (DEV ONLY: see `dev:` flags at the bottom).
+# AgentGW config for the local restaurant demo (DEV ONLY: see `dev:` flags at the bottom).
 # Relative paths are resolved against this file's directory.
 public_base_url: "http://127.0.0.1:8000"     # resource (token audience) = public_base_url + mcp_path
 mcp_path: "/mcp"
@@ -17,7 +17,7 @@ authorization:
   ciba:                       # step-up for scopes with step_up: ciba (mock AS: mock_as.py :9200)
     endpoint: "http://127.0.0.1:9200/bc-authorize"
     token_endpoint: "http://127.0.0.1:9200/token"
-    client_id: "aci-gateway-dev"
+    client_id: "agentgw-dev"
     poll_interval_s: 1
     timeout_s: 30
     max_per_minute: 5         # anti-fatigue: approval pushes per user per minute (1 pending max)
@@ -42,7 +42,7 @@ directory:                    # Phase 3: a directory key is trusted only if the 
 signature: { max_age_s: 60, require_nonce: true }
 limits: { rpm_per_agent: 600, rpm_per_user: 30 }
 metering:
-  db_path: "var/aci.db"
+  db_path: "var/agentgw.db"
   price_krw: { "aci:read": 0, "aci:reserve": 50, "aci:purchase": 50, "aci:cancel": 0 }
 receipts: { signing_key_file: "keys/receipt.jwk.json", retention_days: 1825 }
 idempotency: { ttl_s: 86400, denied_ttl_s: 600, max_keys_per_user: 1000 }

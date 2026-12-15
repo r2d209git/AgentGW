@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from aci_gateway.config import MeteringConfig
-from aci_gateway.metering import STATUS_DENIED, STATUS_OK, UsageMeter
-from aci_gateway.storage import Database, ReceiptRow, UsageRecord
+from agentgw.config import MeteringConfig
+from agentgw.metering import STATUS_DENIED, STATUS_OK, UsageMeter
+from agentgw.storage import Database, ReceiptRow, UsageRecord
 
 
 def _h(s: str) -> str:
@@ -30,7 +30,7 @@ def _builder(tag: str, seen_threads: set[str] | None = None):  # type: ignore[no
 
 @pytest.fixture(params=["memory", "file"])
 def db(request: pytest.FixtureRequest, tmp_path: Path):  # type: ignore[no-untyped-def]
-    d = Database(":memory:" if request.param == "memory" else tmp_path / "sub" / "aci.db")
+    d = Database(":memory:" if request.param == "memory" else tmp_path / "sub" / "agentgw.db")
     yield d
     d.close()
 
@@ -44,11 +44,11 @@ async def test_concurrent_receipts_form_one_chain(db: Database) -> None:
     for (_, prev_jws, _), (_, _, prev) in zip(stored, stored[1:], strict=False):
         assert prev == _h(prev_jws)  # every link points at its predecessor
     assert db.last_receipt_jws() == stored[-1][1]
-    assert threads and all(t.startswith("aci-sqlite") for t in threads)  # never on the loop thread
+    assert threads and all(t.startswith("agentgw-sqlite") for t in threads)  # never on the loop thread
 
 
 async def test_concurrent_receipts_across_threads_and_loops(tmp_path: Path) -> None:
-    db = Database(tmp_path / "aci.db")
+    db = Database(tmp_path / "agentgw.db")
 
     def worker(n: int) -> None:
         async def run() -> None:
@@ -128,7 +128,7 @@ async def test_unique_prev_rejects_fork(db: Database) -> None:
 
 def test_billing_constants() -> None:
     """R9: classification constants used by tool_call (gateway)."""
-    from aci_gateway.metering import BILLABLE_JSONRPC_CODES, DEFAULT_BILLABLE_HTTP_STATUS
+    from agentgw.metering import BILLABLE_JSONRPC_CODES, DEFAULT_BILLABLE_HTTP_STATUS
 
     assert DEFAULT_BILLABLE_HTTP_STATUS == frozenset({400, 404, 409, 422})
     assert {401, 403, 429, 500}.isdisjoint(DEFAULT_BILLABLE_HTTP_STATUS)
@@ -136,7 +136,7 @@ def test_billing_constants() -> None:
 
 
 async def test_receipt_failed_is_not_billed(db: Database) -> None:
-    from aci_gateway.metering import BILLABLE_STATUSES, STATUS_RECEIPT_FAILED
+    from agentgw.metering import BILLABLE_STATUSES, STATUS_RECEIPT_FAILED
 
     assert STATUS_RECEIPT_FAILED not in BILLABLE_STATUSES
     meter = UsageMeter(MeteringConfig(price_krw={"s": 100}), db, lambda: 1.0)

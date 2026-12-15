@@ -14,11 +14,11 @@ import httpx
 import pytest
 from jsonschema import Draft202012Validator
 
-from aci_gateway import errors
-from aci_gateway.ciba import MAX_POLL_INTERVAL_S, HttpCibaClient
-from aci_gateway.config import CibaConfig
-from aci_gateway.schemas import close_input_schema
-from aci_gateway.upstream.http import bounded_request, request_timeout
+from agentgw import errors
+from agentgw.ciba import MAX_POLL_INTERVAL_S, HttpCibaClient
+from agentgw.config import CibaConfig
+from agentgw.schemas import close_input_schema
+from agentgw.upstream.http import bounded_request, request_timeout
 from conftest import DEFAULT_RAR, Env, MakeEnv, default_upstream
 
 ARGS = {"date": "2026-12-24", "party_size": 2, "deposit": 1000}
@@ -332,7 +332,7 @@ async def test_cancel_before_upstream_releases_key(
 async def test_drain_timeout_cancels_and_keeps_key_in_flight(
     make_env: MakeEnv, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    import aci_gateway.transaction as tx
+    import agentgw.transaction as tx
 
     committed: list[int] = []
     gate, sent = asyncio.Event(), asyncio.Event()

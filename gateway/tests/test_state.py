@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator
 import fakeredis
 import pytest
 
-from aci_gateway.state import (
+from agentgw.state import (
     MemoryStateStore,
     RedisStateStore,
     StateConfig,
@@ -178,7 +178,7 @@ async def test_memory_full_global_map_evicts_only_denied(clock: Clock) -> None:
 
 def test_n3_eviction_never_drops_success() -> None:
     """N3 (ported PoC test_n3_eviction_drops_done_success): success entries survive a full table."""
-    from aci_gateway.state.idem_memory import IdemTable
+    from agentgw.state.idem_memory import IdemTable
 
     table = IdemTable(4)
     ok = StoredResponse(200, (), b'{"result":"bought"}')
@@ -192,7 +192,7 @@ def test_n3_eviction_never_drops_success() -> None:
 
 
 def test_n3_unknown_outcome_and_in_flight_never_evicted() -> None:
-    from aci_gateway.state.idem_memory import IdemTable
+    from agentgw.state.idem_memory import IdemTable
 
     table = IdemTable(2)
     table.begin("u", "fp", 1e9, "a", 1000, 0)
@@ -204,7 +204,7 @@ def test_n3_unknown_outcome_and_in_flight_never_evicted() -> None:
 
 
 def test_n3_incremental_expiry_and_heap_compaction() -> None:
-    from aci_gateway.state.idem_memory import IdemTable
+    from agentgw.state.idem_memory import IdemTable
 
     table = IdemTable(1000)
     for i in range(200):
@@ -286,8 +286,8 @@ def test_state_config_and_factory() -> None:
 
 
 async def test_rpm_limiter_on_store(clock: Clock) -> None:
-    from aci_gateway.errors import AciError
-    from aci_gateway.ratelimit import RpmLimiter
+    from agentgw.errors import AciError
+    from agentgw.ratelimit import RpmLimiter
 
     store = MemoryStateStore(clock=clock)
     agent = RpmLimiter(store, 2, "agent")
@@ -304,7 +304,7 @@ async def test_rpm_limiter_on_store(clock: Clock) -> None:
 
 def test_nonce_capacity_sizing() -> None:
     """R8: capacity covers every agent's full RPM budget over the TTL, within floor/ceiling."""
-    from aci_gateway.state import nonce_capacity
+    from agentgw.state import nonce_capacity
 
     assert nonce_capacity(600, 1, 120) == 100_000  # floor
     assert nonce_capacity(600, 100, 120) == (600 + 1200) * 100
@@ -314,8 +314,8 @@ def test_nonce_capacity_sizing() -> None:
 
 async def test_sized_store_one_agent_cannot_exhaust_others(clock: Clock) -> None:
     """R8: with the agent limit applied first, a flooding agent stays inside its share."""
-    from aci_gateway.errors import AciError
-    from aci_gateway.ratelimit import RpmLimiter
+    from agentgw.errors import AciError
+    from agentgw.ratelimit import RpmLimiter
 
     store = build_state_store(StateConfig(), clock, max_nonces=30)
     limiter = RpmLimiter(store, 10, "agent")

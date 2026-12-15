@@ -17,7 +17,7 @@ import json
 import time
 from pathlib import Path
 
-import aci_core
+import agentgw_core
 from fastapi import FastAPI, Request, Response
 
 HERE = Path(__file__).resolve().parent
@@ -32,7 +32,7 @@ SIGNATURE_VALIDITY_S = 3600
 DEFAULT_PORTS = {"http": 80, "https": 443}
 
 app = FastAPI(title="Demo agent key directory")
-_FOREIGN_KEY = aci_core.generate_ed25519_jwk()  # never published: its signatures must not count
+_FOREIGN_KEY = agentgw_core.generate_ed25519_jwk()  # never published: its signatures must not count
 
 
 def _authority(request: Request) -> str:
@@ -48,7 +48,7 @@ def _response(request: Request, prefix: str, private_jwk: str | None) -> Respons
     if private_jwk is not None:
         now = int(time.time())
         private_jwks = json.dumps({"keys": [json.loads(private_jwk)]})
-        sig_input, sig = aci_core.sign_directory_response(
+        sig_input, sig = agentgw_core.sign_directory_response(
             _authority(request), private_jwks, now, now + SIGNATURE_VALIDITY_S)
         headers.update({"Signature-Input": sig_input, "Signature": sig})
     return Response(AGENTS[prefix][0].read_bytes(), media_type=MEDIA_TYPE, headers=headers)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-import aci_core
+import agentgw_core
 import httpx
 import pytest
 
@@ -69,7 +69,7 @@ async def test_create_returns_chained_receipts(env: Env) -> None:
     assert json.loads(env.upstream_requests[-1].content) == args
 
     keys_doc = (await env.client.get("/.well-known/aci-receipt-keys.json")).json()
-    header, payload = aci_core.jws_verify(jws, json.dumps(keys_doc), ["EdDSA"])
+    header, payload = agentgw_core.jws_verify(jws, json.dumps(keys_doc), ["EdDSA"])
     assert json.loads(header)["typ"] == "aci-receipt+jwt"
     receipt = json.loads(payload)
     assert receipt["tool"] == "reservation.create"
@@ -80,13 +80,13 @@ async def test_create_returns_chained_receipts(env: Env) -> None:
     assert receipt["result"] == "confirmed"
     assert receipt["billing"] == {"unit": "tool_call", "price_krw": 50}
     assert receipt["prev"] is None
-    expected_hash = aci_core.sha256_hex(aci_core.canonical_json(json.dumps(args)).encode())
+    expected_hash = agentgw_core.sha256_hex(agentgw_core.canonical_json(json.dumps(args)).encode())
     assert receipt["args_sha256"] == expected_hash
 
     second = await env.call_tool("reservation.create", args, msg_id=2)
     jws2 = second.json()["result"]["_meta"]["aci/receipt"]
-    _, payload2 = aci_core.jws_verify(jws2, json.dumps(keys_doc), ["EdDSA"])
-    assert json.loads(payload2)["prev"] == aci_core.sha256_b64url(jws.encode())
+    _, payload2 = agentgw_core.jws_verify(jws2, json.dumps(keys_doc), ["EdDSA"])
+    assert json.loads(payload2)["prev"] == agentgw_core.sha256_b64url(jws.encode())
     assert len(env.app.state.db.list_receipts()) == 2
 
 

@@ -15,9 +15,9 @@ from typing import Any
 
 import fakeredis
 
-from aci_gateway.observability import Observability, user_hash
-from aci_gateway.state import RedisStateStore
-from aci_gateway.storage import Database
+from agentgw.observability import Observability, user_hash
+from agentgw.state import RedisStateStore
+from agentgw.storage import Database
 from conftest import Env, FakeClock, MakeEnv
 
 SUB = "user-8f2c"

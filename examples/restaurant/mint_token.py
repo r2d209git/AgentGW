@@ -18,7 +18,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-import aci_core
+import agentgw_core
 
 HERE = Path(__file__).resolve().parent
 ISSUER = "https://dev-as.restaurant.example"  # must match gateway.yaml authorization.issuer
@@ -53,7 +53,7 @@ def mint_token(
     if authorization_details is not None:
         claims["authorization_details"] = authorization_details
     as_key = (HERE / "keys" / "as.jwk.json").read_text(encoding="utf-8")
-    return aci_core.jws_sign(json.dumps(claims).encode("utf-8"), as_key, "at+jwt")
+    return agentgw_core.jws_sign(json.dumps(claims).encode("utf-8"), as_key, "at+jwt")
 
 
 def main() -> None:

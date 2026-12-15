@@ -10,11 +10,11 @@ from typing import Any
 import pytest
 import yaml
 
-from aci_gateway import app as app_module
-from aci_gateway.config import GatewayConfig
-from aci_gateway.config_edit import REDACTED, merge_edit, redact
-from aci_gateway.config_history import ConfigHistory, atomic_write
-from aci_gateway.config_manager import (
+from agentgw import app as app_module
+from agentgw.config import GatewayConfig
+from agentgw.config_edit import REDACTED, merge_edit, redact
+from agentgw.config_history import ConfigHistory, atomic_write
+from agentgw.config_manager import (
     ConfigError,
     ConfigManager,
     InvalidConfig,

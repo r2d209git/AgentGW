@@ -1,6 +1,6 @@
-# ACI Admin Console — CONTRACT (phase 4)
+# AgentGW Admin Console — CONTRACT (phase 4)
 
-Purpose: an operator tool for the ACI gateway. It covers three things.
+Purpose: an operator tool for AgentGW. It covers three things.
 
 1. **Observability**: traffic, latency, errors, denials, alarms, receipts, agents, directories, and state health.
 2. **Configuration status**: what is running now and where it came from.
@@ -10,16 +10,16 @@ User-facing text is Korean. Code and identifiers are English.
 
 ## Packaging principle — core standalone, console as an optional plugin (user requirement)
 
-- `aci-gateway` (core) MUST install and run with no console: no admin routes, no UI assets, no extra
+- `agentgw` (core) MUST install and run with no console: no admin routes, no UI assets, no extra
   dependencies, no behaviour change. Core owns only cheap, always-on primitives: the metrics registry, the event
   log, the config manager (validate / diff / atomic write / swap / history / audit), and a versioned **plugin API**.
-- `aci-admin` (plugin) is a separate Python distribution: `plugins/aci-admin/` → package `aci_admin`.
-  It holds the admin API router, admin auth, the admin listener, and the built SPA as package data (`aci_admin/static/`).
-  Install with `pip install aci-admin` (or `pip install aci-gateway[admin]`, an extra that only pulls `aci-admin`).
-- Discovery: Python entry points, group `aci_gateway.plugins` (`admin = aci_admin:plugin`). Core loads ONLY the
+- `agentgw-admin` (plugin) is a separate Python distribution: `plugins/agentgw-admin/` → package `agentgw_admin`.
+  It holds the admin API router, admin auth, the admin listener, and the built SPA as package data (`agentgw_admin/static/`).
+  Install with `pip install agentgw-admin` (or `pip install agentgw[admin]`, an extra that only pulls `agentgw-admin`).
+- Discovery: Python entry points, group `agentgw.plugins` (`admin = agentgw_admin:plugin`). Core loads ONLY the
   plugins named in config `plugins:`. A named plugin that is not installed → startup error with an install hint.
   An installed plugin that is not named → not loaded.
-- Plugin API (`aci_gateway.plugin`, `PLUGIN_API_VERSION = 1`; a plugin declares `requires_api = 1` and core
+- Plugin API (`agentgw.plugin`, `PLUGIN_API_VERSION = 1`; a plugin declares `requires_api = 1` and core
   refuses an incompatible plugin):
   ```python
   class Plugin(Protocol):
@@ -39,17 +39,17 @@ User-facing text is Korean. Code and identifiers are English.
   ```
 - Optional core-only Prometheus endpoint without the plugin: `observability: { metrics_bind: null }` (off by
   default; when set, a tiny separate listener serves `/metrics` only). The plugin also serves `/metrics`.
-- Repo layout: `gateway/` (core), `plugins/aci-admin/` (pyproject, `src/aci_admin/`, `tests/`),
-  `plugins/aci-admin/web/` (the SPA source; `pnpm build` writes into `src/aci_admin/static/`).
-- Tests must prove: core test suite passes with `aci_admin` NOT installed; core starts with `plugins:` absent;
+- Repo layout: `gateway/` (core), `plugins/agentgw-admin/` (pyproject, `src/agentgw_admin/`, `tests/`),
+  `plugins/agentgw-admin/web/` (the SPA source; `pnpm build` writes into `src/agentgw_admin/static/`).
+- Tests must prove: core test suite passes with `agentgw_admin` NOT installed; core starts with `plugins:` absent;
   naming an uninstalled plugin fails clearly; the plugin works when installed and named.
 
 ## Architecture (when the plugin is enabled)
 
 ```
 operator browser ──HTTPS──> admin listener (plugin; default 127.0.0.1:9101, separate from the public MCP listener)
-                               ├── /admin/            static SPA (aci_admin/static)
-                               ├── /admin/api/...     JSON admin API (aci_admin router)
+                               ├── /admin/            static SPA (agentgw_admin/static)
+                               ├── /admin/api/...     JSON admin API (agentgw_admin router)
                                └── /metrics           Prometheus text exposition
 public listener (/mcp, /.well-known/...)  never serves any admin route
 ```
@@ -71,7 +71,7 @@ plugins:
   tls: { cert: "...", key: "..." }           # optional
 ```
 
-- `python -m aci_admin token --name X --role editor` prints a new random token once, together with the YAML line containing its digest.
+- `python -m agentgw_admin token --name X --role editor` prints a new random token once, together with the YAML line containing its digest.
 - **Roles:**
   - `viewer`: all GET endpoints and `/metrics`.
   - `editor`: viewer plus validate, apply, and rollback.
@@ -83,22 +83,22 @@ plugins:
 
 ## Observability (owner: ops)
 
-`aci_gateway.observability`:
+`agentgw.observability`:
 
 - `Metrics` registry: in-process and exposed in Prometheus text format. Metrics:
-  - `aci_requests_total{tool,result,code}`
-  - `aci_request_duration_seconds` histogram `{tool}`, with buckets from 5 ms to 30 s
-  - `aci_upstream_requests_total{outcome=ok|tool_error|upstream_error|unknown|not_sent}`
-  - `aci_upstream_duration_seconds`
-  - `aci_denials_total{reason}`, covering limit, step_up_denied, scope, signature, token, dpop, and rate_limited
-  - `aci_ciba_total{outcome}`
-  - `aci_directory_fetch_total{outcome}`
-  - `aci_alarms_total{kind}`
-  - `aci_idempotency_total{state}`
-  - `aci_state_errors_total`
-  - `aci_receipts_total{result}`
-  - `aci_build_info{version}`
-  - `aci_config_version_info{sha}`
+  - `agentgw_requests_total{tool,result,code}`
+  - `agentgw_request_duration_seconds` histogram `{tool}`, with buckets from 5 ms to 30 s
+  - `agentgw_upstream_requests_total{outcome=ok|tool_error|upstream_error|unknown|not_sent}`
+  - `agentgw_upstream_duration_seconds`
+  - `agentgw_denials_total{reason}`, covering limit, step_up_denied, scope, signature, token, dpop, and rate_limited
+  - `agentgw_ciba_total{outcome}`
+  - `agentgw_directory_fetch_total{outcome}`
+  - `agentgw_alarms_total{kind}`
+  - `agentgw_idempotency_total{state}`
+  - `agentgw_state_errors_total`
+  - `agentgw_receipts_total{result}`
+  - `agentgw_build_info{version}`
+  - `agentgw_config_version_info{sha}`
 - Label values are bounded: tool names come from config, and unknown values become `other`.
 - `EventLog`: a bounded ring buffer (default 5,000) of structured events.
   - Kinds: `alarm`, `denied`, `config_change`, `directory`, `ciba`, `upstream_unknown`.
@@ -112,7 +112,7 @@ plugins:
 - Directory cache snapshot: for each url, `{verified_keys, expires_at, stale, refresh_privileged, last_error, last_fetch}`.
 - State health: backend, ping latency, and key counts where cheap.
 
-## Admin API (owner: gateway, inside `plugins/aci-admin`; it calls only the plugin API). All paths are under `/admin/api`; JSON only; errors use `{error, message}`.
+## Admin API (owner: gateway, inside `plugins/agentgw-admin`; it calls only the plugin API). All paths are under `/admin/api`; JSON only; errors use `{error, message}`.
 
 | Method & path | Role | Returns |
 |---|---|---|
@@ -149,14 +149,14 @@ plugins:
   Any failure before step 4 leaves the running config untouched.
 - Concurrency: one apply at a time (asyncio lock) plus the `If-Match` optimistic check.
 
-## Frontend (owner: frontend) — `plugins/aci-admin/web/`
+## Frontend (owner: frontend) — `plugins/agentgw-admin/web/`
 
 - **Stack:** React 19, TypeScript (strict), Vite, pnpm, React Router, TanStack Query.
   - Charts: a lightweight lib (uPlot or Recharts).
   - Tests: Vitest with Testing Library.
   - YAML diff: render the server's unified diff.
   - Forms: generated from `/config/schema` with hand-tuned layouts for tools and scopes.
-- Dev server proxies `/admin/api` and `/metrics` to `127.0.0.1:9101`. `pnpm build` outputs into `plugins/aci-admin/src/aci_admin/static/`, which the plugin serves at `/admin/` (base path `/admin/`).
+- Dev server proxies `/admin/api` and `/metrics` to `127.0.0.1:9101`. `pnpm build` outputs into `plugins/agentgw-admin/src/agentgw_admin/static/`, which the plugin serves at `/admin/` (base path `/admin/`).
 - **Screens (Korean UI):**
   1. 로그인: token input; check with `/session`; viewer/editor badge.
   2. 개요: KPI strip (req/s, error %, p95, denials, alarms), traffic and latency chart, denials by reason, top tools, health of upstream, state, directory, and receipt chain.
@@ -182,15 +182,15 @@ plugins:
 
 ## Team
 
-- `ops` (core): `aci_gateway/observability/` (metrics registry, event log, timeseries, `ObservabilityQueries`), wiring
+- `ops` (core): `agentgw/observability/` (metrics registry, event log, timeseries, `ObservabilityQueries`), wiring
   into existing code paths, optional core `observability.metrics_bind`; tests.
-- `gateway` (core + plugin backend): `aci_gateway/plugin.py` (API, entry-point loading, version check,
-  `add_listener`), `aci_gateway/config_manager.py` (validate/diff/atomic write/swap/history/audit; hot reload of
-  derived objects), config `plugins:`; then `plugins/aci-admin/` Python package (router, auth, CSP, static
-  serving, `python -m aci_admin token`); tests for both (≥80% coverage), including "core without plugin".
-- `frontend`: `plugins/aci-admin/web/` only.
+- `gateway` (core + plugin backend): `agentgw/plugin.py` (API, entry-point loading, version check,
+  `add_listener`), `agentgw/config_manager.py` (validate/diff/atomic write/swap/history/audit; hot reload of
+  derived objects), config `plugins:`; then `plugins/agentgw-admin/` Python package (router, auth, CSP, static
+  serving, `python -m agentgw_admin token`); tests for both (≥80% coverage), including "core without plugin".
+- `frontend`: `plugins/agentgw-admin/web/` only.
 - `secreview`: reviews the plugin API boundary and the admin surface once they land.
-- Order: gateway publishes `aci_gateway/plugin.py` + ConfigManager signatures first and agrees ObservabilityQueries
+- Order: gateway publishes `agentgw/plugin.py` + ConfigManager signatures first and agrees ObservabilityQueries
   return shapes with ops; frontend works from this contract with typed mocks (`src/api/mock.ts`) until the admin
   API runs, then switches. Each agent reports "<NAME> ADMIN DONE: summary" to lead.
 
@@ -208,13 +208,13 @@ Each fix needs a regression test that ports secreview's PoC (`secreview-tmp/p4/`
   never produces 503. Same guarantee for Redis (no per-config limit).
 - A3 (LOW, gateway): audit rows carry an Ed25519 JWS over the row hash using the receipt signing key
   (`kid` = receipt key thumbprint); `verify_audit` checks signatures + chain. The head `{id, hash}` is exported
-  as metric `aci_config_audit_head{id}` (value = id) and in every `config_change` event, so truncation is
+  as metric `agentgw_config_audit_head{id}` (value = id) and in every `config_change` event, so truncation is
   detectable against an external copy.
 - A4 (LOW, gateway + frontend): `validate`/`apply`/`rollback` compute `security_warnings` for downgrades
   (require_dpop, directory.require_signed_response, agents.registered_only true→false; a scope losing
   `step_up`; a tool losing `mutating`/`amount`; rate limits or `max_keys_per_user` raised >10×; new
   allowed_directories). If non-empty, apply/rollback require `"confirm_security_downgrade": true`, else 409
-  `aci_config_confirm_required` with the list. Audit row records the confirmation. Frontend shows the list
+  `agentgw_config_confirm_required` with the list. Audit row records the confirmation. Frontend shows the list
   and asks for explicit confirmation.
 - A5 (LOW, gateway): hot reload rebuilds the CIBA client (poll interval / timeout / max_per_minute) and the
   in-flight TTL from the new snapshot; in-flight requests keep their old client.

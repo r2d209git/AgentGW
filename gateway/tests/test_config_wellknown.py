@@ -10,8 +10,8 @@ import pydantic
 import pytest
 import yaml
 
-from aci_gateway import errors
-from aci_gateway.config import GatewayConfig, load_config
+from agentgw import errors
+from agentgw.config import GatewayConfig, load_config
 from conftest import Env, Keys, base_config
 
 
@@ -33,12 +33,12 @@ def test_load_config_from_path_and_env(
     assert cfg.resolve_path("as.jwks.json") == tmp_path.resolve() / "as.jwks.json"
     assert cfg.resolve_path("/abs/x") == Path("/abs/x")
     assert cfg.tools["reservation.cancel"].rest is not None
-    monkeypatch.setenv("ACI_GATEWAY_CONFIG", str(path))
+    monkeypatch.setenv("AGENTGW_CONFIG", str(path))
     assert load_config().service.name == "예시레스토랑"
 
 
 def test_load_config_errors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("ACI_GATEWAY_CONFIG", raising=False)
+    monkeypatch.delenv("AGENTGW_CONFIG", raising=False)
     with pytest.raises(ValueError, match="not set"):
         load_config()
     bad = tmp_path / "bad.yaml"

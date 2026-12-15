@@ -10,8 +10,8 @@ from typing import Any
 import httpx
 import pytest
 
-from aci_gateway.receipts import ReceiptIssuer
-from aci_gateway.state import StateStoreError
+from agentgw.receipts import ReceiptIssuer
+from agentgw.state import StateStoreError
 from conftest import DIRECTORY_URL, Env, MakeEnv
 
 ARGS = {"date": "2026-12-24", "party_size": 2, "deposit": 30000}
@@ -60,7 +60,7 @@ async def test_r6_arguments_validated(env: Env, args: dict[str, Any]) -> None:
 
 
 def test_r6_invalid_schema_rejected_at_config(tmp_path: Any, keys: Any) -> None:
-    from aci_gateway.config import GatewayConfig
+    from agentgw.config import GatewayConfig
     from conftest import base_config
 
     raw = base_config(tmp_path, keys)

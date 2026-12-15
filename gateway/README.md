@@ -1,22 +1,22 @@
 **English** | [한국어](README.ko.md)
 
-# aci_gateway
+# AgentGW gateway (`agentgw`)
 
-FastAPI gateway placed in front of an existing service so AI agents get standardized AAA over MCP:
+The AgentGW core: an ACI (Agent Connect Interface) implementation. A FastAPI gateway placed in front of an existing service so AI agents get standardized AAA over MCP:
 agent identity (RFC 9421 signatures, Web Bot Auth), user tokens (RFC 9068 JWT + `aci:*` scopes),
 rate limits, metering and signed receipts. Interface contract: `docs/design/gateway-architecture.md`.
-Crypto and hot-path state come from the Rust extension `aci_core` (`core/aci-core-py`).
+Crypto and hot-path state come from the Rust extension `agentgw_core` (`core/agentgw-core-py`).
 
 ## Run
 
 ```bash
-# from the repo root; aci_core must already be built into .venv (see core/)
+# from the repo root; agentgw_core must already be built into .venv (see core/)
 uv pip install --python .venv/bin/python -e gateway
-.venv/bin/python -m aci_gateway --config path/to/gateway.yaml --host 127.0.0.1 --port 8000
-# or: ACI_GATEWAY_CONFIG=path/to/gateway.yaml .venv/bin/python -m aci_gateway
+.venv/bin/python -m agentgw --config path/to/gateway.yaml --host 127.0.0.1 --port 8000
+# or: AGENTGW_CONFIG=path/to/gateway.yaml .venv/bin/python -m agentgw
 
 # tests (no network needed)
-.venv/bin/pytest gateway/tests --cov=aci_gateway
+.venv/bin/pytest gateway/tests --cov=agentgw
 
 # end-to-end demo: mock upstream :9000, agent key directory :9100, mock CIBA AS :9200, gateway :8000
 bash examples/restaurant/run_demo.sh
@@ -34,7 +34,7 @@ bash examples/restaurant/run_demo.sh
 
 ## Config (`gateway.yaml`)
 
-Schema and defaults: `src/aci_gateway/config.py`; full example: `examples/restaurant/gateway.yaml`.
+Schema and defaults: `src/agentgw/config.py`; full example: `examples/restaurant/gateway.yaml`.
 Relative file paths resolve against the YAML file's directory.
 
 - `public_base_url` + `mcp_path` = OAuth resource (token `aud`).
@@ -56,7 +56,7 @@ Relative file paths resolve against the YAML file's directory.
   required `expires`. Unsigned keys are dropped; a directory with no verified key is treated as unavailable
   (401 `aci_signature_invalid`, logged as `unsigned_directory`), and the cache TTL is capped at the
   earliest signature `expires`. `false` keeps unsigned directories working (WARNING logged once per URL) —
-  migration only. Directory operators sign with `aci_core.sign_directory_response(authority,
+  migration only. Directory operators sign with `agentgw_core.sign_directory_response(authority,
   private_jwks_json, created, expires)`; see `examples/restaurant/agent_directory.py` (re-signed per
   request, valid 1 hour).
 - `signature`: `max_age_s` (60), `require_nonce` (**true**). `authorization` (and `dpop`) must be covered
@@ -106,7 +106,7 @@ DPoP `jti`s, Idempotency-Key entries, RAR usage and CIBA guards.
 - **memory** (default): per process, for a single worker only. At startup it takes an exclusive
   `fcntl.flock` on `<metering.db_path>.memory.lock`; a second process (e.g. `uvicorn --workers N`,
   `gunicorn -w N`, a second instance on the same data directory) refuses to start with an error.
-  `python -m aci_gateway --workers N` / `$WEB_CONCURRENCY > 1` are rejected up front. Set
+  `python -m agentgw --workers N` / `$WEB_CONCURRENCY > 1` are rejected up front. Set
   `dev.allow_memory_multiworker: true` only for tests: workers would then NOT share limits,
   idempotency or replay protection. When the idempotency table is full, only rejected (4xx) entries are
   evicted; successful and outcome-unknown entries never are, so new keys get 429 instead.
@@ -118,12 +118,12 @@ DPoP `jti`s, Idempotency-Key entries, RAR usage and CIBA guards.
 
 ## Observability
 
-`aci_gateway.observability` is always on and cheap. The admin plugin only reads it.
+`agentgw.observability` is always on and cheap. The admin plugin only reads it.
 
-- **Metrics** (Prometheus text): `aci_requests_total{tool,result,code}`, `aci_request_duration_seconds`,
-  `aci_upstream_requests_total{outcome}`, `aci_upstream_duration_seconds`, `aci_denials_total{reason}`,
-  `aci_ciba_total`, `aci_directory_fetch_total`, `aci_alarms_total{kind}`, `aci_idempotency_total`,
-  `aci_state_errors_total`, `aci_receipts_total`, `aci_build_info`, `aci_config_version_info`.
+- **Metrics** (Prometheus text): `agentgw_requests_total{tool,result,code}`, `agentgw_request_duration_seconds`,
+  `agentgw_upstream_requests_total{outcome}`, `agentgw_upstream_duration_seconds`, `agentgw_denials_total{reason}`,
+  `agentgw_ciba_total`, `agentgw_directory_fetch_total`, `agentgw_alarms_total{kind}`, `agentgw_idempotency_total`,
+  `agentgw_state_errors_total`, `agentgw_receipts_total`, `agentgw_build_info`, `agentgw_config_version_info`.
   Label values are bounded: tool names come from config, and anything unknown becomes `other`.
 - **Events**: a ring of the last 5000 events (`observability.event_buffer`). `alarm` and `config_change`
   events are also stored in the sqlite table `admin_events` and kept for 90 days
@@ -138,11 +138,12 @@ DPoP `jti`s, Idempotency-Key entries, RAR usage and CIBA guards.
   - `track_upstream`, `observe_ciba`, `observe_directory`, `observe_idempotency` and `observe_receipt`.
 - **Core-only `/metrics`**: set `observability: {metrics_bind: "127.0.0.1:9102"}`. It is off by default.
   This listener serves only `GET /metrics` and has no auth, so keep it on loopback or a private network.
+- **External tools**: the [monitoring guide](../docs/monitoring.md) covers Prometheus scrape configs, alert rules, Grafana panels and shipping events and usage to Kibana.
 
 ## Plugins (phase 4) — core runs alone
 
 Core has no admin routes, no UI assets and no extra dependencies. Plugins are separate Python
-distributions advertised through the entry-point group `aci_gateway.plugins`. A plugin is loaded
+distributions advertised through the entry-point group `agentgw.plugins`. A plugin is loaded
 **only** when it is named under `plugins:`.
 
 - A plugin that is named but not installed fails startup with an install hint.
@@ -151,15 +152,15 @@ distributions advertised through the entry-point group `aci_gateway.plugins`. A 
 
 ```yaml
 plugins:
-  admin:                                  # pip install aci-admin  (or aci-gateway[admin])
+  admin:                                  # pip install agentgw-admin  (or agentgw[admin])
     bind: "127.0.0.1:9101"                # separate listener; never on the MCP listener
     tokens:                               # bearer tokens: SHA-256 hex digests only
-      - { name: "platform", role: editor, sha256: "<hex>" }   # python -m aci_admin token ...
+      - { name: "platform", role: editor, sha256: "<hex>" }   # python -m agentgw_admin token ...
     # tls: { cert: "admin.crt", key: "admin.key" }  # required for a non-loopback bind
 config_history: { dir: "var/config-history", keep: 50 }       # core: versions + audit trail
 ```
 
-- **Plugin API** (`aci_gateway.plugin`, `PLUGIN_API_VERSION = 1`):
+- **Plugin API** (`agentgw.plugin`, `PLUGIN_API_VERSION = 1`):
   - A plugin has `name` and `requires_api`, which must equal 1 or the plugin is refused.
   - It provides `config_model()` (validates its `plugins.<name>` block), `start(ctx, cfg)` and `stop()`.
   - `PluginContext` is read-mostly and gives no access to keys, secrets or the raw StateStore. It exposes
@@ -168,7 +169,7 @@ config_history: { dir: "var/config-history", keep: 50 }       # core: versions +
   - `add_listener` starts an extra uvicorn Server on the same event loop. A non-loopback bind needs
     `tls` unless `dev.allow_insecure_admin: true`.
   - Because plugins run an extra listener, a multi-worker run is refused when `plugins:` is set.
-- **ConfigManager** (`aci_gateway.config_manager`):
+- **ConfigManager** (`agentgw.config_manager`):
   - It covers validate, diff, atomic write, hot swap, history and a hash-chained audit trail.
   - **Editable sections:** `service`, `tools`, `scopes` (= `authorization.scopes`), `methods`,
     `authorization.{require_dpop, rar_usage_ttl_s, ciba.{max_per_minute, poll_interval_s, timeout_s}}`,
@@ -198,11 +199,11 @@ config_history: { dir: "var/config-history", keep: 50 }       # core: versions +
   `aci_upstream_error`, nothing sent). Path params are encoded as single segments (`/` → `%2F`).
 - **A3** audit rows carry an Ed25519 JWS (`typ aci-config-audit+jws`, kid = receipt key
   thumbprint) over the row hash; the head `{id, hash}` is kept in `audit-head.json`, every
-  `config_change` event and the `aci_config_audit_head` gauge. `verify` → `{ok, checked,
+  `config_change` event and the `agentgw_config_audit_head` gauge. `verify` → `{ok, checked,
   first_bad, head, legacy_unsigned, warnings}`; a leading run of pre-signing rows is accepted
   (chain-checked, warned), an unsigned row after a signed one fails. Old rows are never re-signed.
 - **A4** `security_warnings` (downgrades) need `confirm_security_downgrade: true`, else 409
-  `aci_config_confirm_required`; the acknowledged list is stored in the audit row (`security_ack`).
+  `agentgw_config_confirm_required`; the acknowledged list is stored in the audit row (`security_ack`).
 - **A5** each snapshot gets its own CIBA client; in-flight transactions keep the old runner.
 - **A7** redaction also strips URL userinfo and token/key/secret/password/sig/auth query values.
 - **A9** `service.operator` is restart-only; `approval_message` fields must be input properties

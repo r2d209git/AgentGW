@@ -1,4 +1,4 @@
-"""Mock restaurant REST API — the EXISTING service the ACI gateway is placed in front of.
+"""Mock restaurant REST API — the EXISTING service the AgentGW is placed in front of.
 
 It knows nothing about agents, signatures or OAuth; it only trusts the gateway's
 X-ACI-* identity headers (bind it to localhost / a private network in real deployments).

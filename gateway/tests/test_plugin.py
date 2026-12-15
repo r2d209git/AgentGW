@@ -10,8 +10,8 @@ import httpx
 import pytest
 from pydantic import BaseModel, ConfigDict
 
-from aci_gateway.config import GatewayConfig
-from aci_gateway.plugin import (
+from agentgw.config import GatewayConfig
+from agentgw.plugin import (
     PLUGIN_API_VERSION,
     PluginContext,
     PluginError,
@@ -96,7 +96,7 @@ def test_no_plugins_never_touches_entry_points(tmp_path: Any, keys: Keys) -> Non
 
 
 def test_named_but_missing_plugin_fails_with_install_hint(tmp_path: Any, keys: Keys) -> None:
-    with pytest.raises(PluginError, match=r"not installed.*pip install aci-admin"):
+    with pytest.raises(PluginError, match=r"not installed.*pip install agentgw-admin"):
         load_plugins(_cfg(tmp_path, keys, {"admin": {}}), available=dict)
 
 

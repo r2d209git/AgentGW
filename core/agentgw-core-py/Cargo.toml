@@ -1,0 +1,15 @@
+[package]
+name = "agentgw-core-py"
+description = "PyO3 binding for agentgw-core (Python module `agentgw_core`)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "agentgw_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+agentgw-core = { path = "../agentgw-core" }
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py312"] }

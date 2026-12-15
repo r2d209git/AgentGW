@@ -5,13 +5,13 @@ from __future__ import annotations
 import json
 from typing import Any
 
-import aci_core
+import agentgw_core
 import httpx
 import pytest
 
-from aci_gateway.ciba import HttpCibaClient, render_binding_message
-from aci_gateway.config import CibaConfig
-from aci_gateway.jsonrpc import RpcError
+from agentgw.ciba import HttpCibaClient, render_binding_message
+from agentgw.config import CibaConfig
+from agentgw.jsonrpc import RpcError
 from conftest import DEFAULT_RAR, Env, MakeEnv
 
 ARGS = {"date": "2026-12-24", "party_size": 2, "deposit": 30000}
@@ -23,7 +23,7 @@ def grant(**overrides: Any) -> list[dict[str, Any]]:
 
 async def receipt_of(env: Env, jws: str) -> dict[str, Any]:
     keys = (await env.client.get("/.well-known/aci-receipt-keys.json")).json()
-    return json.loads(aci_core.jws_verify(jws, json.dumps(keys), ["EdDSA"])[1])
+    return json.loads(agentgw_core.jws_verify(jws, json.dumps(keys), ["EdDSA"])[1])
 
 
 async def _denied(env: Env, resp: httpx.Response, error: str, reason: str) -> dict[str, Any]:
@@ -206,7 +206,7 @@ async def test_http_ciba_client_poll(replies: list[httpx.Response], status: str)
 
 
 async def test_http_ciba_client_errors(monkeypatch: pytest.MonkeyPatch) -> None:
-    from aci_gateway import errors
+    from agentgw import errors
 
     clock = _Clock()
     denied = HttpCibaClient(_ciba_cfg(), _client([], bc=_err("access_denied")), clock=clock)

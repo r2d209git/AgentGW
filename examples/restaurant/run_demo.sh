@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Run the ACI restaurant demo end-to-end on localhost:
-#   mock upstream :9000, agent key directory :9100, mock CIBA AS :9200, ACI gateway :8000,
+# Run the AgentGW restaurant demo end-to-end on localhost:
+#   mock upstream :9000, agent key directory :9100, mock CIBA AS :9200, AgentGW :8000,
 #   then the demo agent.
 set -euo pipefail
 
@@ -11,15 +11,15 @@ cd "$HERE"
 mkdir -p var
 PIDS=()
 
-# --admin: also start the admin console plugin (needs `uv pip install -e plugins/aci-admin`) on
+# --admin: also start the admin console plugin (needs `uv pip install -e plugins/agentgw-admin`) on
 # 127.0.0.1:9101 and keep everything running after the demo steps until Ctrl-C.
 ADMIN=0
 CONFIG=gateway.yaml
 if [[ "${1:-}" == "--admin" ]]; then
   ADMIN=1
   shift
-  if ! "$PY" -c "import aci_admin" 2>/dev/null; then
-    echo "error: --admin needs the console plugin: uv pip install -e $ROOT/plugins/aci-admin" >&2
+  if ! "$PY" -c "import agentgw_admin" 2>/dev/null; then
+    echo "error: --admin needs the console plugin: uv pip install -e $ROOT/plugins/agentgw-admin" >&2
     exit 1
   fi
   "$PY" admin_config.py
@@ -52,7 +52,7 @@ PIDS+=($!)
 PIDS+=($!)
 "$PY" -m uvicorn mock_as:app --host 127.0.0.1 --port 9200 >var/mock_as.log 2>&1 &
 PIDS+=($!)
-"$PY" -m aci_gateway --config "$CONFIG" --host 127.0.0.1 --port 8000 >var/gateway.log 2>&1 &
+"$PY" -m agentgw --config "$CONFIG" --host 127.0.0.1 --port 8000 >var/gateway.log 2>&1 &
 PIDS+=($!)
 
 wait_for "http://127.0.0.1:9000/healthz" upstream
@@ -64,10 +64,10 @@ if [[ "$ADMIN" == 1 ]]; then wait_for "http://127.0.0.1:9101/admin/" gateway; fi
 "$PY" demo_agent.py "$@"
 
 echo
-echo "--- usage records (var/aci.db) ---"
+echo "--- usage records (var/agentgw.db) ---"
 "$PY" - <<'EOF'
 import sqlite3
-con = sqlite3.connect("var/aci.db")
+con = sqlite3.connect("var/agentgw.db")
 for row in con.execute("SELECT tool, scope, status, price_krw, user, agent FROM usage ORDER BY ts, rowid"):
     print(row)
 EOF

@@ -1,0 +1,19 @@
+[package]
+name = "agentgw-core"
+description = "AgentGW core: RFC 9421 signatures, JWS/JWK, digests, rate limiting, replay cache"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+base64 = "0.22"
+ed25519-dalek = "2.1"
+p256 = { version = "0.13", features = ["ecdsa"] }
+sha2 = "0.10"
+serde = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+getrandom = "0.2"
+parking_lot = "0.12"
+
+[dev-dependencies]
+p256 = { version = "0.13", features = ["ecdsa"] }

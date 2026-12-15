@@ -8,7 +8,7 @@ from typing import Any
 import httpx
 import pytest
 
-from aci_gateway.directory import (
+from agentgw.directory import (
     DirectoryBlocked,
     DirectoryUnavailable,
     HttpKeyDirectoryFetcher,
@@ -17,13 +17,13 @@ from aci_gateway.directory import (
     resolve_host,
     validate_jwks,
 )
-from aci_gateway.directory_cache import (
+from agentgw.directory_cache import (
     MAX_INFLIGHT_PER_ORIGIN,
     NEGATIVE_TTL_S,
     FetchThrottle,
     LruTtlCache,
 )
-from aci_gateway.directory_sig import DirectoryConfig
+from agentgw.directory_sig import DirectoryConfig
 from conftest import FakeClock
 
 UNSIGNED = DirectoryConfig(require_signed_response=False)

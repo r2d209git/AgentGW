@@ -12,11 +12,11 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from aci_gateway import errors
-from aci_gateway.ciba import ApprovalOutcome, HttpCibaClient
-from aci_gateway.config import CibaConfig
-from aci_gateway.schemas import close_input_schema
-from aci_gateway.state import StateStoreError
+from agentgw import errors
+from agentgw.ciba import ApprovalOutcome, HttpCibaClient
+from agentgw.config import CibaConfig
+from agentgw.schemas import close_input_schema
+from agentgw.state import StateStoreError
 from conftest import DEFAULT_RAR, Env, MakeEnv, default_upstream
 
 ARGS = {"date": "2026-12-24", "party_size": 2, "deposit": 60000}

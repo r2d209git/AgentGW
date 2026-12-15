@@ -10,9 +10,9 @@ import logging
 import httpx
 import pytest
 
-from aci_gateway import errors
-from aci_gateway.jsonrpc import RpcError
-from aci_gateway.observability import (
+from agentgw import errors
+from agentgw.jsonrpc import RpcError
+from agentgw.observability import (
     CONTENT_TYPE,
     EventLog,
     Observability,
@@ -30,13 +30,13 @@ from aci_gateway.observability import (
     track_upstream,
     user_hash,
 )
-from aci_gateway.observability import hooks
-from aci_gateway.observability.catalog import build_metrics, denial_reason
-from aci_gateway.observability.codec import clean_text, jws_parts
-from aci_gateway.observability.config import is_loopback, parse_bind
-from aci_gateway.observability.listener import MetricsListener
-from aci_gateway.observability.metrics import MetricsRegistry, fixed
-from aci_gateway.observability.timeseries import Timeseries, quantile_ms
+from agentgw.observability import hooks
+from agentgw.observability.catalog import build_metrics, denial_reason
+from agentgw.observability.codec import clean_text, jws_parts
+from agentgw.observability.config import is_loopback, parse_bind
+from agentgw.observability.listener import MetricsListener
+from agentgw.observability.metrics import MetricsRegistry, fixed
+from agentgw.observability.timeseries import Timeseries, quantile_ms
 from conftest import FakeClock
 
 # -- metrics ---------------------------------------------------------------------------------
@@ -49,7 +49,7 @@ def test_unknown_label_values_become_other() -> None:
     assert m.requests.value(tool="buy", result="ok", code="ok") == 1
     assert m.requests.value(tool="other", result="other", code="other") == 1
     text = m.registry.render()
-    assert 'aci_requests_total{tool="other",result="other",code="other"} 1' in text
+    assert 'agentgw_requests_total{tool="other",result="other",code="other"} 1' in text
     assert "attacker" not in text
 
 
@@ -72,14 +72,14 @@ def test_histogram_and_info_render_prometheus_text() -> None:
     m.config_version.set("abc")
     m.state_errors.inc()
     text = m.registry.render()
-    assert 'aci_request_duration_seconds_bucket{tool="t",le="0.005"} 1' in text
-    assert 'aci_request_duration_seconds_bucket{tool="t",le="+Inf"} 2' in text
-    assert 'aci_request_duration_seconds_count{tool="t"} 2' in text
-    assert 'aci_request_duration_seconds_sum{tool="t"} 40.004' in text
-    assert 'aci_build_info{version="1.2.3"} 1' in text
-    assert 'aci_config_version_info{sha="abc"} 1' in text
-    assert "aci_state_errors_total 1" in text
-    assert "# TYPE aci_requests_total counter" in text
+    assert 'agentgw_request_duration_seconds_bucket{tool="t",le="0.005"} 1' in text
+    assert 'agentgw_request_duration_seconds_bucket{tool="t",le="+Inf"} 2' in text
+    assert 'agentgw_request_duration_seconds_count{tool="t"} 2' in text
+    assert 'agentgw_request_duration_seconds_sum{tool="t"} 40.004' in text
+    assert 'agentgw_build_info{version="1.2.3"} 1' in text
+    assert 'agentgw_config_version_info{sha="abc"} 1' in text
+    assert "agentgw_state_errors_total 1" in text
+    assert "# TYPE agentgw_requests_total counter" in text
     assert m.request_duration.count(tool="t") == 2
     assert CONTENT_TYPE.startswith("text/plain; version=0.0.4")
 
@@ -368,7 +368,7 @@ async def test_metrics_listener_serves_only_metrics() -> None:
         async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}") as client:
             ok = await client.get("/metrics")
             assert ok.status_code == 200 and ok.headers["content-type"] == CONTENT_TYPE
-            assert 'aci_requests_total{tool="buy",result="ok",code="ok"} 1' in ok.text
+            assert 'agentgw_requests_total{tool="buy",result="ok",code="ok"} 1' in ok.text
             assert (await client.get("/admin")).status_code == 404
             assert (await client.post("/metrics")).status_code == 405
     finally:

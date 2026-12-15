@@ -8,8 +8,8 @@ from typing import Any
 import httpx
 import pytest
 
-from aci_gateway import errors
-from aci_gateway.upstream.mcp import parse_sse_messages, pick_response
+from agentgw import errors
+from agentgw.upstream.mcp import parse_sse_messages, pick_response
 from conftest import Env, MakeEnv
 
 UPSTREAM_TOOLS = [
@@ -114,7 +114,7 @@ async def test_tools_call_notification_rejected(mcp_env: Env) -> None:
 
 
 def test_methods_config_validation(tmp_path: Any, keys: Any) -> None:
-    from aci_gateway.config import GatewayConfig
+    from agentgw.config import GatewayConfig
     from conftest import base_config
 
     for methods in ({"resources/read": "nope"}, {"tools/call": "aci:read"},

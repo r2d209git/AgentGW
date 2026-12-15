@@ -1,4 +1,4 @@
-<title>Agent Connect Interface</title>
+<title>AgentGW: Agent Connect Interface 에이전트 게이트웨이</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,7 +178,7 @@ ol.steps pre.code { margin: 8px 0 4px; }
     <li><a href="#levels">준수 레벨</a></li>
     <li><a href="#benefits">이해관계자별 효익</a></li>
     <li><a href="#legal">국내 법·제도 고려</a></li>
-    <li><a href="#gateway">레퍼런스 구현</a></li>
+    <li><a href="#gateway">레퍼런스 구현: AgentGW</a></li>
     <li><a href="#stack">스택과 처리 흐름</a></li>
     <li><a href="#install">설치 가이드</a></li>
     <li><a href="#integrate">연동 가이드</a></li>
@@ -193,13 +193,13 @@ ol.steps pre.code { margin: 8px 0 4px; }
 <header class="doc">
   <div class="meta-row">
     <span>문서 <b>기술 제안서</b></span>
-    <span>버전 <b>0.3 초안</b></span>
-    <span>개정일 <b>2026-12-14</b></span>
+    <span>버전 <b>0.4 초안</b></span>
+    <span>개정일 <b>2026-12-15</b></span>
     <span>상태 <b>검토용</b></span>
     <span><a href="agent-connect-interface.html?lang=en">English</a> · <b>한국어</b></span>
   </div>
-  <h1>Agent Connect Interface <span class="abbr">(ACI)</span></h1>
-  <p class="sub">AI 에이전트가 사용자를 대신해 쇼핑·예약 같은 서비스를 쓸 때 필요한 인증·권한·과금(AAA)을, MCP 위에 이미 업계 표준으로 쓰이는 규격들을 묶어 하나의 연결 규약으로 정의합니다.</p>
+  <h1>AgentGW <span class="abbr">(Agent Gateway)</span></h1>
+  <p class="sub">에이전트 AAA를 서비스 공통으로 처리하는 오픈소스 게이트웨이와, 그 게이트웨이가 구현하는 인터페이스 <b>ACI(Agent Connect Interface)</b>를 다룹니다. ACI는 AI 에이전트가 사용자를 대신해 쇼핑·예약 같은 서비스를 쓸 때 필요한 인증·권한·과금(AAA)을, MCP 위에 이미 업계 표준으로 쓰이는 규격들을 묶어 하나의 연결 규약으로 정의합니다.</p>
 </header>
 
 <section id="summary" aria-labelledby="h-summary">
@@ -214,8 +214,9 @@ ol.steps pre.code { margin: 8px 0 4px; }
     <li><strong>과금:</strong> 호출 과금 기록 + 결제 어댑터(AP2·ACP·카드사 에이전트 토큰·국내 PG)</li>
     <li><strong>감사:</strong> 모든 변경 작업에 서명된 영수증, 해시 체인으로 삭제·끼워넣기 탐지</li>
   </ul>
-  <p style="margin-top:10px">서비스 제공자는 기존 API 앞에 <strong>ACI 게이트웨이</strong>를 붙여 단계적으로(식별 → 조회 → 거래 → 정산) 도입합니다.</p>
+  <p style="margin-top:10px">서비스 제공자는 기존 API 앞에 <strong>AgentGW</strong>를 붙여 단계적으로(식별 → 조회 → 거래 → 정산) 도입합니다.</p>
 </div>
+<div class="note"><b>v0.4에서 달라진 점:</b> 레퍼런스 구현의 이름을 <strong>AgentGW</strong>로 정하고 MIT 라이선스로 배포합니다. ACI는 인터페이스 규격으로 남고, 프로토콜 식별자는 바뀌지 않았습니다. 자세한 내용은 <a href="#changelog">변경 이력</a>을 보세요.</div>
 <div class="note"><b>v0.3에서 달라진 점:</b> 전체 구성과 요청 처리 흐름 도식(<a href="#stack">17장</a>), <a href="#install">설치 가이드</a>와 <a href="#integrate">연동 가이드</a>를 더했고, 키 디렉터리 응답 서명, 결과 불명 실패의 재실행 금지, 위임 단위 한도 계산, 선택 설치형 관리 콘솔을 반영했습니다.</div>
 <div class="note"><b>v0.2에서 달라진 점:</b> 도구와 권한 범위의 연결(매니페스트 <code>tools</code>), 요청 본문 서명과 재전송 방지, 변경 작업의 멱등성 키, 표준 오류 응답, 권한 회수, 에이전트 등록·신뢰 규칙, 영수증 검증 키와 해시 체인, 보안 위협 모델, 게이트웨이 구조(FastAPI + Rust)를 더했습니다. 자세한 내용은 <a href="#changelog">변경 이력</a>에 있습니다.</div>
 <div class="note"><b>확인 필요:</b> 이 문서에 인용한 외부 표준의 현황은 2026년 중반 기준입니다. 확정 전에 각 표준의 최신 버전과 진행 상황을 다시 확인해야 합니다.</div>
@@ -563,7 +564,7 @@ Signature: sig1=:jdq0SqOwHdyHr9+r5jw3iYZH6aNGKijYp/EstF4RQTQdi5N5YYKrD+mCT1HA1nZ
 sequenceDiagram
   actor U as 사용자
   participant A as 에이전트
-  participant G as ACI 게이트웨이
+  participant G as AgentGW
   participant AS as 인가 서버
   participant S as 서비스 API
   A->>G: GET /.well-known/aci.json
@@ -652,12 +653,12 @@ sequenceDiagram
 </section>
 
 <section id="gateway" aria-labelledby="h-gw">
-<h2 id="h-gw"><span class="no">16</span>레퍼런스 구현</h2>
-<p>MCP가 빠르게 퍼진 이유는 스펙과 함께 바로 쓸 수 있는 SDK가 있었기 때문입니다. ACI도 규격 문서와 함께 다음을 오픈소스로 냅니다.</p>
+<h2 id="h-gw"><span class="no">16</span>레퍼런스 구현: AgentGW</h2>
+<p>MCP가 빠르게 퍼진 이유는 스펙과 함께 바로 쓸 수 있는 SDK가 있었기 때문입니다. 그래서 규격 문서와 함께 다음을 <strong>AgentGW</strong>라는 이름의 MIT 라이선스 오픈소스로 냅니다(<a href="https://github.com/r2d209git/AgentGW">github.com/r2d209git/AgentGW</a>). ACI는 인터페이스이고, AgentGW는 그 인터페이스를 구현해 실제로 동작하는 게이트웨이입니다.</p>
 <div class="tablewrap"><table>
   <thead><tr><th>구성 요소</th><th>역할</th></tr></thead>
   <tbody>
-    <tr><td>ACI 게이트웨이</td><td>기존 API나 MCP 서버 앞에 붙는 프록시입니다. 에이전트 서명 검증, 토큰·권한·한도 검사, 요청량 제한, 사용량 기록, 재승인 연동, 영수증 서명을 맡습니다. 서비스는 비즈니스 로직만 유지하면 됩니다.</td></tr>
+    <tr><td>AgentGW</td><td>기존 API나 MCP 서버 앞에 붙는 프록시입니다. 에이전트 서명 검증, 토큰·권한·한도 검사, 요청량 제한, 사용량 기록, 재승인 연동, 영수증 서명을 맡습니다. 서비스는 비즈니스 로직만 유지하면 됩니다.</td></tr>
     <tr><td>서비스용 SDK</td><td>매니페스트 생성, 기존 REST API를 MCP 도구로 감싸는 어댑터, 결제 어댑터 인터페이스</td></tr>
     <tr><td>에이전트용 SDK</td><td>매니페스트 읽기, 요청 서명, OAuth·토큰 교환, 영수증 검증과 보관</td></tr>
     <tr><td>적합성 테스트</td><td>레벨별 자동 점검 도구. 통과한 서비스와 에이전트에 ACI 레벨 표시를 부여</td></tr>
@@ -666,12 +667,12 @@ sequenceDiagram
 
 <h3>게이트웨이 구조</h3>
 <p>게이트웨이는 모든 에이전트 요청의 길목에 있으므로, 붙이기 쉬워야 하고 느려지지 않아야 합니다. 그래서 두 부분으로 나눕니다.</p>
-<pre class="code"><code>에이전트 ──HTTPS──▶ ┌──────────── ACI 게이트웨이 ─────────────┐ ──▶ 기존 서비스
+<pre class="code"><code>에이전트 ──HTTPS──▶ ┌──────────── AgentGW ─────────────┐ ──▶ 기존 서비스
                     │ 인터페이스 (Python · FastAPI)            │     (REST API 또는
                     │  매니페스트·메타데이터 게시, MCP 처리,     │      MCP 서버)
                     │  설정·정책, 상위 서비스 호출, 사용량 기록  │
                     │        │ 함수 호출 (PyO3)                 │
-                    │ 핵심 엔진 (Rust · aci_core)              │
+                    │ 핵심 엔진 (Rust · agentgw_core)              │
                     │  서명 베이스 구성·Ed25519 검증, JWS 서명·  │
                     │  검증, JWK 지문, 본문 다이제스트, 정규화   │
                     │  해시, 요청량 제한, nonce 캐시            │
@@ -692,20 +693,20 @@ sequenceDiagram
 
 <h3>한눈에 보는 구성</h3>
 <figure class="dgw">
-<svg class="dg" viewBox="0 0 900 610" role="img" aria-labelledby="dg1t dg1d"><title id="dg1t">ACI 소프트웨어 스택과 배치</title><desc id="dg1d">에이전트가 서명한 요청이 ACI 게이트웨이를 거쳐 기존 서비스로 갑니다. 게이트웨이는 FastAPI 인터페이스와 Rust 핵심 엔진으로 이루어지고, 상태 저장소, 기록 데이터베이스, 인가 서버, 에이전트 키 디렉터리와 연결됩니다. 관리 콘솔은 선택 설치하는 플러그인으로 별도 포트에서 동작합니다.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker></defs><rect class="bx actor" x="24" y="30" width="150" height="92" rx="8"/><text class="th" x="99.0" y="56" text-anchor="middle">사용자</text><text class="ts" x="99.0" y="78" text-anchor="middle">로그인·동의</text><text class="ts" x="99.0" y="95" text-anchor="middle">고위험 작업 재승인</text><rect class="bx actor" x="24" y="160" width="150" height="110" rx="8"/><text class="th" x="99.0" y="186" text-anchor="middle">AI 에이전트</text><text class="ts" x="99.0" y="208" text-anchor="middle">에이전트 운영사</text><text class="ts" x="99.0" y="225" text-anchor="middle">요청 서명(Ed25519)</text><text class="ts" x="99.0" y="242" text-anchor="middle">DPoP 토큰</text><rect class="bx ext" x="24" y="310" width="150" height="92" rx="8"/><text class="th" x="99.0" y="336" text-anchor="middle">키 디렉터리</text><text class="ts" x="99.0" y="358" text-anchor="middle">운영사 도메인에 게시</text><text class="ts" x="99.0" y="375" text-anchor="middle">응답 자체도 서명</text><rect class="bx dep" x="24" y="470" width="150" height="74" rx="8"/><text class="tb" x="99.0" y="494" text-anchor="middle">인가 서버</text><text class="ts" x="99.0" y="514" text-anchor="middle">토큰 발급 · 검증 키</text><text class="ts" x="99.0" y="531" text-anchor="middle">CIBA 재승인 요청</text><rect class="bx gw" x="214" y="20" width="420" height="420" rx="12"/><text class="th" x="230" y="46" text-anchor="start">ACI 게이트웨이  aci-gateway (기본 설치)</text><rect class="bx lis" x="230" y="60" width="388" height="54" rx="8"/><text class="tb" x="244" y="82" text-anchor="start">공개 리스너 :8000</text><text class="ts" x="244" y="102" text-anchor="start">/mcp · /.well-known/aci.json · 영수증 공개키</text><rect class="bx py" x="230" y="124" width="388" height="120" rx="8"/><text class="tb" x="244" y="146" text-anchor="start">인터페이스 계층  Python · FastAPI</text><text class="ts" x="244" y="168" text-anchor="start">요청 파이프라인 · 정책(범위·한도)</text><text class="ts" x="244" y="185" text-anchor="start">트랜잭션(멱등 키 · CIBA · RAR 한도)</text><text class="ts" x="244" y="202" text-anchor="start">REST→MCP 변환 / MCP 통과 · 매니페스트</text><text class="ts" x="244" y="219" text-anchor="start">설정 관리자 · 관측(지표·이벤트) · 플러그인 규격</text><text class="tl" x="434.0" y="262" text-anchor="start">함수 호출 (PyO3, GIL 해제)</text><line class="ar" x1="424.0" y1="246" x2="424.0" y2="272" marker-end="url(#ah)"/><rect class="bx rs" x="230" y="276" width="388" height="100" rx="8"/><text class="tb" x="244" y="298" text-anchor="start">핵심 엔진  Rust · aci_core</text><text class="ts" x="244" y="320" text-anchor="start">HTTP 메시지 서명 · 디렉터리 응답 서명 · JWS/JWK</text><text class="ts" x="244" y="337" text-anchor="start">DPoP · 본문 다이제스트 · JSON 정규화(JCS)</text><text class="ts" x="244" y="354" text-anchor="start">요청량 제한 · nonce 캐시</text><text class="ts" x="230" y="402" text-anchor="start">추가 지연 목표 p99 10ms (키·토큰 캐시 적중 시)</text><text class="ts" x="230" y="422" text-anchor="start">서비스에는 확인된 신원만: X-ACI-User · Agent · Scopes</text><rect class="bx svc" x="714" y="120" width="176" height="130" rx="8"/><text class="th" x="802.0" y="146" text-anchor="middle">기존 서비스</text><text class="ts" x="802.0" y="168" text-anchor="middle">REST API 또는 MCP 서버</text><text class="ts" x="802.0" y="185" text-anchor="middle">비즈니스 로직만 유지</text><text class="ts" x="802.0" y="202" text-anchor="middle">멱등 키로 중복 제거</text><rect class="bx plug" x="714" y="300" width="176" height="120" rx="10" stroke-dasharray="6 4"/><text class="th" x="802.0" y="324" text-anchor="middle">관리 콘솔</text><text class="ts" x="802.0" y="346" text-anchor="middle">aci-admin (선택 설치)</text><text class="ts" x="802.0" y="363" text-anchor="middle">관리 리스너 :9101</text><text class="ts" x="802.0" y="380" text-anchor="middle">/admin · /admin/api</text><text class="ts" x="802.0" y="397" text-anchor="middle">/metrics</text><rect class="bx ext" x="714" y="470" width="176" height="74" rx="8"/><text class="tb" x="802.0" y="494" text-anchor="middle">운영자 브라우저</text><text class="ts" x="802.0" y="514" text-anchor="middle">Prometheus 수집기</text><rect class="bx dep" x="254" y="470" width="150" height="74" rx="8"/><text class="tb" x="329" y="494" text-anchor="middle">상태 저장소</text><text class="ts" x="329" y="514" text-anchor="middle">메모리(1프로세스)</text><text class="ts" x="329" y="531" text-anchor="middle">또는 Redis(공유)</text><rect class="bx dep" x="444" y="470" width="150" height="74" rx="8"/><text class="tb" x="519" y="494" text-anchor="middle">기록 DB</text><text class="ts" x="519" y="514" text-anchor="middle">사용량·영수증 체인</text><text class="ts" x="519" y="531" text-anchor="middle">설정 감사(sqlite)</text><line class="ar" x1="174" y1="215" x2="214" y2="215" marker-end="url(#ah)"/><text class="tl" x="194.0" y="207" text-anchor="middle">요청</text><line class="ar" x1="214" y1="356" x2="174" y2="356" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="194.0" y="348" text-anchor="middle">키 조회</text><line class="ar" x1="214" y1="410" x2="174" y2="500" marker-end="url(#ah)" stroke-dasharray="5 4"/><path class="ar" d="M 24 76 H 10 V 507 H 24" marker-end="url(#ah)" fill="none" stroke-dasharray="5 4"/><line class="ar" x1="634" y1="185" x2="714" y2="185" marker-end="url(#ah)"/><text class="tl" x="674.0" y="177" text-anchor="middle">내부 API</text><line class="ar" x1="714" y1="360" x2="634" y2="360" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="674.0" y="352" text-anchor="middle">규격 v1</text><line class="ar" x1="802.0" y1="470" x2="802.0" y2="420" marker-end="url(#ah)"/><line class="ar" x1="329" y1="440" x2="329" y2="470" marker-end="url(#ah)"/><line class="ar" x1="519" y1="440" x2="519" y2="470" marker-end="url(#ah)"/><text class="ts" x="10" y="590" text-anchor="start">실선: 요청 경로 · 점선: 조회·승인·선택 연결 · 점선 상자: 필요할 때만 설치하는 구성 요소</text></svg>
+<svg class="dg" viewBox="0 0 900 610" role="img" aria-labelledby="dg1t dg1d"><title id="dg1t">ACI 소프트웨어 스택과 배치</title><desc id="dg1d">에이전트가 서명한 요청이 AgentGW를 거쳐 기존 서비스로 갑니다. 게이트웨이는 FastAPI 인터페이스와 Rust 핵심 엔진으로 이루어지고, 상태 저장소, 기록 데이터베이스, 인가 서버, 에이전트 키 디렉터리와 연결됩니다. 관리 콘솔은 선택 설치하는 플러그인으로 별도 포트에서 동작합니다.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker></defs><rect class="bx actor" x="24" y="30" width="150" height="92" rx="8"/><text class="th" x="99.0" y="56" text-anchor="middle">사용자</text><text class="ts" x="99.0" y="78" text-anchor="middle">로그인·동의</text><text class="ts" x="99.0" y="95" text-anchor="middle">고위험 작업 재승인</text><rect class="bx actor" x="24" y="160" width="150" height="110" rx="8"/><text class="th" x="99.0" y="186" text-anchor="middle">AI 에이전트</text><text class="ts" x="99.0" y="208" text-anchor="middle">에이전트 운영사</text><text class="ts" x="99.0" y="225" text-anchor="middle">요청 서명(Ed25519)</text><text class="ts" x="99.0" y="242" text-anchor="middle">DPoP 토큰</text><rect class="bx ext" x="24" y="310" width="150" height="92" rx="8"/><text class="th" x="99.0" y="336" text-anchor="middle">키 디렉터리</text><text class="ts" x="99.0" y="358" text-anchor="middle">운영사 도메인에 게시</text><text class="ts" x="99.0" y="375" text-anchor="middle">응답 자체도 서명</text><rect class="bx dep" x="24" y="470" width="150" height="74" rx="8"/><text class="tb" x="99.0" y="494" text-anchor="middle">인가 서버</text><text class="ts" x="99.0" y="514" text-anchor="middle">토큰 발급 · 검증 키</text><text class="ts" x="99.0" y="531" text-anchor="middle">CIBA 재승인 요청</text><rect class="bx gw" x="214" y="20" width="420" height="420" rx="12"/><text class="th" x="230" y="46" text-anchor="start">AgentGW  agentgw (기본 설치)</text><rect class="bx lis" x="230" y="60" width="388" height="54" rx="8"/><text class="tb" x="244" y="82" text-anchor="start">공개 리스너 :8000</text><text class="ts" x="244" y="102" text-anchor="start">/mcp · /.well-known/aci.json · 영수증 공개키</text><rect class="bx py" x="230" y="124" width="388" height="120" rx="8"/><text class="tb" x="244" y="146" text-anchor="start">인터페이스 계층  Python · FastAPI</text><text class="ts" x="244" y="168" text-anchor="start">요청 파이프라인 · 정책(범위·한도)</text><text class="ts" x="244" y="185" text-anchor="start">트랜잭션(멱등 키 · CIBA · RAR 한도)</text><text class="ts" x="244" y="202" text-anchor="start">REST→MCP 변환 / MCP 통과 · 매니페스트</text><text class="ts" x="244" y="219" text-anchor="start">설정 관리자 · 관측(지표·이벤트) · 플러그인 규격</text><text class="tl" x="434.0" y="262" text-anchor="start">함수 호출 (PyO3, GIL 해제)</text><line class="ar" x1="424.0" y1="246" x2="424.0" y2="272" marker-end="url(#ah)"/><rect class="bx rs" x="230" y="276" width="388" height="100" rx="8"/><text class="tb" x="244" y="298" text-anchor="start">핵심 엔진  Rust · agentgw_core</text><text class="ts" x="244" y="320" text-anchor="start">HTTP 메시지 서명 · 디렉터리 응답 서명 · JWS/JWK</text><text class="ts" x="244" y="337" text-anchor="start">DPoP · 본문 다이제스트 · JSON 정규화(JCS)</text><text class="ts" x="244" y="354" text-anchor="start">요청량 제한 · nonce 캐시</text><text class="ts" x="230" y="402" text-anchor="start">추가 지연 목표 p99 10ms (키·토큰 캐시 적중 시)</text><text class="ts" x="230" y="422" text-anchor="start">서비스에는 확인된 신원만: X-ACI-User · Agent · Scopes</text><rect class="bx svc" x="714" y="120" width="176" height="130" rx="8"/><text class="th" x="802.0" y="146" text-anchor="middle">기존 서비스</text><text class="ts" x="802.0" y="168" text-anchor="middle">REST API 또는 MCP 서버</text><text class="ts" x="802.0" y="185" text-anchor="middle">비즈니스 로직만 유지</text><text class="ts" x="802.0" y="202" text-anchor="middle">멱등 키로 중복 제거</text><rect class="bx plug" x="714" y="300" width="176" height="120" rx="10" stroke-dasharray="6 4"/><text class="th" x="802.0" y="324" text-anchor="middle">관리 콘솔</text><text class="ts" x="802.0" y="346" text-anchor="middle">agentgw-admin (선택 설치)</text><text class="ts" x="802.0" y="363" text-anchor="middle">관리 리스너 :9101</text><text class="ts" x="802.0" y="380" text-anchor="middle">/admin · /admin/api</text><text class="ts" x="802.0" y="397" text-anchor="middle">/metrics</text><rect class="bx ext" x="714" y="470" width="176" height="74" rx="8"/><text class="tb" x="802.0" y="494" text-anchor="middle">운영자 브라우저</text><text class="ts" x="802.0" y="514" text-anchor="middle">Prometheus 수집기</text><rect class="bx dep" x="254" y="470" width="150" height="74" rx="8"/><text class="tb" x="329" y="494" text-anchor="middle">상태 저장소</text><text class="ts" x="329" y="514" text-anchor="middle">메모리(1프로세스)</text><text class="ts" x="329" y="531" text-anchor="middle">또는 Redis(공유)</text><rect class="bx dep" x="444" y="470" width="150" height="74" rx="8"/><text class="tb" x="519" y="494" text-anchor="middle">기록 DB</text><text class="ts" x="519" y="514" text-anchor="middle">사용량·영수증 체인</text><text class="ts" x="519" y="531" text-anchor="middle">설정 감사(sqlite)</text><line class="ar" x1="174" y1="215" x2="214" y2="215" marker-end="url(#ah)"/><text class="tl" x="194.0" y="207" text-anchor="middle">요청</text><line class="ar" x1="214" y1="356" x2="174" y2="356" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="194.0" y="348" text-anchor="middle">키 조회</text><line class="ar" x1="214" y1="410" x2="174" y2="500" marker-end="url(#ah)" stroke-dasharray="5 4"/><path class="ar" d="M 24 76 H 10 V 507 H 24" marker-end="url(#ah)" fill="none" stroke-dasharray="5 4"/><line class="ar" x1="634" y1="185" x2="714" y2="185" marker-end="url(#ah)"/><text class="tl" x="674.0" y="177" text-anchor="middle">내부 API</text><line class="ar" x1="714" y1="360" x2="634" y2="360" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="674.0" y="352" text-anchor="middle">규격 v1</text><line class="ar" x1="802.0" y1="470" x2="802.0" y2="420" marker-end="url(#ah)"/><line class="ar" x1="329" y1="440" x2="329" y2="470" marker-end="url(#ah)"/><line class="ar" x1="519" y1="440" x2="519" y2="470" marker-end="url(#ah)"/><text class="ts" x="10" y="590" text-anchor="start">실선: 요청 경로 · 점선: 조회·승인·선택 연결 · 점선 상자: 필요할 때만 설치하는 구성 요소</text></svg>
 <figcaption>그림 1. 기본 설치는 게이트웨이 하나입니다. 관리 콘솔은 필요할 때만 설치해 붙이는 플러그인입니다.</figcaption>
 </figure>
 
 <div class="tablewrap"><table>
   <thead><tr><th>구성 요소</th><th>설치</th><th>언어</th><th>하는 일</th></tr></thead>
   <tbody>
-    <tr><td>aci-gateway</td><td><span class="pill ok">필수</span></td><td>Python 3.12 · FastAPI</td><td>
+    <tr><td>agentgw</td><td><span class="pill ok">필수</span></td><td>Python 3.12 · FastAPI</td><td>
       <ul style="margin:0;padding-left:18px">
         <li>요청 처리: 공개 리스너, 요청 파이프라인, 정책·트랜잭션, 상위 서비스 연결</li>
         <li>기록: 사용량, 영수증</li>
         <li>운영: 설정 관리자, 지표·이벤트 수집, 플러그인 규격</li>
       </ul></td></tr>
-    <tr><td>aci_core</td><td><span class="pill ok">필수</span> (게이트웨이에 포함)</td><td>Rust (PyO3 확장)</td><td>
+    <tr><td>agentgw_core</td><td><span class="pill ok">필수</span> (게이트웨이에 포함)</td><td>Rust (PyO3 확장)</td><td>
       <ul style="margin:0;padding-left:18px">
         <li>검증: 요청 서명, 토큰, DPoP, 디렉터리 응답 서명</li>
         <li>계산: 본문 다이제스트, JSON 정규화</li>
@@ -714,7 +715,7 @@ sequenceDiagram
       </ul></td></tr>
     <tr><td>상태 저장소</td><td><span class="pill ok">필수</span> (둘 중 하나)</td><td>메모리 또는 Redis</td><td>요청량, nonce, 멱등 키, 금액 한도 사용량을 둡니다. 메모리는 프로세스 1개 전용이고, 여러 대로 늘릴 때는 Redis를 씁니다.</td></tr>
     <tr><td>기록 DB</td><td><span class="pill ok">필수</span> (자동 생성)</td><td>SQLite</td><td>사용량 기록, 영수증 해시 체인, 설정 변경 감사, 경보 이벤트를 둡니다.</td></tr>
-    <tr><td>aci-admin</td><td><span class="pill mid">선택</span></td><td>Python + React</td><td>관리 콘솔입니다. 관측 화면, 설정 조회·추가·수정·되돌리기, Prometheus <code>/metrics</code>를 제공하고, 별도 포트에서만 열립니다.</td></tr>
+    <tr><td>agentgw-admin</td><td><span class="pill mid">선택</span></td><td>Python + React</td><td>관리 콘솔입니다. 관측 화면, 설정 조회·추가·수정·되돌리기, Prometheus <code>/metrics</code>를 제공하고, 별도 포트에서만 열립니다.</td></tr>
   </tbody>
 </table></div>
 
@@ -733,7 +734,7 @@ sequenceDiagram
 
 <section id="install" aria-labelledby="h-install">
 <h2 id="h-install"><span class="no">18</span>설치 가이드</h2>
-<p>대상은 기존 서비스 앞에 ACI 게이트웨이를 두려는 <strong>서비스 운영자</strong>입니다. 게이트웨이만 설치해도 ACI의 모든 기능(L1~L3)이 동작합니다. 관리 콘솔은 원할 때 덧붙입니다.</p>
+<p>대상은 기존 서비스 앞에 AgentGW를 두려는 <strong>서비스 운영자</strong>입니다. 게이트웨이만 설치해도 ACI의 모든 기능(L1~L3)이 동작합니다. 관리 콘솔은 원할 때 덧붙입니다.</p>
 
 <div class="who">
   <div><b>준비물</b>Linux 서버, Python 3.12, Rust 툴체인(소스에서 빌드할 때), 공개 HTTPS 주소, 그리고 앞단에서 TLS를 종료할 로드밸런서나 리버스 프록시</div>
@@ -746,11 +747,11 @@ sequenceDiagram
   <li><p><strong>설치합니다.</strong> 저장소 루트에서 Rust 핵심 엔진을 빌드한 뒤 게이트웨이를 설치합니다.</p>
 <pre class="code"><code>python3.12 -m venv .venv
 .venv/bin/pip install maturin
-(cd core/aci-core-py &amp;&amp; VIRTUAL_ENV=$PWD/../../.venv ../../.venv/bin/maturin develop --release)
+(cd core/agentgw-core-py &amp;&amp; VIRTUAL_ENV=$PWD/../../.venv ../../.venv/bin/maturin develop --release)
 .venv/bin/pip install -e gateway            # Redis를 쓸 때: -e 'gateway[redis]'</code></pre></li>
   <li><p><strong>영수증 서명 키를 만듭니다.</strong> 게이트웨이가 발급하는 영수증에 서명할 Ed25519 개인키입니다. 공개키는 <code>/.well-known/aci-receipt-keys.json</code>으로 자동 공개됩니다.</p>
 <pre class="code"><code>mkdir -p keys
-.venv/bin/python -c "import aci_core; print(aci_core.generate_ed25519_jwk())" &gt; keys/receipt.jwk.json
+.venv/bin/python -c "import agentgw_core; print(agentgw_core.generate_ed25519_jwk())" &gt; keys/receipt.jwk.json
 chmod 600 keys/receipt.jwk.json</code></pre></li>
   <li><p><strong><code>gateway.yaml</code>을 씁니다.</strong> 아래는 REST API 하나를 도구 두 개로 여는 최소 설정입니다. 전체 항목은 <code>examples/restaurant/gateway.yaml</code>과 <code>gateway/README.md</code>에 있습니다.</p>
 <pre class="code"><code>public_base_url: "https://aci.myshop.example"   # 에이전트가 접속할 공개 주소
@@ -766,7 +767,7 @@ agents:
   registered_only: true
   allowed_directories:
     - "https://agent.example/.well-known/http-message-signatures-directory"
-metering:  { db_path: "var/aci.db", price_krw: { "aci:read": 0, "aci:purchase": 50 } }
+metering:  { db_path: "var/agentgw.db", price_krw: { "aci:read": 0, "aci:purchase": 50 } }
 receipts:  { signing_key_file: "keys/receipt.jwk.json" }
 state:     { backend: memory }                  # 여러 대: { backend: redis, redis_url: "redis://..." }
 tools:
@@ -784,7 +785,7 @@ tools:
       required: [product_id, total]
     rest: { method: POST, path: "/orders" }</code></pre></li>
   <li><p><strong>실행합니다.</strong> 게이트웨이는 내부 포트에서 요청을 받고, 공개 HTTPS는 앞단 프록시가 받아서 넘겨 줍니다.</p>
-<pre class="code"><code>.venv/bin/python -m aci_gateway --config gateway.yaml --host 127.0.0.1 --port 8000</code></pre></li>
+<pre class="code"><code>.venv/bin/python -m agentgw --config gateway.yaml --host 127.0.0.1 --port 8000</code></pre></li>
   <li><p><strong>동작을 확인합니다.</strong> 아래 세 주소가 모두 응답하면 에이전트를 붙일 준비가 끝난 것입니다.</p>
 <pre class="code"><code>curl -s https://aci.myshop.example/healthz
 curl -s https://aci.myshop.example/.well-known/aci.json            # 매니페스트: 도구·범위·요금
@@ -800,8 +801,8 @@ curl -s https://aci.myshop.example/.well-known/oauth-protected-resource/mcp</cod
     <tr><td>프로세스 수</td><td>메모리 저장소면 1개, 늘릴 때는 Redis로 전환</td><td>메모리 저장소로 여러 프로세스를 띄우면 게이트웨이가 시작을 거부합니다.</td></tr>
     <tr><td>변경 작업 토큰</td><td><code>require_dpop: true</code></td><td>토큰이 유출돼도 에이전트 키가 없으면 쓸 수 없습니다.</td></tr>
     <tr><td>디렉터리 응답 서명</td><td><code>directory.require_signed_response: true</code>(기본값)</td><td>운영사가 갖고 있지 않은 키가 디렉터리에 끼어드는 것을 막습니다.</td></tr>
-    <tr><td>감사 기록 외부 보관</td><td>Prometheus나 로그 시스템에 <code>aci_config_audit_head</code> 지표와 <code>config_change</code> 이벤트 보관</td><td>DB 쓰기 권한을 가진 사람이 감사 기록을 고치거나 끝부분을 지우면, 바깥에 남겨 둔 마지막 기록 위치와 대조해야 찾아낼 수 있습니다.</td></tr>
-    <tr><td>백업</td><td><code>var/aci.db</code>와 <code>config_history</code> 디렉터리</td><td>영수증 체인과 설정 감사 기록은 분쟁·감사에 대응할 자료입니다(기본 5년 보존).</td></tr>
+    <tr><td>감사 기록 외부 보관</td><td>Prometheus나 로그 시스템에 <code>agentgw_config_audit_head</code> 지표와 <code>config_change</code> 이벤트 보관</td><td>DB 쓰기 권한을 가진 사람이 감사 기록을 고치거나 끝부분을 지우면, 바깥에 남겨 둔 마지막 기록 위치와 대조해야 찾아낼 수 있습니다.</td></tr>
+    <tr><td>백업</td><td><code>var/agentgw.db</code>와 <code>config_history</code> 디렉터리</td><td>영수증 체인과 설정 감사 기록은 분쟁·감사에 대응할 자료입니다(기본 5년 보존).</td></tr>
   </tbody>
 </table></div>
 
@@ -813,9 +814,9 @@ curl -s https://aci.myshop.example/.well-known/oauth-protected-resource/mcp</cod
 </ul>
 <ol class="steps">
   <li><p><strong>플러그인을 설치합니다.</strong> 화면은 빌드된 상태로 패키지에 들어 있어서 Node.js가 필요 없습니다.</p>
-<pre class="code"><code>.venv/bin/pip install -e plugins/aci-admin      # 배포판: pip install 'aci-gateway[admin]'</code></pre></li>
+<pre class="code"><code>.venv/bin/pip install -e plugins/agentgw-admin      # 배포판: pip install 'agentgw[admin]'</code></pre></li>
   <li><p><strong>접속 토큰을 만듭니다.</strong> 토큰은 한 번만 출력되고, 설정에는 해시값만 들어갑니다. 조회만 하는 사람은 <code>viewer</code>, 설정을 바꾸는 사람은 <code>editor</code>로 만듭니다.</p>
-<pre class="code"><code>.venv/bin/python -m aci_admin token --name platform --role editor</code></pre></li>
+<pre class="code"><code>.venv/bin/python -m agentgw_admin token --name platform --role editor</code></pre></li>
   <li><p><strong>설정에 플러그인을 적고 게이트웨이를 다시 시작합니다.</strong></p>
 <pre class="code"><code>plugins:
   admin:
@@ -895,7 +896,7 @@ bash examples/restaurant/run_demo.sh --admin    # 콘솔(:9101)까지 띄우고 
       <li>Ed25519 키의 공개키를 운영사 도메인의 <code>/.well-known/http-message-signatures-directory</code>에 JWKS로 올립니다.</li>
       <li><strong>응답마다 디렉터리 서명</strong>을 붙입니다. 키마다 서명 한 개, 만료 시각 필수, 유효 기간은 최대 24시간입니다.</li>
     </ul>
-<pre class="code"><code>sig_input, sig = aci_core.sign_directory_response(
+<pre class="code"><code>sig_input, sig = agentgw_core.sign_directory_response(
     "agent.example", private_jwks_json, created=now, expires=now + 3600)
 # 응답 헤더: Content-Type: application/http-message-signatures-directory+json
 #           Signature-Input: sig_input   Signature: sig</code></pre></li>
@@ -958,10 +959,10 @@ Signature:       sig1=:...:</code></pre></li>
     </ul>
     주요 지표는 다음과 같습니다.
     <ul>
-      <li>요청 수·지연: <code>aci_requests_total</code>, <code>aci_request_duration_seconds</code></li>
-      <li>거부 사유: <code>aci_denials_total</code></li>
-      <li>결과 불명: <code>aci_upstream_requests_total{outcome="unknown"}</code></li>
-      <li>경보: <code>aci_alarms_total</code></li>
+      <li>요청 수·지연: <code>agentgw_requests_total</code>, <code>agentgw_request_duration_seconds</code></li>
+      <li>거부 사유: <code>agentgw_denials_total</code></li>
+      <li>결과 불명: <code>agentgw_upstream_requests_total{outcome="unknown"}</code></li>
+      <li>경보: <code>agentgw_alarms_total</code></li>
     </ul></li>
   <li><strong>경보로 걸어 둘 것:</strong>
     <ul>
@@ -1050,6 +1051,7 @@ Signature:       sig1=:...:</code></pre></li>
 <div class="tablewrap"><table>
   <thead><tr><th>버전</th><th>날짜</th><th>변경</th></tr></thead>
   <tbody>
+    <tr><td>0.4</td><td>2026-12-15</td><td>레퍼런스 구현의 이름을 <strong>AgentGW</strong>(Agent Gateway)로 정했습니다. ACI는 인터페이스 규격으로 남고, AgentGW는 이를 구현한 실동작 게이트웨이 소스입니다. 구현 식별자를 바꿨습니다(패키지 <code>agentgw</code>, <code>agentgw_admin</code>, <code>agentgw_core</code>, 지표 <code>agentgw_*</code>). 프로토콜 식별자(<code>aci:*</code> 스코프, <code>/.well-known/aci.json</code>, <code>aci_*</code> 오류 코드, <code>ACI-Version</code>)는 그대로입니다. MIT 라이선스로 배포합니다.</td></tr>
     <tr><td>0.3</td><td>2026-12-14</td><td>
       <ul style="margin:0;padding-left:18px">
         <li>신설: 소프트웨어 스택과 처리 흐름(구성도·요청 처리 단계 도식), 설치 가이드, 연동 가이드(서비스·에이전트 운영사·인가 서버·관제)</li>
@@ -1073,6 +1075,6 @@ Signature:       sig1=:...:</code></pre></li>
 </table></div>
 </section>
 
-<footer class="doc">Agent Connect Interface 기술 제안서 v0.3 초안 · 2026-12-14 · 외부 표준 현황은 2026년 중반 기준이며 확정 전 재확인이 필요합니다.</footer>
+<footer class="doc">AgentGW / Agent Connect Interface 기술 제안서 v0.4 초안 · 2026-12-15 · MIT 라이선스 · 외부 표준 현황은 2026년 중반 기준이며 확정 전 재확인이 필요합니다.</footer>
 </main>
 </div>

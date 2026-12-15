@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 from typing import Any
 
-import aci_core
+import agentgw_core
 import httpx
 import pytest
 
-from aci_gateway.directory import DirectoryUnavailable, HttpKeyDirectoryFetcher
-from aci_gateway.directory_sig import (
+from agentgw.directory import DirectoryUnavailable, HttpKeyDirectoryFetcher
+from agentgw.directory_sig import (
     DirectoryConfig,
     UnsignedDirectory,
     _min_expires,
@@ -20,15 +20,15 @@ from aci_gateway.directory_sig import (
 from conftest import T0, FakeClock
 
 URL = "https://agent.example/.well-known/http-message-signatures-directory"
-HAS_CORE = hasattr(aci_core, "verify_directory_signatures") and hasattr(
-    aci_core, "sign_directory_response"
+HAS_CORE = hasattr(agentgw_core, "verify_directory_signatures") and hasattr(
+    agentgw_core, "sign_directory_response"
 )
 
 
 def _keys(n: int) -> tuple[list[str], list[dict[str, Any]], list[str]]:
-    privs = [aci_core.generate_ed25519_jwk() for _ in range(n)]
-    pubs = [json.loads(aci_core.public_jwk(k)) for k in privs]
-    thumbs = [aci_core.jwk_thumbprint(json.dumps(p)) for p in pubs]
+    privs = [agentgw_core.generate_ed25519_jwk() for _ in range(n)]
+    pubs = [json.loads(agentgw_core.public_jwk(k)) for k in privs]
+    thumbs = [agentgw_core.jwk_thumbprint(json.dumps(p)) for p in pubs]
     return privs, pubs, thumbs
 
 
@@ -42,17 +42,17 @@ def _sig_input(thumbs: list[str], created: int, expires: int) -> str:
 
 @pytest.fixture
 def fake_core(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
-    """Stand-in for aci_core.verify_directory_signatures: Signature header lists the valid keyids."""
+    """Stand-in for agentgw_core.verify_directory_signatures: Signature header lists the valid keyids."""
     calls: list[dict[str, Any]] = []
 
     def verify(authority: str, sig_input: str, sig: str, jwks: str, now: int,
                max_validity_s: int = 86400, clock_skew_s: int = 60) -> list[str]:
         calls.append({"authority": authority, "now": now, "max_validity_s": max_validity_s})
         if sig == "malformed":
-            raise aci_core.AciCoreError("signature_malformed")  # type: ignore[call-arg]
+            raise agentgw_core.AciCoreError("signature_malformed")  # type: ignore[call-arg]
         return [k for k in sig.split(",") if k]
 
-    monkeypatch.setattr(aci_core, "verify_directory_signatures", verify, raising=False)
+    monkeypatch.setattr(agentgw_core, "verify_directory_signatures", verify, raising=False)
     return calls
 
 
@@ -119,7 +119,7 @@ async def test_partially_signed_directory_keeps_only_verified_keys(
     si = _sig_input(thumbs, int(T0), int(T0) + 3600)
     fetcher, _ = _fetcher(lambda _r: _response(pubs, si, thumbs[1]))
     doc = json.loads(await fetcher.fetch(URL))
-    assert [aci_core.jwk_thumbprint(json.dumps(k)) for k in doc["keys"]] == [thumbs[1]]
+    assert [agentgw_core.jwk_thumbprint(json.dumps(k)) for k in doc["keys"]] == [thumbs[1]]
 
 
 @pytest.mark.parametrize("sig_input,sig", [(None, None), ("x", ""), ("x", "malformed")])
@@ -198,31 +198,31 @@ def test_verify_signed_jwks_direct(fake_core: list[dict[str, Any]]) -> None:
     assert json.loads(out)["keys"] == pubs and cap is None  # no parsable expires -> no cap
 
 
-# --- real aci_core round trip (enabled once rustcore's functions are in the venv) -------------
+# --- real agentgw_core round trip (enabled once rustcore's functions are in the venv) -------------
 
 
-@pytest.mark.skipif(not HAS_CORE, reason="aci_core.sign_directory_response not built yet")
+@pytest.mark.skipif(not HAS_CORE, reason="agentgw_core.sign_directory_response not built yet")
 async def test_real_signed_directory_round_trip() -> None:
     privs, pubs, thumbs = _keys(2)
     now = int(T0)
 
     def handler(req: httpx.Request) -> httpx.Response:
         authority = req.headers["host"]
-        si, sig = aci_core.sign_directory_response(
+        si, sig = agentgw_core.sign_directory_response(
             authority, json.dumps({"keys": [json.loads(privs[0])]}), now, now + 3600
         )
         return _response(pubs, si, sig)
 
     fetcher, _ = _fetcher(handler)
     doc = json.loads(await fetcher.fetch(URL))
-    assert [aci_core.jwk_thumbprint(json.dumps(k)) for k in doc["keys"]] == [thumbs[0]]
+    assert [agentgw_core.jwk_thumbprint(json.dumps(k)) for k in doc["keys"]] == [thumbs[0]]
 
 
-@pytest.mark.skipif(not HAS_CORE, reason="aci_core.sign_directory_response not built yet")
+@pytest.mark.skipif(not HAS_CORE, reason="agentgw_core.sign_directory_response not built yet")
 async def test_real_signature_for_other_authority_rejected() -> None:
     privs, pubs, _ = _keys(1)
     now = int(T0)
-    si, sig = aci_core.sign_directory_response(
+    si, sig = agentgw_core.sign_directory_response(
         "evil.example", json.dumps({"keys": [json.loads(privs[0])]}), now, now + 3600
     )
     fetcher, _ = _fetcher(lambda _r: _response(pubs, si, sig))
@@ -233,7 +233,7 @@ async def test_real_signature_for_other_authority_rejected() -> None:
 def _signed_handler(privs: list[str], pubs: list[dict[str, Any]], created: int, expires: int,
                     max_age: int = 300) -> Any:
     def handler(req: httpx.Request) -> httpx.Response:
-        si, sig = aci_core.sign_directory_response(
+        si, sig = agentgw_core.sign_directory_response(
             req.headers["host"], json.dumps({"keys": [json.loads(p) for p in privs]}),
             created, expires,
         )
@@ -241,7 +241,7 @@ def _signed_handler(privs: list[str], pubs: list[dict[str, Any]], created: int, 
     return handler
 
 
-@pytest.mark.skipif(not HAS_CORE, reason="aci_core.sign_directory_response not built yet")
+@pytest.mark.skipif(not HAS_CORE, reason="agentgw_core.sign_directory_response not built yet")
 async def test_real_expired_or_too_long_signature_rejected() -> None:
     privs, pubs, _ = _keys(1)
     now = int(T0)
@@ -258,7 +258,7 @@ async def test_real_expired_or_too_long_signature_rejected() -> None:
     assert json.loads(await allowed.fetch(URL))["keys"] == pubs
 
 
-@pytest.mark.skipif(not HAS_CORE, reason="aci_core.sign_directory_response not built yet")
+@pytest.mark.skipif(not HAS_CORE, reason="agentgw_core.sign_directory_response not built yet")
 async def test_real_ttl_capped_at_signature_expiry_and_resigned() -> None:
     privs, pubs, _ = _keys(1)
     now = int(T0)
@@ -279,7 +279,7 @@ async def test_real_ttl_capped_at_signature_expiry_and_resigned() -> None:
     assert len(calls) == 2
 
 
-@pytest.mark.skipif(not HAS_CORE, reason="aci_core.sign_directory_response not built yet")
+@pytest.mark.skipif(not HAS_CORE, reason="agentgw_core.sign_directory_response not built yet")
 async def test_real_injected_key_is_dropped() -> None:
     """A key added by a cache/compromised host without the operator's private key is dropped."""
     privs, pubs, thumbs = _keys(1)
@@ -287,11 +287,11 @@ async def test_real_injected_key_is_dropped() -> None:
     now = int(T0)
 
     def handler(req: httpx.Request) -> httpx.Response:
-        si, sig = aci_core.sign_directory_response(
+        si, sig = agentgw_core.sign_directory_response(
             req.headers["host"], json.dumps({"keys": [json.loads(privs[0])]}), now, now + 3600
         )
         return _response(pubs + injected, si, sig)
 
     fetcher, _ = _fetcher(handler)
     doc = json.loads(await fetcher.fetch(URL))
-    assert [aci_core.jwk_thumbprint(json.dumps(k)) for k in doc["keys"]] == thumbs
+    assert [agentgw_core.jwk_thumbprint(json.dumps(k)) for k in doc["keys"]] == thumbs

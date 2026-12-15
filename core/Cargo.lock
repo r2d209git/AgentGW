@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "aci-core"
+name = "agentgw-core"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -17,10 +17,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "aci-core-py"
+name = "agentgw-core-py"
 version = "0.1.0"
 dependencies = [
- "aci-core",
+ "agentgw-core",
  "pyo3",
 ]
 

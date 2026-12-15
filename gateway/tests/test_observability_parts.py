@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from aci_gateway.observability import Observability
+from agentgw.observability import Observability
 from conftest import FakeClock
 
 
@@ -10,14 +10,14 @@ from conftest import FakeClock
 
 
 def test_receipt_check_reasons() -> None:
-    import aci_core
+    import agentgw_core
 
-    from aci_gateway.observability.receipt_queries import check_chunk
+    from agentgw.observability.receipt_queries import check_chunk
 
-    key = aci_core.generate_ed25519_jwk()
+    key = agentgw_core.generate_ed25519_jwk()
 
     def sign(claims: str, typ: str = "aci-receipt+jwt") -> str:
-        return aci_core.jws_sign(claims.encode(), key, typ)
+        return agentgw_core.jws_sign(claims.encode(), key, typ)
 
     good = sign('{"rid":"r1","prev":null}')
     assert check_chunk([(1, "r1", good, None)], None, None) == (1, None, good)
@@ -27,7 +27,7 @@ def test_receipt_check_reasons() -> None:
 
 
 def test_agent_tracker_is_bounded_and_expires_minutes() -> None:
-    from aci_gateway.observability.agents import AgentTracker
+    from agentgw.observability.agents import AgentTracker
 
     clock = FakeClock()
     tracker = AgentTracker(clock, max_agents=2)
@@ -43,7 +43,7 @@ def test_agent_tracker_is_bounded_and_expires_minutes() -> None:
 async def test_event_store_filters(tmp_path: object) -> None:
     from pathlib import Path
 
-    from aci_gateway.storage import Database
+    from agentgw.storage import Database
 
     clock = FakeClock()
     db = Database(Path(str(tmp_path)) / "ev.db")
@@ -66,12 +66,12 @@ async def test_event_store_filters(tmp_path: object) -> None:
 
 
 def test_config_change_carries_audit_head_and_metric() -> None:
-    """A3 (gateway) support: head {id, hash} in the persisted event + aci_config_audit_head."""
+    """A3 (gateway) support: head {id, hash} in the persisted event + agentgw_config_audit_head."""
     obs = Observability(clock=FakeClock())
     obs.config_change(author="ed", action="apply", before_sha="a", after_sha="b",
                       comment="x" * 600, audit_head={"id": 7, "hash": "f" * 64})
     event = obs.events.recent(kind="config_change")[0]
     assert f"[audit_head id=7 hash={'f' * 64}]" in event.message
-    assert 'aci_config_audit_head{id="7"} 7' in obs.metrics.registry.render()
+    assert 'agentgw_config_audit_head{id="7"} 7' in obs.metrics.registry.render()
     obs.config_change(author="ed", action="rollback", before_sha="b", after_sha="a")
     assert "audit_head" not in obs.events.recent(kind="config_change")[0].message

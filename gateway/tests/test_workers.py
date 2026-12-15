@@ -8,10 +8,10 @@ from typing import Any
 import pytest
 import yaml
 
-import aci_gateway.__main__ as cli
-from aci_gateway.config import GatewayConfig
-from aci_gateway.state import check_worker_safety
-from aci_gateway.state.workers import configured_workers
+import agentgw.__main__ as cli
+from agentgw.config import GatewayConfig
+from agentgw.state import check_worker_safety
+from agentgw.state.workers import configured_workers
 from conftest import Keys, base_config
 
 
@@ -75,12 +75,12 @@ def test_cli_single_and_multi_worker_runs(
     cli.main(["--config", str(path)])
     assert not isinstance(calls[0][0], str) and "workers" not in calls[0][1]
     redis_path = _write_config(tmp_path, keys, state={"backend": "redis", "redis_url": "redis://r"})
-    monkeypatch.setenv("ACI_GATEWAY_CONFIG", "unused")
+    monkeypatch.setenv("AGENTGW_CONFIG", "unused")
     cli.main(["--config", str(redis_path), "--workers", "2"])
     app, kw = calls[1]
-    assert app == "aci_gateway.__main__:app_factory" and kw["factory"] and kw["workers"] == 2
-    monkeypatch.setenv("ACI_GATEWAY_CONFIG", str(redis_path))  # memory lock is held by the 1st app
-    assert cli.app_factory().title.startswith("ACI gateway")
+    assert app == "agentgw.__main__:app_factory" and kw["factory"] and kw["workers"] == 2
+    monkeypatch.setenv("AGENTGW_CONFIG", str(redis_path))  # memory lock is held by the 1st app
+    assert cli.app_factory().title.startswith("AgentGW")
 
 
 # --- recheck N5: exclusive process lock for the memory backend -----------------------------------
@@ -89,9 +89,9 @@ def test_cli_single_and_multi_worker_runs(
 async def test_memory_lock_refuses_second_process(tmp_path: Path) -> None:
     import multiprocessing
 
-    from aci_gateway.state import StateConfig, StateStoreError, build_state_store
+    from agentgw.state import StateConfig, StateStoreError, build_state_store
 
-    lock = tmp_path / "var" / "aci.db.memory.lock"
+    lock = tmp_path / "var" / "agentgw.db.memory.lock"
     first = build_state_store(StateConfig(), lock_path=lock)
     ctx = multiprocessing.get_context("spawn")
     with ctx.Pool(1) as pool:  # a real second process
@@ -105,7 +105,7 @@ async def test_memory_lock_refuses_second_process(tmp_path: Path) -> None:
 
 
 def _try_lock(path: str) -> str:
-    from aci_gateway.state import StateConfig, StateStoreError, build_state_store
+    from agentgw.state import StateConfig, StateStoreError, build_state_store
 
     try:
         build_state_store(StateConfig(), lock_path=Path(path))
@@ -115,10 +115,10 @@ def _try_lock(path: str) -> str:
 
 
 def test_memory_lock_path(tmp_path: Path, keys: Keys) -> None:
-    from aci_gateway.state import memory_lock_path
+    from agentgw.state import memory_lock_path
 
-    cfg = _cfg(tmp_path, keys, metering={"db_path": "var/aci.db"})
-    assert memory_lock_path(cfg) == tmp_path / "var" / "aci.db.memory.lock"
+    cfg = _cfg(tmp_path, keys, metering={"db_path": "var/agentgw.db"})
+    assert memory_lock_path(cfg) == tmp_path / "var" / "agentgw.db.memory.lock"
     assert memory_lock_path(_cfg(tmp_path, keys, metering={"db_path": ":memory:"})) is None
     assert memory_lock_path(
         _cfg(tmp_path, keys, state={"backend": "redis", "redis_url": "redis://r"})

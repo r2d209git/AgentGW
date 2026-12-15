@@ -1,8 +1,8 @@
 """Phase 4 packaging rule: core installs and runs with no console plugin.
 
-`test_core_suite_passes_without_aci_admin` re-runs the whole core suite in a subprocess where
-`aci_admin` cannot be imported and the `aci_gateway.plugins` entry-point group is empty — the
-same situation as `pip install aci-gateway` without `aci-admin`.
+`test_core_suite_passes_without_agentgw_admin` re-runs the whole core suite in a subprocess where
+`agentgw_admin` cannot be imported and the `agentgw.plugins` entry-point group is empty — the
+same situation as `pip install agentgw` without `agentgw-admin`.
 """
 
 from __future__ import annotations
@@ -15,20 +15,20 @@ from typing import Any
 
 import pytest
 
-from aci_gateway.app import create_app
-from aci_gateway.config import GatewayConfig
-from aci_gateway.plugin import PluginError
+from agentgw.app import create_app
+from agentgw.config import GatewayConfig
+from agentgw.plugin import PluginError
 
 from conftest import Env, Keys, base_config
 
 TESTS_DIR = Path(__file__).parent
-NESTED_ENV = "ACI_CORE_ONLY_RUN"
+NESTED_ENV = "AGENTGW_CORE_ONLY_RUN"
 _BLOCKER = """
 import importlib.abc, importlib.metadata as md, sys
 
 class _NoAdmin(importlib.abc.MetaPathFinder):
     def find_spec(self, name, path=None, target=None):
-        if name == "aci_admin" or name.startswith("aci_admin."):
+        if name == "agentgw_admin" or name.startswith("agentgw_admin."):
             raise ModuleNotFoundError(f"No module named {name!r} (blocked)", name=name)
         return None
 
@@ -37,7 +37,7 @@ _orig = md.entry_points
 
 def _entry_points(**kw):
     eps = _orig(**kw)
-    if kw.get("group") == "aci_gateway.plugins":
+    if kw.get("group") == "agentgw.plugins":
         return md.EntryPoints(())
     return eps
 
@@ -57,7 +57,7 @@ async def test_core_app_does_not_import_the_plugin(env: Env) -> None:
 
 def test_named_plugin_not_installed_fails_startup(tmp_path: Path, keys: Keys,
                                                   monkeypatch: pytest.MonkeyPatch) -> None:
-    import aci_gateway.plugin as plugin_mod
+    import agentgw.plugin as plugin_mod
 
     monkeypatch.setattr(plugin_mod, "_entry_points", dict)
     raw: dict[str, Any] = base_config(tmp_path, keys)
@@ -67,7 +67,7 @@ def test_named_plugin_not_installed_fails_startup(tmp_path: Path, keys: Keys,
 
 
 @pytest.mark.skipif(bool(os.environ.get(NESTED_ENV)), reason="already the core-only run")
-def test_core_suite_passes_without_aci_admin(tmp_path: Path) -> None:
+def test_core_suite_passes_without_agentgw_admin(tmp_path: Path) -> None:
     env = {k: v for k, v in os.environ.items() if not k.startswith("COV_CORE")}
     env[NESTED_ENV] = "1"
     proc = subprocess.run(
@@ -77,5 +77,5 @@ def test_core_suite_passes_without_aci_admin(tmp_path: Path) -> None:
     )
     tail = proc.stdout[-2000:] + proc.stderr[-2000:]
     assert proc.returncode == 0, tail
-    assert "aci_admin" not in proc.stdout.replace("aci_admin (blocked)", "")
+    assert "agentgw_admin" not in proc.stdout.replace("agentgw_admin (blocked)", "")
     assert " passed" in proc.stdout.splitlines()[-1], tail

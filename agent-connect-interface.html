@@ -1,4 +1,4 @@
-<title>Agent Connect Interface</title>
+<title>AgentGW: Agent Gateway for the Agent Connect Interface</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,7 +178,7 @@ ol.steps pre.code { margin: 8px 0 4px; }
     <li><a href="#levels">Conformance levels</a></li>
     <li><a href="#benefits">Benefits by stakeholder</a></li>
     <li><a href="#legal">Korean legal and regulatory considerations</a></li>
-    <li><a href="#gateway">Reference implementation</a></li>
+    <li><a href="#gateway">Reference implementation: AgentGW</a></li>
     <li><a href="#stack">Software stack and processing flow</a></li>
     <li><a href="#install">Installation guide</a></li>
     <li><a href="#integrate">Integration guide</a></li>
@@ -193,13 +193,13 @@ ol.steps pre.code { margin: 8px 0 4px; }
 <header class="doc">
   <div class="meta-row">
     <span>Document <b>Technical proposal</b></span>
-    <span>Version <b>0.3 draft</b></span>
-    <span>Revised <b>2026-12-14</b></span>
+    <span>Version <b>0.4 draft</b></span>
+    <span>Revised <b>2026-12-15</b></span>
     <span>Status <b>For review</b></span>
     <span><b>English</b> · <a href="agent-connect-interface.ko.html?lang=ko">한국어</a></span>
   </div>
-  <h1>Agent Connect Interface <span class="abbr">(ACI)</span></h1>
-  <p class="sub">Defines a single connection protocol that combines existing industry-standard specifications on top of MCP to provide the authentication, authorization and billing (AAA) an AI agent needs when it uses services such as shopping or reservations on a user's behalf.</p>
+  <h1>AgentGW <span class="abbr">(Agent Gateway)</span></h1>
+  <p class="sub">An open-source gateway that makes agent AAA common across services, and the interface it implements, <b>ACI (Agent Connect Interface)</b>. ACI defines a single connection protocol that combines existing industry-standard specifications on top of MCP to provide the authentication, authorization and billing (AAA) an AI agent needs when it uses services such as shopping or reservations on a user's behalf.</p>
 </header>
 
 <section id="summary" aria-labelledby="h-summary">
@@ -214,8 +214,9 @@ ol.steps pre.code { margin: 8px 0 4px; }
     <li><strong>Billing:</strong> per-call metering records + payment adapters (AP2, ACP, card-network agent tokens, Korean PGs)</li>
     <li><strong>Audit:</strong> a signed receipt for every state-changing operation, with a hash chain to detect deletion and insertion</li>
   </ul>
-  <p style="margin-top:10px">A service provider places an <strong>ACI gateway</strong> in front of its existing API and adopts ACI in stages (identification → lookup → transaction → settlement).</p>
+  <p style="margin-top:10px">A service provider places an <strong>AgentGW</strong> in front of its existing API and adopts ACI in stages (identification → lookup → transaction → settlement).</p>
 </div>
+<div class="note"><b>What changed in v0.4:</b> The reference implementation is now called <strong>AgentGW</strong> and is released under the MIT license. ACI remains the interface specification; protocol identifiers are unchanged. See the <a href="#changelog">change log</a>.</div>
 <div class="note"><b>What changed in v0.3:</b> Added a diagram of the overall structure and request processing flow (<a href="#stack">chapter 17</a>), an <a href="#install">installation guide</a>, and an <a href="#integrate">integration guide</a>. Also reflected signing of key directory responses, a ban on re-executing requests that failed with an unknown outcome, per-delegation limit calculation, and an optional installable admin console.</div>
 <div class="note"><b>What changed in v0.2:</b> Added the link between tools and scopes (manifest <code>tools</code>), request body signing and replay prevention, idempotency keys for state-changing operations, standard error responses, permission revocation, agent registration and trust rules, receipt verification keys and the hash chain, a security threat model, and the gateway structure (FastAPI + Rust). See the <a href="#changelog">change log</a> for details.</div>
 <div class="note"><b>To be verified:</b> The status of the external standards cited in this document reflects mid-2026. Before finalizing, re-check the latest version and progress of each standard.</div>
@@ -563,7 +564,7 @@ Signature: sig1=:jdq0SqOwHdyHr9+r5jw3iYZH6aNGKijYp/EstF4RQTQdi5N5YYKrD+mCT1HA1nZ
 sequenceDiagram
   actor U as User
   participant A as Agent
-  participant G as ACI gateway
+  participant G as AgentGW
   participant AS as Authorization server
   participant S as Service API
   A->>G: GET /.well-known/aci.json
@@ -652,12 +653,12 @@ sequenceDiagram
 </section>
 
 <section id="gateway" aria-labelledby="h-gw">
-<h2 id="h-gw"><span class="no">16</span>Reference implementation</h2>
-<p>MCP spread quickly because ready-to-use SDKs came with the specification. Along with the specification documents, ACI releases the following as open source.</p>
+<h2 id="h-gw"><span class="no">16</span>Reference implementation: AgentGW</h2>
+<p>MCP spread quickly because ready-to-use SDKs came with the specification. Along with the specification documents, the following are released as open source under the MIT license as <strong>AgentGW</strong> (<a href="https://github.com/r2d209git/AgentGW">github.com/r2d209git/AgentGW</a>). ACI is the interface; AgentGW is the running gateway that implements it.</p>
 <div class="tablewrap"><table>
   <thead><tr><th>Component</th><th>Role</th></tr></thead>
   <tbody>
-    <tr><td>ACI gateway</td><td>A proxy placed in front of an existing API or MCP server. It handles agent signature verification, token, scope and limit checks, rate limiting, usage recording, re-approval integration and receipt signing. The service only needs to keep its business logic.</td></tr>
+    <tr><td>AgentGW</td><td>A proxy placed in front of an existing API or MCP server. It handles agent signature verification, token, scope and limit checks, rate limiting, usage recording, re-approval integration and receipt signing. The service only needs to keep its business logic.</td></tr>
     <tr><td>Service SDK</td><td>Manifest generation, an adapter that wraps an existing REST API as MCP tools, and the payment adapter interface</td></tr>
     <tr><td>Agent SDK</td><td>Reading manifests, signing requests, OAuth and token exchange, receipt verification and storage</td></tr>
     <tr><td>Conformance tests</td><td>Automated checking tools for each level. Services and agents that pass receive an ACI level badge</td></tr>
@@ -666,12 +667,12 @@ sequenceDiagram
 
 <h3>Gateway structure</h3>
 <p>The gateway sits in the path of every agent request, so it must be easy to attach and must not slow things down. It is therefore split into two parts.</p>
-<pre class="code"><code>Agent ──HTTPS──▶ ┌──────────── ACI gateway ────────────────┐ ──▶ Existing service
+<pre class="code"><code>Agent ──HTTPS──▶ ┌──────────── AgentGW ────────────────┐ ──▶ Existing service
                  │ Interface (Python · FastAPI)             │     (REST API or
                  │  Publish manifest/metadata, MCP handling,│      MCP server)
                  │  config/policy, upstream calls, usage log│
                  │        │ function call (PyO3)            │
-                 │ Core engine (Rust · aci_core)            │
+                 │ Core engine (Rust · agentgw_core)            │
                  │  Signature base construction, Ed25519    │
                  │  verification, JWS signing/verification, │
                  │  JWK thumbprint, body digest, canonical  │
@@ -693,20 +694,20 @@ sequenceDiagram
 
 <h3>Overview of the components</h3>
 <figure class="dgw">
-<svg class="dg" viewBox="0 0 900 610" role="img" aria-labelledby="dg1t dg1d"><title id="dg1t">ACI software stack and deployment</title><desc id="dg1d">A request signed by an agent goes through the ACI gateway to the existing service. The gateway consists of a FastAPI interface and a Rust core engine, and connects to a state store, a record database, an authorization server, and the agent key directory. The admin console is an optional plugin that runs on a separate port.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker></defs><rect class="bx actor" x="24" y="30" width="150" height="92" rx="8"/><text class="th" x="99.0" y="56" text-anchor="middle">User</text><text class="ts" x="99.0" y="78" text-anchor="middle">Login · consent</text><text class="ts" x="99.0" y="95" text-anchor="middle">Re-approves risky actions</text><rect class="bx actor" x="24" y="160" width="150" height="110" rx="8"/><text class="th" x="99.0" y="186" text-anchor="middle">AI agent</text><text class="ts" x="99.0" y="208" text-anchor="middle">Agent operator</text><text class="ts" x="99.0" y="225" text-anchor="middle">Signs requests (Ed25519)</text><text class="ts" x="99.0" y="242" text-anchor="middle">DPoP token</text><rect class="bx ext" x="24" y="310" width="150" height="92" rx="8"/><text class="th" x="99.0" y="336" text-anchor="middle">Key directory</text><text class="ts" x="99.0" y="358" text-anchor="middle">Published on operator domain</text><text class="ts" x="99.0" y="375" text-anchor="middle">Responses are signed too</text><rect class="bx dep" x="24" y="470" width="150" height="74" rx="8"/><text class="tb" x="99.0" y="494" text-anchor="middle">Authorization server</text><text class="ts" x="99.0" y="514" text-anchor="middle">Token issuance · keys</text><text class="ts" x="99.0" y="531" text-anchor="middle">CIBA re-approval request</text><rect class="bx gw" x="214" y="20" width="420" height="420" rx="12"/><text class="th" x="230" y="46" text-anchor="start">ACI gateway  aci-gateway (default install)</text><rect class="bx lis" x="230" y="60" width="388" height="54" rx="8"/><text class="tb" x="244" y="82" text-anchor="start">Public listener :8000</text><text class="ts" x="244" y="102" text-anchor="start">/mcp · /.well-known/aci.json · receipt public key</text><rect class="bx py" x="230" y="124" width="388" height="120" rx="8"/><text class="tb" x="244" y="146" text-anchor="start">Interface layer  Python · FastAPI</text><text class="ts" x="244" y="168" text-anchor="start">Request pipeline · policy (scopes, limits)</text><text class="ts" x="244" y="185" text-anchor="start">Transactions (idempotency key · CIBA · RAR limit)</text><text class="ts" x="244" y="202" text-anchor="start">REST→MCP conversion / MCP passthrough · manifest</text><text class="ts" x="244" y="219" text-anchor="start">Config manager · observability · plugin spec</text><text class="tl" x="434.0" y="262" text-anchor="start">Function call (PyO3, GIL released)</text><line class="ar" x1="424.0" y1="246" x2="424.0" y2="272" marker-end="url(#ah)"/><rect class="bx rs" x="230" y="276" width="388" height="100" rx="8"/><text class="tb" x="244" y="298" text-anchor="start">Core engine  Rust · aci_core</text><text class="ts" x="244" y="320" text-anchor="start">HTTP message signing · directory response signing · JWS/JWK</text><text class="ts" x="244" y="337" text-anchor="start">DPoP · body digest · JSON canonicalization (JCS)</text><text class="ts" x="244" y="354" text-anchor="start">Rate limiting · nonce cache</text><text class="ts" x="230" y="402" text-anchor="start">Added latency target p99 10ms (on key/token cache hit)</text><text class="ts" x="230" y="422" text-anchor="start">Service sees verified identity only: X-ACI-User · Agent · Scopes</text><rect class="bx svc" x="714" y="120" width="176" height="130" rx="8"/><text class="th" x="802.0" y="146" text-anchor="middle">Existing service</text><text class="ts" x="802.0" y="168" text-anchor="middle">REST API or MCP server</text><text class="ts" x="802.0" y="185" text-anchor="middle">Keeps business logic only</text><text class="ts" x="802.0" y="202" text-anchor="middle">Dedupes by idempotency key</text><rect class="bx plug" x="714" y="300" width="176" height="120" rx="10" stroke-dasharray="6 4"/><text class="th" x="802.0" y="324" text-anchor="middle">Admin console</text><text class="ts" x="802.0" y="346" text-anchor="middle">aci-admin (optional)</text><text class="ts" x="802.0" y="363" text-anchor="middle">Admin listener :9101</text><text class="ts" x="802.0" y="380" text-anchor="middle">/admin · /admin/api</text><text class="ts" x="802.0" y="397" text-anchor="middle">/metrics</text><rect class="bx ext" x="714" y="470" width="176" height="74" rx="8"/><text class="tb" x="802.0" y="494" text-anchor="middle">Operator browser</text><text class="ts" x="802.0" y="514" text-anchor="middle">Prometheus scraper</text><rect class="bx dep" x="254" y="470" width="150" height="74" rx="8"/><text class="tb" x="329" y="494" text-anchor="middle">State store</text><text class="ts" x="329" y="514" text-anchor="middle">Memory (1 process)</text><text class="ts" x="329" y="531" text-anchor="middle">or Redis (shared)</text><rect class="bx dep" x="444" y="470" width="150" height="74" rx="8"/><text class="tb" x="519" y="494" text-anchor="middle">Record DB</text><text class="ts" x="519" y="514" text-anchor="middle">Usage · receipt chain</text><text class="ts" x="519" y="531" text-anchor="middle">Config audit (sqlite)</text><line class="ar" x1="174" y1="215" x2="214" y2="215" marker-end="url(#ah)"/><text class="tl" x="194.0" y="207" text-anchor="middle">Request</text><line class="ar" x1="214" y1="356" x2="174" y2="356" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="194.0" y="348" text-anchor="middle">Key lookup</text><line class="ar" x1="214" y1="410" x2="174" y2="500" marker-end="url(#ah)" stroke-dasharray="5 4"/><path class="ar" d="M 24 76 H 10 V 507 H 24" marker-end="url(#ah)" fill="none" stroke-dasharray="5 4"/><line class="ar" x1="634" y1="185" x2="714" y2="185" marker-end="url(#ah)"/><text class="tl" x="674.0" y="177" text-anchor="middle">Internal API</text><line class="ar" x1="714" y1="360" x2="634" y2="360" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="674.0" y="352" text-anchor="middle">Spec v1</text><line class="ar" x1="802.0" y1="470" x2="802.0" y2="420" marker-end="url(#ah)"/><line class="ar" x1="329" y1="440" x2="329" y2="470" marker-end="url(#ah)"/><line class="ar" x1="519" y1="440" x2="519" y2="470" marker-end="url(#ah)"/><text class="ts" x="10" y="590" text-anchor="start">Solid: request path · Dashed: lookup, approval, optional links · Dashed box: install only when needed</text></svg>
+<svg class="dg" viewBox="0 0 900 610" role="img" aria-labelledby="dg1t dg1d"><title id="dg1t">ACI software stack and deployment</title><desc id="dg1d">A request signed by an agent goes through the AgentGW to the existing service. The gateway consists of a FastAPI interface and a Rust core engine, and connects to a state store, a record database, an authorization server, and the agent key directory. The admin console is an optional plugin that runs on a separate port.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker></defs><rect class="bx actor" x="24" y="30" width="150" height="92" rx="8"/><text class="th" x="99.0" y="56" text-anchor="middle">User</text><text class="ts" x="99.0" y="78" text-anchor="middle">Login · consent</text><text class="ts" x="99.0" y="95" text-anchor="middle">Re-approves risky actions</text><rect class="bx actor" x="24" y="160" width="150" height="110" rx="8"/><text class="th" x="99.0" y="186" text-anchor="middle">AI agent</text><text class="ts" x="99.0" y="208" text-anchor="middle">Agent operator</text><text class="ts" x="99.0" y="225" text-anchor="middle">Signs requests (Ed25519)</text><text class="ts" x="99.0" y="242" text-anchor="middle">DPoP token</text><rect class="bx ext" x="24" y="310" width="150" height="92" rx="8"/><text class="th" x="99.0" y="336" text-anchor="middle">Key directory</text><text class="ts" x="99.0" y="358" text-anchor="middle">Published on operator domain</text><text class="ts" x="99.0" y="375" text-anchor="middle">Responses are signed too</text><rect class="bx dep" x="24" y="470" width="150" height="74" rx="8"/><text class="tb" x="99.0" y="494" text-anchor="middle">Authorization server</text><text class="ts" x="99.0" y="514" text-anchor="middle">Token issuance · keys</text><text class="ts" x="99.0" y="531" text-anchor="middle">CIBA re-approval request</text><rect class="bx gw" x="214" y="20" width="420" height="420" rx="12"/><text class="th" x="230" y="46" text-anchor="start">AgentGW  agentgw (default install)</text><rect class="bx lis" x="230" y="60" width="388" height="54" rx="8"/><text class="tb" x="244" y="82" text-anchor="start">Public listener :8000</text><text class="ts" x="244" y="102" text-anchor="start">/mcp · /.well-known/aci.json · receipt public key</text><rect class="bx py" x="230" y="124" width="388" height="120" rx="8"/><text class="tb" x="244" y="146" text-anchor="start">Interface layer  Python · FastAPI</text><text class="ts" x="244" y="168" text-anchor="start">Request pipeline · policy (scopes, limits)</text><text class="ts" x="244" y="185" text-anchor="start">Transactions (idempotency key · CIBA · RAR limit)</text><text class="ts" x="244" y="202" text-anchor="start">REST→MCP conversion / MCP passthrough · manifest</text><text class="ts" x="244" y="219" text-anchor="start">Config manager · observability · plugin spec</text><text class="tl" x="434.0" y="262" text-anchor="start">Function call (PyO3, GIL released)</text><line class="ar" x1="424.0" y1="246" x2="424.0" y2="272" marker-end="url(#ah)"/><rect class="bx rs" x="230" y="276" width="388" height="100" rx="8"/><text class="tb" x="244" y="298" text-anchor="start">Core engine  Rust · agentgw_core</text><text class="ts" x="244" y="320" text-anchor="start">HTTP message signing · directory response signing · JWS/JWK</text><text class="ts" x="244" y="337" text-anchor="start">DPoP · body digest · JSON canonicalization (JCS)</text><text class="ts" x="244" y="354" text-anchor="start">Rate limiting · nonce cache</text><text class="ts" x="230" y="402" text-anchor="start">Added latency target p99 10ms (on key/token cache hit)</text><text class="ts" x="230" y="422" text-anchor="start">Service sees verified identity only: X-ACI-User · Agent · Scopes</text><rect class="bx svc" x="714" y="120" width="176" height="130" rx="8"/><text class="th" x="802.0" y="146" text-anchor="middle">Existing service</text><text class="ts" x="802.0" y="168" text-anchor="middle">REST API or MCP server</text><text class="ts" x="802.0" y="185" text-anchor="middle">Keeps business logic only</text><text class="ts" x="802.0" y="202" text-anchor="middle">Dedupes by idempotency key</text><rect class="bx plug" x="714" y="300" width="176" height="120" rx="10" stroke-dasharray="6 4"/><text class="th" x="802.0" y="324" text-anchor="middle">Admin console</text><text class="ts" x="802.0" y="346" text-anchor="middle">agentgw-admin (optional)</text><text class="ts" x="802.0" y="363" text-anchor="middle">Admin listener :9101</text><text class="ts" x="802.0" y="380" text-anchor="middle">/admin · /admin/api</text><text class="ts" x="802.0" y="397" text-anchor="middle">/metrics</text><rect class="bx ext" x="714" y="470" width="176" height="74" rx="8"/><text class="tb" x="802.0" y="494" text-anchor="middle">Operator browser</text><text class="ts" x="802.0" y="514" text-anchor="middle">Prometheus scraper</text><rect class="bx dep" x="254" y="470" width="150" height="74" rx="8"/><text class="tb" x="329" y="494" text-anchor="middle">State store</text><text class="ts" x="329" y="514" text-anchor="middle">Memory (1 process)</text><text class="ts" x="329" y="531" text-anchor="middle">or Redis (shared)</text><rect class="bx dep" x="444" y="470" width="150" height="74" rx="8"/><text class="tb" x="519" y="494" text-anchor="middle">Record DB</text><text class="ts" x="519" y="514" text-anchor="middle">Usage · receipt chain</text><text class="ts" x="519" y="531" text-anchor="middle">Config audit (sqlite)</text><line class="ar" x1="174" y1="215" x2="214" y2="215" marker-end="url(#ah)"/><text class="tl" x="194.0" y="207" text-anchor="middle">Request</text><line class="ar" x1="214" y1="356" x2="174" y2="356" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="194.0" y="348" text-anchor="middle">Key lookup</text><line class="ar" x1="214" y1="410" x2="174" y2="500" marker-end="url(#ah)" stroke-dasharray="5 4"/><path class="ar" d="M 24 76 H 10 V 507 H 24" marker-end="url(#ah)" fill="none" stroke-dasharray="5 4"/><line class="ar" x1="634" y1="185" x2="714" y2="185" marker-end="url(#ah)"/><text class="tl" x="674.0" y="177" text-anchor="middle">Internal API</text><line class="ar" x1="714" y1="360" x2="634" y2="360" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="674.0" y="352" text-anchor="middle">Spec v1</text><line class="ar" x1="802.0" y1="470" x2="802.0" y2="420" marker-end="url(#ah)"/><line class="ar" x1="329" y1="440" x2="329" y2="470" marker-end="url(#ah)"/><line class="ar" x1="519" y1="440" x2="519" y2="470" marker-end="url(#ah)"/><text class="ts" x="10" y="590" text-anchor="start">Solid: request path · Dashed: lookup, approval, optional links · Dashed box: install only when needed</text></svg>
 <figcaption>Figure 1. The default install is a single gateway. The admin console is a plugin that you install and attach only when needed.</figcaption>
 </figure>
 
 <div class="tablewrap"><table>
   <thead><tr><th>Component</th><th>Install</th><th>Language</th><th>What it does</th></tr></thead>
   <tbody>
-    <tr><td>aci-gateway</td><td><span class="pill ok">Required</span></td><td>Python 3.12 · FastAPI</td><td>
+    <tr><td>agentgw</td><td><span class="pill ok">Required</span></td><td>Python 3.12 · FastAPI</td><td>
       <ul style="margin:0;padding-left:18px">
         <li>Request handling: public listener, request pipeline, policy and transactions, upstream service connection</li>
         <li>Records: usage, receipts</li>
         <li>Operations: config manager, metrics and event collection, plugin spec</li>
       </ul></td></tr>
-    <tr><td>aci_core</td><td><span class="pill ok">Required</span> (bundled with the gateway)</td><td>Rust (PyO3 extension)</td><td>
+    <tr><td>agentgw_core</td><td><span class="pill ok">Required</span> (bundled with the gateway)</td><td>Rust (PyO3 extension)</td><td>
       <ul style="margin:0;padding-left:18px">
         <li>Verification: request signatures, tokens, DPoP, directory response signatures</li>
         <li>Computation: body digest, JSON canonicalization</li>
@@ -715,7 +716,7 @@ sequenceDiagram
       </ul></td></tr>
     <tr><td>State store</td><td><span class="pill ok">Required</span> (one of two)</td><td>Memory or Redis</td><td>Holds rate limits, nonces, idempotency keys, and amount limit usage. Memory is for a single process only; use Redis when you scale out to several instances.</td></tr>
     <tr><td>Record DB</td><td><span class="pill ok">Required</span> (created automatically)</td><td>SQLite</td><td>Holds usage records, the receipt hash chain, config change audit, and alert events.</td></tr>
-    <tr><td>aci-admin</td><td><span class="pill mid">Optional</span></td><td>Python + React</td><td>The admin console. It provides monitoring screens, config viewing, adding, editing and rollback, and Prometheus <code>/metrics</code>, and it is opened only on a separate port.</td></tr>
+    <tr><td>agentgw-admin</td><td><span class="pill mid">Optional</span></td><td>Python + React</td><td>The admin console. It provides monitoring screens, config viewing, adding, editing and rollback, and Prometheus <code>/metrics</code>, and it is opened only on a separate port.</td></tr>
   </tbody>
 </table></div>
 
@@ -734,7 +735,7 @@ sequenceDiagram
 
 <section id="install" aria-labelledby="h-install">
 <h2 id="h-install"><span class="no">18</span>Installation guide</h2>
-<p>This guide is for <strong>service operators</strong> who want to put an ACI gateway in front of an existing service. Installing the gateway alone enables every ACI feature (L1 to L3). Add the admin console when you want it.</p>
+<p>This guide is for <strong>service operators</strong> who want to put an AgentGW in front of an existing service. Installing the gateway alone enables every ACI feature (L1 to L3). Add the admin console when you want it.</p>
 
 <div class="who">
   <div><b>What you need</b>A Linux server, Python 3.12, a Rust toolchain (when building from source), a public HTTPS address, and a load balancer or reverse proxy in front to terminate TLS</div>
@@ -747,11 +748,11 @@ sequenceDiagram
   <li><p><strong>Install.</strong> From the repository root, build the Rust core engine and then install the gateway.</p>
 <pre class="code"><code>python3.12 -m venv .venv
 .venv/bin/pip install maturin
-(cd core/aci-core-py &amp;&amp; VIRTUAL_ENV=$PWD/../../.venv ../../.venv/bin/maturin develop --release)
+(cd core/agentgw-core-py &amp;&amp; VIRTUAL_ENV=$PWD/../../.venv ../../.venv/bin/maturin develop --release)
 .venv/bin/pip install -e gateway            # When using Redis: -e 'gateway[redis]'</code></pre></li>
   <li><p><strong>Create the receipt signing key.</strong> This is the Ed25519 private key that signs the receipts the gateway issues. The public key is published automatically at <code>/.well-known/aci-receipt-keys.json</code>.</p>
 <pre class="code"><code>mkdir -p keys
-.venv/bin/python -c "import aci_core; print(aci_core.generate_ed25519_jwk())" &gt; keys/receipt.jwk.json
+.venv/bin/python -c "import agentgw_core; print(agentgw_core.generate_ed25519_jwk())" &gt; keys/receipt.jwk.json
 chmod 600 keys/receipt.jwk.json</code></pre></li>
   <li><p><strong>Write <code>gateway.yaml</code>.</strong> Below is a minimal configuration that exposes one REST API as two tools. All options are in <code>examples/restaurant/gateway.yaml</code> and <code>gateway/README.md</code>.</p>
 <pre class="code"><code>public_base_url: "https://aci.myshop.example"   # Public address agents connect to
@@ -767,7 +768,7 @@ agents:
   registered_only: true
   allowed_directories:
     - "https://agent.example/.well-known/http-message-signatures-directory"
-metering:  { db_path: "var/aci.db", price_krw: { "aci:read": 0, "aci:purchase": 50 } }
+metering:  { db_path: "var/agentgw.db", price_krw: { "aci:read": 0, "aci:purchase": 50 } }
 receipts:  { signing_key_file: "keys/receipt.jwk.json" }
 state:     { backend: memory }                  # Multiple instances: { backend: redis, redis_url: "redis://..." }
 tools:
@@ -785,7 +786,7 @@ tools:
       required: [product_id, total]
     rest: { method: POST, path: "/orders" }</code></pre></li>
   <li><p><strong>Run it.</strong> The gateway accepts requests on an internal port, and the proxy in front receives public HTTPS and forwards it.</p>
-<pre class="code"><code>.venv/bin/python -m aci_gateway --config gateway.yaml --host 127.0.0.1 --port 8000</code></pre></li>
+<pre class="code"><code>.venv/bin/python -m agentgw --config gateway.yaml --host 127.0.0.1 --port 8000</code></pre></li>
   <li><p><strong>Check that it works.</strong> When all three addresses below respond, you are ready to connect agents.</p>
 <pre class="code"><code>curl -s https://aci.myshop.example/healthz
 curl -s https://aci.myshop.example/.well-known/aci.json            # Manifest: tools, scopes, prices
@@ -801,8 +802,8 @@ curl -s https://aci.myshop.example/.well-known/oauth-protected-resource/mcp</cod
     <tr><td>Number of processes</td><td>1 with the memory store; switch to Redis to scale out</td><td>If you start several processes with the memory store, the gateway refuses to start.</td></tr>
     <tr><td>Tokens for mutating operations</td><td><code>require_dpop: true</code></td><td>Even if a token leaks, it cannot be used without the agent key.</td></tr>
     <tr><td>Directory response signing</td><td><code>directory.require_signed_response: true</code> (default)</td><td>Prevents keys the operator does not hold from being slipped into the directory.</td></tr>
-    <tr><td>Off-box audit retention</td><td>Keep the <code>aci_config_audit_head</code> metric and <code>config_change</code> events in Prometheus or a log system</td><td>If someone with DB write access edits the audit records or deletes the tail, it can be detected only by comparing against the last record position kept outside.</td></tr>
-    <tr><td>Backup</td><td><code>var/aci.db</code> and the <code>config_history</code> directory</td><td>The receipt chain and config audit records are material for disputes and audits (kept 5 years by default).</td></tr>
+    <tr><td>Off-box audit retention</td><td>Keep the <code>agentgw_config_audit_head</code> metric and <code>config_change</code> events in Prometheus or a log system</td><td>If someone with DB write access edits the audit records or deletes the tail, it can be detected only by comparing against the last record position kept outside.</td></tr>
+    <tr><td>Backup</td><td><code>var/agentgw.db</code> and the <code>config_history</code> directory</td><td>The receipt chain and config audit records are material for disputes and audits (kept 5 years by default).</td></tr>
   </tbody>
 </table></div>
 
@@ -814,9 +815,9 @@ curl -s https://aci.myshop.example/.well-known/oauth-protected-resource/mcp</cod
 </ul>
 <ol class="steps">
   <li><p><strong>Install the plugin.</strong> The UI is bundled in the package already built, so Node.js is not needed.</p>
-<pre class="code"><code>.venv/bin/pip install -e plugins/aci-admin      # Release: pip install 'aci-gateway[admin]'</code></pre></li>
+<pre class="code"><code>.venv/bin/pip install -e plugins/agentgw-admin      # Release: pip install 'agentgw[admin]'</code></pre></li>
   <li><p><strong>Create an access token.</strong> The token is printed only once, and only its hash goes into the config. Create <code>viewer</code> for people who only view, and <code>editor</code> for people who change settings.</p>
-<pre class="code"><code>.venv/bin/python -m aci_admin token --name platform --role editor</code></pre></li>
+<pre class="code"><code>.venv/bin/python -m agentgw_admin token --name platform --role editor</code></pre></li>
   <li><p><strong>Add the plugin to the config and restart the gateway.</strong></p>
 <pre class="code"><code>plugins:
   admin:
@@ -896,7 +897,7 @@ bash examples/restaurant/run_demo.sh --admin    # Also starts and keeps the cons
       <li>Publish the public key of an Ed25519 key as a JWKS at <code>/.well-known/http-message-signatures-directory</code> on the operator's domain.</li>
       <li>Attach a <strong>directory signature to every response</strong>. Use one signature per key, an expiry time is required, and the validity period is at most 24 hours.</li>
     </ul>
-<pre class="code"><code>sig_input, sig = aci_core.sign_directory_response(
+<pre class="code"><code>sig_input, sig = agentgw_core.sign_directory_response(
     "agent.example", private_jwks_json, created=now, expires=now + 3600)
 # Response headers: Content-Type: application/http-message-signatures-directory+json
 #           Signature-Input: sig_input   Signature: sig</code></pre></li>
@@ -959,10 +960,10 @@ Signature:       sig1=:...:</code></pre></li>
     </ul>
     The main metrics are as follows.
     <ul>
-      <li>Request count and latency: <code>aci_requests_total</code>, <code>aci_request_duration_seconds</code></li>
-      <li>Denial reasons: <code>aci_denials_total</code></li>
-      <li>Unknown outcome: <code>aci_upstream_requests_total{outcome="unknown"}</code></li>
-      <li>Alarms: <code>aci_alarms_total</code></li>
+      <li>Request count and latency: <code>agentgw_requests_total</code>, <code>agentgw_request_duration_seconds</code></li>
+      <li>Denial reasons: <code>agentgw_denials_total</code></li>
+      <li>Unknown outcome: <code>agentgw_upstream_requests_total{outcome="unknown"}</code></li>
+      <li>Alarms: <code>agentgw_alarms_total</code></li>
     </ul></li>
   <li><strong>What to set alerts on:</strong>
     <ul>
@@ -1051,6 +1052,7 @@ Signature:       sig1=:...:</code></pre></li>
 <div class="tablewrap"><table>
   <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
   <tbody>
+    <tr><td>0.4</td><td>2026-12-15</td><td>The reference implementation is named <strong>AgentGW</strong> (Agent Gateway): ACI stays the interface specification, AgentGW is the working gateway source that implements it. Implementation identifiers were renamed (packages <code>agentgw</code>, <code>agentgw_admin</code>, <code>agentgw_core</code>, metrics <code>agentgw_*</code>); protocol identifiers (<code>aci:*</code> scopes, <code>/.well-known/aci.json</code>, <code>aci_*</code> error codes, <code>ACI-Version</code>) are unchanged. Released under the MIT license.</td></tr>
     <tr><td>0.3</td><td>2026-12-14</td><td>
       <ul style="margin:0;padding-left:18px">
         <li>New: software stack and processing flow (component diagram and request processing step diagram), installation guide, integration guide (service, agent operator, authorization server, monitoring)</li>
@@ -1074,6 +1076,6 @@ Signature:       sig1=:...:</code></pre></li>
 </table></div>
 </section>
 
-<footer class="doc">Agent Connect Interface Technical Proposal v0.3 draft · 2026-12-14 · The status of external standards is as of mid-2026 and should be rechecked before finalization.</footer>
+<footer class="doc">AgentGW / Agent Connect Interface Technical Proposal v0.4 draft · 2026-12-15 · MIT License · The status of external standards is as of mid-2026 and should be rechecked before finalization.</footer>
 </main>
 </div>

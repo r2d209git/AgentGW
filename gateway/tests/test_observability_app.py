@@ -10,13 +10,13 @@ import fakeredis
 import httpx
 import pytest
 
-from aci_gateway.directory import DirectoryUnavailable, HttpKeyDirectoryFetcher
-from aci_gateway.directory_sig import DirectoryConfig
-from aci_gateway.config import GatewayConfig
-from aci_gateway.observability import Observability, ObservabilityConfig, alarm, user_hash
-from aci_gateway.observability.event_store import EventStore
-from aci_gateway.state import MemoryStateStore, RedisStateStore, check_worker_safety
-from aci_gateway.storage import Database
+from agentgw.directory import DirectoryUnavailable, HttpKeyDirectoryFetcher
+from agentgw.directory_sig import DirectoryConfig
+from agentgw.config import GatewayConfig
+from agentgw.observability import Observability, ObservabilityConfig, alarm, user_hash
+from agentgw.observability.event_store import EventStore
+from agentgw.state import MemoryStateStore, RedisStateStore, check_worker_safety
+from agentgw.storage import Database
 from conftest import FakeClock, Keys, MakeEnv, base_config
 
 ARGS_CANCEL = {"reservation_id": "r-1"}
@@ -48,7 +48,7 @@ async def test_requests_feed_metrics_and_agents(make_env: MakeEnv) -> None:
     assert agents[0]["agent"] == "https://agent.example" and agents[0]["requests_24h"] == 2
     assert agents[0]["tool_calls_24h"] == 1
     text = m.registry.render()
-    assert 'aci_build_info{version="' in text and "aci_config_version_info{sha=" in text
+    assert 'agentgw_build_info{version="' in text and "agentgw_config_version_info{sha=" in text
 
 
 async def test_denials_are_counted_with_reason_and_hashed_user(make_env: MakeEnv) -> None:
@@ -241,7 +241,7 @@ async def test_directory_snapshot_and_reconfigure() -> None:
     fetcher = _directory_fetcher(clock)
     obs = Observability(clock=clock, fetcher=fetcher)
     ok_url, gone_url = "https://a.example/dir", "https://a.example/gone"
-    hooks_token = __import__("aci_gateway.observability.hooks", fromlist=["bind"]).bind(obs)
+    hooks_token = __import__("agentgw.observability.hooks", fromlist=["bind"]).bind(obs)
     await fetcher.fetch(ok_url)
     await fetcher.fetch(ok_url)
     with pytest.raises(DirectoryUnavailable):
@@ -263,7 +263,7 @@ async def test_directory_snapshot_and_reconfigure() -> None:
     with pytest.raises(DirectoryUnavailable):  # unsigned response is now refused
         await fetcher.fetch(ok_url)
     assert obs.metrics.directory.value(outcome="unsigned") == 1
-    __import__("aci_gateway.observability.hooks", fromlist=["unbind"]).unbind(hooks_token)
+    __import__("agentgw.observability.hooks", fromlist=["unbind"]).unbind(hooks_token)
 
 
 async def test_state_health_variants() -> None:

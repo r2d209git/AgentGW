@@ -9,16 +9,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import aci_core
+import agentgw_core
 import httpx
 import pytest
 import yaml
 
-from aci_gateway.app import create_app
-from aci_gateway.ciba import ApprovalOutcome
-from aci_gateway.config import GatewayConfig, load_config
-from aci_gateway.directory import DirectoryBlocked, DirectoryUnavailable
-from aci_gateway.state import MemoryStateStore
+from agentgw.app import create_app
+from agentgw.ciba import ApprovalOutcome
+from agentgw.config import GatewayConfig, load_config
+from agentgw.directory import DirectoryBlocked, DirectoryUnavailable
+from agentgw.state import MemoryStateStore
 
 BASE_URL = "https://api.example.co.kr"
 AUTHORITY = "api.example.co.kr"
@@ -87,19 +87,19 @@ class Keys:
 
 
 def jwks_of(*private_jwks: str) -> str:
-    return json.dumps({"keys": [json.loads(aci_core.public_jwk(k)) for k in private_jwks]})
+    return json.dumps({"keys": [json.loads(agentgw_core.public_jwk(k)) for k in private_jwks]})
 
 
 @pytest.fixture(scope="session")
 def keys() -> Keys:
-    agent = aci_core.generate_ed25519_jwk()
+    agent = agentgw_core.generate_ed25519_jwk()
     return Keys(
         agent=agent,
-        agent_kid=aci_core.jwk_thumbprint(aci_core.public_jwk(agent)),
-        other_agent=aci_core.generate_ed25519_jwk(),
-        as_key=aci_core.generate_ed25519_jwk("as-1"),
-        other_as=aci_core.generate_ed25519_jwk("as-1"),
-        receipt=aci_core.generate_ed25519_jwk("rcpt-1"),
+        agent_kid=agentgw_core.jwk_thumbprint(agentgw_core.public_jwk(agent)),
+        other_agent=agentgw_core.generate_ed25519_jwk(),
+        as_key=agentgw_core.generate_ed25519_jwk("as-1"),
+        other_as=agentgw_core.generate_ed25519_jwk("as-1"),
+        receipt=agentgw_core.generate_ed25519_jwk("rcpt-1"),
     )
 
 
@@ -114,7 +114,7 @@ def base_config(tmp_path: Path, keys: Keys) -> dict[str, Any]:
         "authorization": {
             "authorization_servers": [ISSUER], "issuer": ISSUER, "jwks_file": "as.jwks.json",
             "ciba": {"endpoint": ISSUER + "/bc-authorize", "token_endpoint": ISSUER + "/token",
-                     "client_id": "aci-gateway"},
+                     "client_id": "agentgw"},
             "scopes": {
                 "aci:read": {"risk": "low"},
                 "aci:purchase": {"risk": "high", "consent": "per-transaction", "step_up": "ciba"},
@@ -124,7 +124,7 @@ def base_config(tmp_path: Path, keys: Keys) -> dict[str, Any]:
         "agents": {"registered_only": True, "allowed_directories": [DIRECTORY_URL]},
         "signature": {"max_age_s": 60},
         "limits": {"rpm_per_agent": 600, "rpm_per_user": 30, "max_body_bytes": 4096},
-        "metering": {"db_path": "aci.db", "price_krw": {"aci:read": 0, "aci:purchase": 50}},
+        "metering": {"db_path": "agentgw.db", "price_krw": {"aci:read": 0, "aci:purchase": 50}},
         "receipts": {"signing_key_file": "receipt.jwk.json"},
         "tools": {
             "reservation.search": {
@@ -197,7 +197,7 @@ class Env:
         payload.update(claims)
         payload = {k: v for k, v in payload.items() if v is not None}
         raw = json.dumps(payload).encode()
-        return aci_core.jws_sign(raw, signing_key or self.keys.as_key, typ)
+        return agentgw_core.jws_sign(raw, signing_key or self.keys.as_key, typ)
 
     def signed_headers(
         self, body: bytes, *, agent_key: str | None = None, nonce: str | None = "auto",
@@ -211,10 +211,10 @@ class Env:
         if nonce == "auto":
             nonce = uuid.uuid4().hex
         if body:
-            headers["content-digest"] = aci_core.content_digest(body)
+            headers["content-digest"] = agentgw_core.content_digest(body)
             if components is None:
                 comps = [*comps, "content-digest"]
-        sig_input, sig = aci_core.sign_http_signature(
+        sig_input, sig = agentgw_core.sign_http_signature(
             "POST", authority, path, None, headers, comps, agent_key or self.keys.agent,
             created if created is not None else int(self.clock.now), None, nonce, tag,
         )

@@ -9,9 +9,9 @@ from typing import Any
 import fakeredis
 import httpx
 
-from aci_gateway.app import create_app
-from aci_gateway.config import GatewayConfig
-from aci_gateway.state import RedisStateStore
+from agentgw.app import create_app
+from agentgw.config import GatewayConfig
+from agentgw.state import RedisStateStore
 from conftest import (
     BASE_URL,
     DIRECTORY_URL,

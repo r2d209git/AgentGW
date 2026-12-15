@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import aci_core
+import agentgw_core
 import httpx
 
 from aci_client import (
@@ -60,7 +60,7 @@ def expect_error(resp: httpx.Response, status: int, error: str) -> dict[str, Any
 
 def verify_receipt(gateway: str, jws: str) -> dict[str, Any]:
     keys = httpx.get(f"{gateway}/.well-known/aci-receipt-keys.json").text
-    header, payload = aci_core.jws_verify(jws, keys, ["EdDSA"])
+    header, payload = agentgw_core.jws_verify(jws, keys, ["EdDSA"])
     if json.loads(header).get("typ") != "aci-receipt+jwt":
         fail("not an ACI receipt")
     return json.loads(payload)
@@ -154,7 +154,7 @@ def main() -> None:
     args = parser.parse_args()
     manifest, prm = discover(args.gateway)
     dpop_key = (HERE / "keys" / "agent-dpop.jwk.json").read_text(encoding="utf-8")
-    jkt = aci_core.jwk_thumbprint(aci_core.public_jwk(dpop_key))
+    jkt = agentgw_core.jwk_thumbprint(agentgw_core.public_jwk(dpop_key))
     step("3. User authorization: DPoP-bound token (cnf.jkt) with a RAR purchase limit")
     token = mint_token(resource=prm["resource"], cnf_jkt=jkt, authorization_details=DEFAULT_RAR)
     print(f"cnf.jkt={jkt}\nauthorization_details={json.dumps(DEFAULT_RAR, ensure_ascii=False)}")

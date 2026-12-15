@@ -9,13 +9,13 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from aci_gateway.app import create_app
-from aci_gateway.config import AmountConfig, GatewayConfig, RestUpstream, ToolConfig
-from aci_gateway.jsonrpc import RpcError
-from aci_gateway.policy import tool_descriptor
-from aci_gateway.receipts import _MISSING, extract_amount, extract_result, resolve_pointer
-from aci_gateway.upstream import CallContext
-from aci_gateway.upstream.rest import RestUpstreamClient, fill_path, to_mcp_result, to_query
+from agentgw.app import create_app
+from agentgw.config import AmountConfig, GatewayConfig, RestUpstream, ToolConfig
+from agentgw.jsonrpc import RpcError
+from agentgw.policy import tool_descriptor
+from agentgw.receipts import _MISSING, extract_amount, extract_result, resolve_pointer
+from agentgw.upstream import CallContext
+from agentgw.upstream.rest import RestUpstreamClient, fill_path, to_mcp_result, to_query
 from conftest import Keys, base_config
 
 

@@ -6,20 +6,20 @@ import json
 import uuid
 from typing import Any
 
-import aci_core
+import agentgw_core
 import httpx
 import pytest
 
-from aci_gateway.idempotency import fingerprint, parse_idempotency_key, store_key
+from agentgw.idempotency import fingerprint, parse_idempotency_key, store_key
 from conftest import RESOURCE, Env, MakeEnv
 
 ARGS = {"date": "2026-12-24", "party_size": 2, "deposit": 30000}
-DPOP_KEY = aci_core.generate_ed25519_jwk()
-JKT = aci_core.jwk_thumbprint(aci_core.public_jwk(DPOP_KEY))
+DPOP_KEY = agentgw_core.generate_ed25519_jwk()
+JKT = agentgw_core.jwk_thumbprint(agentgw_core.public_jwk(DPOP_KEY))
 
 
 def proof(env: Env, token: str, *, htu: str = RESOURCE, method: str = "POST") -> str:
-    return aci_core.sign_dpop_proof(DPOP_KEY, method, htu, int(env.clock.now),
+    return agentgw_core.sign_dpop_proof(DPOP_KEY, method, htu, int(env.clock.now),
                                     uuid.uuid4().hex, token)
 
 
@@ -99,7 +99,7 @@ async def test_idempotent_replay_returns_same_receipt(env: Env) -> None:
     assert second.json()["result"] == first.json()["result"]
     assert len(env.upstream_requests) == 1
     assert len(env.app.state.db.list_receipts()) == 1
-    receipt = json.loads(aci_core.jws_verify(
+    receipt = json.loads(agentgw_core.jws_verify(
         first.headers["aci-receipt"], json.dumps(await _receipt_keys(env)), ["EdDSA"])[1])
     assert receipt["idempotency_key"] == "order-1"
 

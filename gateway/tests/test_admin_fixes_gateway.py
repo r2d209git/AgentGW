@@ -15,14 +15,14 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from aci_gateway.app import LiveGateway
-from aci_gateway.config import GatewayConfig, RestBinding, RestUpstream, ToolConfig
-from aci_gateway.config_edit import redact, redact_url, security_warnings
-from aci_gateway.config_history import GENESIS_HASH, _row_hash
-from aci_gateway.config_manager import ConfigManager, ConfirmRequired
-from aci_gateway.errors import AciError
-from aci_gateway.rest_path import UnsafeUpstreamUrl, check_rest_path, join_upstream_url
-from aci_gateway.upstream.rest import RestUpstreamClient
+from agentgw.app import LiveGateway
+from agentgw.config import GatewayConfig, RestBinding, RestUpstream, ToolConfig
+from agentgw.config_edit import redact, redact_url, security_warnings
+from agentgw.config_history import GENESIS_HASH, _row_hash
+from agentgw.config_manager import ConfigManager, ConfirmRequired
+from agentgw.errors import AciError
+from agentgw.rest_path import UnsafeUpstreamUrl, check_rest_path, join_upstream_url
+from agentgw.upstream.rest import RestUpstreamClient
 
 from conftest import UPSTREAM, Env, MakeEnv
 
@@ -196,7 +196,7 @@ async def test_a4_rollback_downgrade_requires_confirmation(fenv: Env) -> None:
                        if_match=base)
     with pytest.raises(ConfirmRequired) as info:
         await m.rollback(base, author="ed2", comment="oops", if_match=s1.version_sha)
-    assert info.value.status == 409 and info.value.code == "aci_config_confirm_required"
+    assert info.value.status == 409 and info.value.code == "agentgw_config_confirm_required"
     assert "authorization.require_dpop turned off" in info.value.security_warnings
     assert m.current().config.authorization.require_dpop is True
     snap = await m.rollback(base, author="ed2", comment="oops", if_match=s1.version_sha,

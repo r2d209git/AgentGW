@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Live ACI simulation (DEV ONLY) — everything on 127.0.0.1, runs until Ctrl-C / SIGTERM:
+# Live AgentGW simulation (DEV ONLY) — everything on 127.0.0.1, runs until Ctrl-C / SIGTERM:
 #   mock upstream :9000, agent key directories :9100 (agent A) and :9110 (agent B), mock CIBA AS :9200,
-#   ACI gateway :8000, admin console plugin :8010, simulator page + 2 mock agents :8007.
-# Needs the console plugin: uv pip install -e plugins/aci-admin
+#   AgentGW :8000, admin console plugin :8010, simulator page + 2 mock agents :8007.
+# Needs the console plugin: uv pip install -e plugins/agentgw-admin
 # Remote browser: ssh -L 8010:127.0.0.1:8010 -L 8007:127.0.0.1:8007 <this host>
 # --public: bind the console and the simulator on 0.0.0.0 over plain HTTP (dev keys and mock data
 #   only; console needs its admin token, simulator its var/sim-token.txt token). Not for production.
@@ -11,20 +11,20 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 PY="${PYTHON:-$ROOT/.venv/bin/python}"
-CONSOLE_PORT="${ACI_CONSOLE_PORT:-8010}"
-SIM_PORT="${ACI_SIM_PORT:-8007}"
+CONSOLE_PORT="${AGENTGW_CONSOLE_PORT:-8010}"
+SIM_PORT="${AGENTGW_SIM_PORT:-8007}"
 cd "$HERE"
 mkdir -p var
 PIDS=()
 BIND=127.0.0.1
 if [[ "${1:-}" == "--public" ]]; then
   BIND=0.0.0.0
-  export ACI_ADMIN_INSECURE=1
+  export AGENTGW_ADMIN_INSECURE=1
 fi
-export ACI_CONSOLE_PORT="$CONSOLE_PORT"
+export AGENTGW_CONSOLE_PORT="$CONSOLE_PORT"
 
-if ! "$PY" -c "import aci_admin" 2>/dev/null; then
-  echo "error: needs the console plugin: uv pip install -e $ROOT/plugins/aci-admin" >&2
+if ! "$PY" -c "import agentgw_admin" 2>/dev/null; then
+  echo "error: needs the console plugin: uv pip install -e $ROOT/plugins/agentgw-admin" >&2
   exit 1
 fi
 for port in 8000 9000 9100 9110 9200 "$CONSOLE_PORT" "$SIM_PORT"; do
@@ -53,7 +53,7 @@ wait_for() {  # wait_for <url> <name>
 }
 
 "$PY" gen_keys.py
-ACI_ADMIN_BIND="$BIND:$CONSOLE_PORT" "$PY" admin_config.py
+AGENTGW_ADMIN_BIND="$BIND:$CONSOLE_PORT" "$PY" admin_config.py
 
 "$PY" -m uvicorn upstream:app --host 127.0.0.1 --port 9000 >var/upstream.log 2>&1 &
 PIDS+=($!)
@@ -63,7 +63,7 @@ PIDS+=($!)
 PIDS+=($!)
 "$PY" -m uvicorn mock_as:app --host 127.0.0.1 --port 9200 >var/mock_as.log 2>&1 &
 PIDS+=($!)
-"$PY" -m aci_gateway --config gateway.admin.yaml --host 127.0.0.1 --port 8000 \
+"$PY" -m agentgw --config gateway.admin.yaml --host 127.0.0.1 --port 8000 \
   >var/gateway.log 2>&1 &
 PIDS+=($!)
 
@@ -81,12 +81,12 @@ wait_for "http://127.0.0.1:$SIM_PORT/api/state" simulator
 HOST_SHOWN=127.0.0.1
 SIM_FRAGMENT=""
 if [[ "$BIND" == 0.0.0.0 ]]; then
-  HOST_SHOWN="${ACI_PUBLIC_HOST:-$(hostname -I | awk '{print $1}')}"
+  HOST_SHOWN="${AGENTGW_PUBLIC_HOST:-$(hostname -I | awk '{print $1}')}"
   SIM_FRAGMENT="#t=$(cat var/sim-token.txt)"
 fi
 cat <<EOF
 
-ACI live simulation is running (bind $BIND).
+AgentGW live simulation is running (bind $BIND).
   admin console : http://$HOST_SHOWN:$CONSOLE_PORT/admin/   (editor/viewer tokens: $HERE/var/admin-tokens.txt)
   simulator     : http://$HOST_SHOWN:$SIM_PORT/$SIM_FRAGMENT
   results log   : $HERE/var/sim-results.jsonl

@@ -17,7 +17,7 @@ import json
 import os
 from pathlib import Path
 
-import aci_core
+import agentgw_core
 
 KEYS_DIR = Path(__file__).resolve().parent / "keys"
 
@@ -29,17 +29,17 @@ def _write(path: Path, text: str, *, private: bool) -> None:
 
 
 def _jwks(private_jwk: str) -> str:
-    return json.dumps({"keys": [json.loads(aci_core.public_jwk(private_jwk))]}, indent=2)
+    return json.dumps({"keys": [json.loads(agentgw_core.public_jwk(private_jwk))]}, indent=2)
 
 
 def _second_agent(*, force: bool) -> None:
     """Agent B (simulation): its own signing key, public directory and DPoP key."""
     if (KEYS_DIR / "agent-b.jwk.json").exists() and not force:
         return
-    agent_b = aci_core.generate_ed25519_jwk()
+    agent_b = agentgw_core.generate_ed25519_jwk()
     _write(KEYS_DIR / "agent-b.jwk.json", agent_b, private=True)
     _write(KEYS_DIR / "agent-b-directory.json", _jwks(agent_b), private=False)
-    _write(KEYS_DIR / "agent-b-dpop.jwk.json", aci_core.generate_ed25519_jwk(), private=True)
+    _write(KEYS_DIR / "agent-b-dpop.jwk.json", agentgw_core.generate_ed25519_jwk(), private=True)
 
 
 def main() -> None:
@@ -49,14 +49,14 @@ def main() -> None:
     KEYS_DIR.mkdir(exist_ok=True)
     dpop_path = KEYS_DIR / "agent-dpop.jwk.json"
     if not dpop_path.exists() or args.force:  # DPoP key (phase 2): separate from signing key
-        _write(dpop_path, aci_core.generate_ed25519_jwk(), private=True)
+        _write(dpop_path, agentgw_core.generate_ed25519_jwk(), private=True)
     _second_agent(force=args.force)
     if (KEYS_DIR / "agent.jwk.json").exists() and not args.force:
         print(f"keys already exist in {KEYS_DIR} (use --force to regenerate)")
         return
-    agent = aci_core.generate_ed25519_jwk()  # kid = RFC 7638 thumbprint (= signature keyid)
-    as_key = aci_core.generate_ed25519_jwk("dev-as-1")
-    receipt = aci_core.generate_ed25519_jwk("dev-receipt-1")
+    agent = agentgw_core.generate_ed25519_jwk()  # kid = RFC 7638 thumbprint (= signature keyid)
+    as_key = agentgw_core.generate_ed25519_jwk("dev-as-1")
+    receipt = agentgw_core.generate_ed25519_jwk("dev-receipt-1")
     _write(KEYS_DIR / "agent.jwk.json", agent, private=True)
     _write(KEYS_DIR / "agent-directory.json", _jwks(agent), private=False)
     _write(KEYS_DIR / "as.jwk.json", as_key, private=True)

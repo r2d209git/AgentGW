@@ -1,34 +1,36 @@
 **English** | [한국어](README.ko.md)
 
-# ACI — Agent Connect Interface
+# AgentGW — Agent Gateway
 
-**Let AI agents use your service on a user's behalf — safely, with the user in control and every call on record.**
+**A working, open-source gateway that gives AI agents one common way to be authenticated, authorized and billed (AAA) when they use your service on a user's behalf.**
 
-📄 Read the proposal: **[agent-connect-interface.html](https://r2d209git.github.io/ACI/agent-connect-interface.html?lang=en)** ([source](agent-connect-interface.html) · [한국어](https://r2d209git.github.io/ACI/agent-connect-interface.ko.html?lang=ko))
+AgentGW implements **ACI (Agent Connect Interface)**, an interface specification for agent AAA on top of MCP. ACI defines *what* agents and services exchange; AgentGW is the running code that enforces it: a FastAPI gateway with a Rust core, an optional admin console, and a live simulator.
+
+📄 Read the proposal (ACI spec + AgentGW design): **[agent-connect-interface.html](https://r2d209git.github.io/AgentGW/agent-connect-interface.html?lang=en)** ([source](agent-connect-interface.html) · [한국어](https://r2d209git.github.io/AgentGW/agent-connect-interface.ko.html?lang=ko)) · 📚 [Wiki](https://github.com/r2d209git/AgentGW/wiki)
 
 ---
 
-## Why ACI?
+## Why AgentGW?
 
 AI agents are starting to do real things for people: book a table, buy a ticket, cancel an order.
 Today's services were built for humans clicking buttons, so when an agent shows up the service can't answer three basic questions:
 
-| Question | Without ACI | With ACI |
+| Question | Today | With AgentGW |
 |---|---|---|
 | **Who is calling?** | Just an API key — could be anyone who copied it | Every request is signed by the agent's key, published in a signed key directory |
 | **What is it allowed to do?** | All or nothing | The user grants a scoped token: *"search freely, book up to ₩50,000, 3 times"* |
 | **Did the user really agree?** | No way to tell | Risky actions (payments) pop up on the user's phone for approval first |
 
-And afterwards, **what happened?** ACI issues a signed receipt for every call, allowed or denied, so the service, the user and the agent all hold the same verifiable record.
+And afterwards, **what happened?** AgentGW issues a signed receipt for every call, allowed or denied, so the service, the user and the agent all hold the same verifiable record.
 
-ACI is an extension profile on top of [MCP](https://modelcontextprotocol.io), the protocol agents already use to call tools. It invents no new cryptography; it combines existing standards: HTTP Message Signatures (RFC 9421), Web Bot Auth key directories, OAuth DPoP (RFC 9449), Rich Authorization Requests (RFC 9396) and CIBA.
+Every agent and every service gets these checks the same way, so each service no longer has to build its own agent handling. The rules come from ACI, an extension profile on top of [MCP](https://modelcontextprotocol.io), the protocol agents already use to call tools. It invents no new cryptography; it combines existing standards: HTTP Message Signatures (RFC 9421), Web Bot Auth key directories, OAuth DPoP (RFC 9449), Rich Authorization Requests (RFC 9396) and CIBA.
 
 ## How it works
 
-You don't rewrite your service. You put the **ACI gateway** in front of it:
+You don't rewrite your service. You put the **AgentGW** in front of it:
 
 ```
-  AI agent ──signed MCP request──▶  ACI gateway  ──plain REST call──▶  your existing service
+  AI agent ──signed MCP request──▶  AgentGW  ──plain REST call──▶  your existing service
                                        │  1. who?     check the signature against the agent's key directory
                                        │  2. allowed? check the user's token: scope, amount limit, rate limit
                                        │  3. agreed?  ask the user's phone for approval on risky actions
@@ -85,7 +87,7 @@ flowchart LR
     B["Agent B<br/>bargain hunter"]
     UI["Simulator page<br/>expected vs actual"]
   end
-  GW["ACI gateway :8000<br/>(real code)"]
+  GW["AgentGW :8000<br/>(real code)"]
   UP["Fake restaurant API :9000"]
   DA["Key directory A :9100"]
   DB["Key directory B :9110"]
@@ -109,7 +111,7 @@ flowchart LR
 sequenceDiagram
   autonumber
   participant Ag as Agent A
-  participant GW as ACI gateway
+  participant GW as AgentGW
   participant Dir as Key directory
   participant Ph as User's phone (mock)
   participant Svc as Restaurant API
@@ -130,9 +132,9 @@ sequenceDiagram
 
 If B sends a forged or over-limit request, the gateway stops it at the check step (401/403/429) and never calls the restaurant API. The simulator marks that as a **match**, because blocking was the expected answer.
 
-The simulator page (`:8007`) shows, for each call, what ACI *should* answer next to what it *did* answer, plus a mock phone where you approve or deny payments.
+The simulator page (`:8007`) shows, for each call, what AgentGW *should* answer next to what it *did* answer, plus a mock phone where you approve or deny payments.
 The admin console (`:8010`) shows the same traffic from the operator's side.
-`./start.sh --local` binds to localhost only. To change the address it prints, set `ACI_PUBLIC_HOST` in a git-ignored `.env.local` file.
+`./start.sh --local` binds to localhost only. To change the address it prints, set `AGENTGW_PUBLIC_HOST` in a git-ignored `.env.local` file.
 
 ### Opening the console and the simulator
 
@@ -151,7 +153,7 @@ simulator     : http://<host>:8007/#t=<simulator token>
   cd examples/restaurant
   ../../.venv/bin/python admin_config.py add-token --name alice --role editor   # or --role viewer
   ```
-  - The token (`aci_adm_…`) is printed **only once**. Save it somewhere safe, such as a password manager.
+  - The token (`agentgw_adm_…`) is printed **only once**. Save it somewhere safe, such as a password manager.
   - Only its SHA-256 digest is stored, in `examples/restaurant/keys/admin-tokens.yaml` (git-ignored), and it is loaded on every start.
   - Run `./stop.sh && ./start.sh` once after adding it.
   - Lost it, or want a new one? Run the same command with the same `--name`. The old token stops working and a new one is printed.
@@ -175,7 +177,7 @@ All plaintext tokens and keys stay in git-ignored folders (`keys/`, `var/`) and 
 |---|---|---|
 | [`core/`](core) | Security engine: signatures, tokens, DPoP, nonce and rate checks | Rust (called from Python via PyO3) |
 | [`gateway/`](gateway) | The gateway: request pipeline, policies, receipts, usage metering, config | Python 3.12 · FastAPI |
-| [`plugins/aci-admin/`](plugins/aci-admin) | Optional admin console and `/metrics` | Python API + React · TypeScript UI |
+| [`plugins/agentgw-admin/`](plugins/agentgw-admin) | Optional admin console and `/metrics` | Python API + React · TypeScript UI |
 | [`examples/restaurant/`](examples/restaurant) | End-to-end demo: fake restaurant API, agent key directories, mock phone-approval server, simulator | Python |
 | [`docs/`](docs) | Design contracts and security review reports | — |
 
@@ -187,8 +189,8 @@ Requires Python 3.12 and a Rust toolchain.
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install maturin
-(cd core/aci-core-py && VIRTUAL_ENV=$PWD/../../.venv ../../.venv/bin/maturin develop --release)
-.venv/bin/pip install -e gateway -e plugins/aci-admin
+(cd core/agentgw-core-py && VIRTUAL_ENV=$PWD/../../.venv ../../.venv/bin/maturin develop --release)
+.venv/bin/pip install -e gateway -e plugins/agentgw-admin
 
 bash examples/restaurant/run_demo.sh            # one scripted walk-through, gateway only
 bash examples/restaurant/run_demo.sh --admin    # same, with the console at http://127.0.0.1:9101/admin/
@@ -199,19 +201,24 @@ bash examples/restaurant/run_demo.sh --admin    # same, with the console at http
 
 ```bash
 (cd core && cargo test)
-.venv/bin/pytest gateway/tests core/aci-core-py/tests --cov=aci_gateway
-(cd plugins/aci-admin && ../../.venv/bin/pytest tests --cov=aci_admin)
-(cd plugins/aci-admin/web && pnpm install && pnpm test && pnpm build)   # console UI (build goes to aci_admin/static)
+.venv/bin/pytest gateway/tests core/agentgw-core-py/tests --cov=agentgw
+(cd plugins/agentgw-admin && ../../.venv/bin/pytest tests --cov=agentgw_admin)
+(cd plugins/agentgw-admin/web && pnpm install && pnpm test && pnpm build)   # console UI (build goes to agentgw_admin/static)
 ```
 
 ## Documents
 
 | Document | Contents |
 |---|---|
-| [Proposal v0.3](https://r2d209git.github.io/ACI/agent-connect-interface.html?lang=en) ([한국어](https://r2d209git.github.io/ACI/agent-connect-interface.ko.html?lang=ko)) | The specification. Start with ch. 17 (stack & flows), 18 (install), 19 (integration) |
+| [Proposal v0.4](https://r2d209git.github.io/AgentGW/agent-connect-interface.html?lang=en) ([한국어](https://r2d209git.github.io/AgentGW/agent-connect-interface.ko.html?lang=ko)) | The specification. Start with ch. 17 (stack & flows), 18 (install), 19 (integration) |
 | [`gateway/README.md`](gateway/README.md) | All gateway settings, endpoints, observability, plugin interface |
-| [`plugins/aci-admin/README.md`](plugins/aci-admin/README.md) | Admin console: install, tokens, security |
+| [`plugins/agentgw-admin/README.md`](plugins/agentgw-admin/README.md) | Admin console: install, tokens, security |
+| [Monitoring guide](docs/monitoring.md) | Connect Prometheus, Grafana and Kibana: metrics, alert rules, dashboards, event and usage shipping |
 | [`docs/design/`](docs/design) | Implementation contracts: gateway architecture, admin console |
 | [`docs/reviews/`](docs/reviews) | Security review reports and fix verification |
 
-The proposal and all READMEs have English and Korean versions; design and review documents under `docs/` are in Korean.
+The proposal, the monitoring guide and all READMEs have English and Korean versions; design and review documents under `docs/` are in Korean.
+
+## License
+
+[MIT](LICENSE). The ACI specification text in the proposal and the AgentGW source code are both covered.

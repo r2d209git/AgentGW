@@ -6,13 +6,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-import aci_core
+import agentgw_core
 import httpx
 import pytest
 
-from aci_gateway import errors
-from aci_gateway.config import GatewayConfig
-from aci_gateway.tokens import AsJwksProvider, TokenVerifier, UserContext, parse_authorization
+from agentgw import errors
+from agentgw.config import GatewayConfig
+from agentgw.tokens import AsJwksProvider, TokenVerifier, UserContext, parse_authorization
 from conftest import ISSUER, Env, FakeClock, Keys, base_config, jwks_of
 
 
@@ -53,15 +53,15 @@ async def test_wrong_typ(env: Env) -> None:
 
 async def test_wrong_signing_key(env: Env) -> None:
     _assert_token_invalid(await env.rpc("ping", token=env.token(signing_key=env.keys.other_as)))
-    unknown = aci_core.generate_ed25519_jwk("as-unknown")
+    unknown = agentgw_core.generate_ed25519_jwk("as-unknown")
     _assert_token_invalid(await env.rpc("ping", token=env.token(signing_key=unknown)))
 
 
 async def test_garbage_and_non_object_payload(env: Env) -> None:
     _assert_token_invalid(await env.rpc("ping", token="not.a.jwt"))
-    list_payload = aci_core.jws_sign(b"[1,2]", env.keys.as_key, "at+jwt")
+    list_payload = agentgw_core.jws_sign(b"[1,2]", env.keys.as_key, "at+jwt")
     _assert_token_invalid(await env.rpc("ping", token=list_payload))
-    text_payload = aci_core.jws_sign(b"hello", env.keys.as_key, "at+jwt")
+    text_payload = agentgw_core.jws_sign(b"hello", env.keys.as_key, "at+jwt")
     _assert_token_invalid(await env.rpc("ping", token=text_payload))
 
 
@@ -97,7 +97,7 @@ def _uri_cfg(tmp_path: Path, keys: Keys) -> GatewayConfig:
 def _token(signing_jwk: str, clock: FakeClock) -> str:
     claims = {"iss": ISSUER, "aud": "https://api.example.co.kr/mcp", "sub": "u",
               "scope": "aci:read", "exp": int(clock.now) + 60}
-    return aci_core.jws_sign(json.dumps(claims).encode(), signing_jwk, "at+jwt")
+    return agentgw_core.jws_sign(json.dumps(claims).encode(), signing_jwk, "at+jwt")
 
 
 async def test_jwks_uri_rotation_and_stale_fallback(tmp_path: Path, keys: Keys) -> None:
@@ -115,7 +115,7 @@ async def test_jwks_uri_rotation_and_stale_fallback(tmp_path: Path, keys: Keys) 
     with pytest.raises(errors.AciError):  # same kid, different key -> jws_invalid
         await verifier.verify(f"Bearer {_token(keys.as_key, clock)}")
     clock.now += 31  # past the min refresh interval: unknown kid forces a refresh
-    rotated = aci_core.generate_ed25519_jwk("as-new")
+    rotated = agentgw_core.generate_ed25519_jwk("as-new")
     state["jwks"] = jwks_of(keys.as_key, rotated)
     ctx = await verifier.verify(f"Bearer {_token(rotated, clock)}")
     assert ctx.sub == "u" and ctx.scopes == frozenset({"aci:read"})

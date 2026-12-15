@@ -1,34 +1,36 @@
 [English](README.md) | **한국어**
 
-# ACI — Agent Connect Interface
+# AgentGW — Agent Gateway
 
-**AI 에이전트가 사용자를 대신해 서비스를 이용하게 하되, 안전하게, 사용자가 통제하고, 모든 호출을 기록으로 남깁니다.**
+**AI 에이전트가 사용자를 대신해 서비스를 쓸 때 필요한 인증·권한·과금(AAA)을 하나로 공통화해, 실제로 동작하는 게이트웨이를 소스로 제공합니다.**
 
-📄 제안서 보기: **[agent-connect-interface.ko.html](https://r2d209git.github.io/ACI/agent-connect-interface.ko.html?lang=ko)** ([소스](agent-connect-interface.ko.html) · [English](https://r2d209git.github.io/ACI/agent-connect-interface.html?lang=en))
+AgentGW는 MCP 위의 에이전트 AAA 인터페이스 규격인 **ACI(Agent Connect Interface)**를 구현합니다. ACI는 에이전트와 서비스가 *무엇을* 주고받는지 정의하고, AgentGW는 그 규칙을 실제로 강제하는 코드입니다. Rust 코어를 쓰는 FastAPI 게이트웨이, 선택 설치형 관리 콘솔, 실시간 시뮬레이터로 이루어져 있습니다.
+
+📄 제안서 보기(ACI 규격 + AgentGW 설계): **[agent-connect-interface.ko.html](https://r2d209git.github.io/AgentGW/agent-connect-interface.ko.html?lang=ko)** ([소스](agent-connect-interface.ko.html) · [English](https://r2d209git.github.io/AgentGW/agent-connect-interface.html?lang=en)) · 📚 [위키](https://github.com/r2d209git/AgentGW/wiki/Home-ko)
 
 ---
 
-## 왜 ACI인가
+## 왜 AgentGW인가
 
 AI 에이전트가 사람 대신 실제 일을 하기 시작했습니다. 식당 예약, 표 구매, 주문 취소 같은 일입니다.
 그런데 지금의 서비스는 사람이 버튼을 누르는 것을 전제로 만들어져서, 에이전트가 찾아오면 기본적인 세 가지 질문에 답하지 못합니다.
 
-| 질문 | ACI가 없으면 | ACI가 있으면 |
+| 질문 | 지금은 | AgentGW를 두면 |
 |---|---|---|
 | **누가 호출했나?** | API 키뿐이라 키를 베낀 누구라도 될 수 있음 | 모든 요청에 에이전트의 서명이 붙고, 그 공개키는 서명된 키 디렉터리에 공개됨 |
 | **무엇까지 해도 되나?** | 전부 되거나 전부 안 되거나 | 사용자가 범위를 정한 토큰을 줌: *"조회는 자유롭게, 예약은 5만 원까지 3번"* |
 | **사용자가 정말 동의했나?** | 알 방법이 없음 | 결제 같은 위험한 작업은 먼저 사용자 폰에 승인 요청이 뜸 |
 
-그리고 **무슨 일이 있었나?** ACI는 허용된 호출이든 거부된 호출이든 모두 서명된 영수증을 발급합니다. 그래서 서비스, 사용자, 에이전트가 똑같은 검증 가능한 기록을 갖게 됩니다.
+그리고 **무슨 일이 있었나?** AgentGW는 허용된 호출이든 거부된 호출이든 모두 서명된 영수증을 발급합니다. 그래서 서비스, 사용자, 에이전트가 똑같은 검증 가능한 기록을 갖게 됩니다.
 
-ACI는 에이전트가 이미 도구를 호출할 때 쓰는 [MCP](https://modelcontextprotocol.io) 위의 확장 프로필입니다. 새 기술을 만들지 않고 이미 있는 표준을 조합했습니다: HTTP 메시지 서명(RFC 9421), Web Bot Auth 키 디렉터리, OAuth DPoP(RFC 9449), 세부 권한 요청(RFC 9396), CIBA.
+어떤 에이전트, 어떤 서비스든 같은 방식으로 이 검사를 거치므로, 서비스마다 에이전트 대응을 따로 만들 필요가 없습니다. 규칙은 에이전트가 이미 도구를 호출할 때 쓰는 [MCP](https://modelcontextprotocol.io) 위의 확장 프로필인 ACI에서 옵니다. 새 기술을 만들지 않고 이미 있는 표준을 조합했습니다: HTTP 메시지 서명(RFC 9421), Web Bot Auth 키 디렉터리, OAuth DPoP(RFC 9449), 세부 권한 요청(RFC 9396), CIBA.
 
 ## 동작 방식
 
-서비스를 다시 만들 필요가 없습니다. 기존 서비스 앞에 **ACI 게이트웨이**를 두기만 하면 됩니다.
+서비스를 다시 만들 필요가 없습니다. 기존 서비스 앞에 **AgentGW**를 두기만 하면 됩니다.
 
 ```
-  AI 에이전트 ──서명된 MCP 요청──▶  ACI 게이트웨이  ──일반 REST 호출──▶  기존 서비스
+  AI 에이전트 ──서명된 MCP 요청──▶  AgentGW  ──일반 REST 호출──▶  기존 서비스
                                        │  1. 누구?    에이전트 키 디렉터리로 서명 확인
                                        │  2. 허용?    사용자 토큰 확인: 권한 범위, 금액 한도, 호출 횟수
                                        │  3. 동의?    위험한 작업이면 사용자 폰에 승인 요청
@@ -85,7 +87,7 @@ flowchart LR
     B["에이전트 B<br/>바겐헌터"]
     UI["시뮬레이터 화면<br/>기대값 vs 실제"]
   end
-  GW["ACI 게이트웨이 :8000<br/>(실제 코드)"]
+  GW["AgentGW :8000<br/>(실제 코드)"]
   UP["가짜 레스토랑 API :9000"]
   DA["키 디렉터리 A :9100"]
   DB["키 디렉터리 B :9110"]
@@ -109,7 +111,7 @@ flowchart LR
 sequenceDiagram
   autonumber
   participant Ag as 에이전트 A
-  participant GW as ACI 게이트웨이
+  participant GW as AgentGW
   participant Dir as 키 디렉터리
   participant Ph as 사용자 폰(가짜)
   participant Svc as 레스토랑 API
@@ -130,9 +132,9 @@ sequenceDiagram
 
 B가 위조하거나 한도를 넘는 요청을 보내면 게이트웨이는 확인 단계에서 막고(401/403/429) 레스토랑 API를 아예 부르지 않습니다. 막는 것이 기대한 응답이므로, 시뮬레이터는 이것을 **기대대로**로 표시합니다.
 
-시뮬레이터 화면(`:8007`)에는 호출마다 ACI가 *해야 하는* 응답과 *실제로 한* 응답이 나란히 나오고, 결제를 승인·거부하는 가짜 폰 화면도 있습니다.
+시뮬레이터 화면(`:8007`)에는 호출마다 AgentGW가 *해야 하는* 응답과 *실제로 한* 응답이 나란히 나오고, 결제를 승인·거부하는 가짜 폰 화면도 있습니다.
 관리 콘솔(`:8010`)에서는 같은 트래픽을 운영자 입장에서 봅니다.
-`./start.sh --local`은 서버 내부에서만 열립니다. 출력되는 접속 주소를 바꾸려면 git에 올라가지 않는 `.env.local` 파일에 `ACI_PUBLIC_HOST`를 적습니다.
+`./start.sh --local`은 서버 내부에서만 열립니다. 출력되는 접속 주소를 바꾸려면 git에 올라가지 않는 `.env.local` 파일에 `AGENTGW_PUBLIC_HOST`를 적습니다.
 
 ### 관리 콘솔·시뮬레이터 접속
 
@@ -151,7 +153,7 @@ simulator     : http://<host>:8007/#t=<시뮬레이터 토큰>
   cd examples/restaurant
   ../../.venv/bin/python admin_config.py add-token --name alice --role editor   # 또는 --role viewer
   ```
-  - 토큰(`aci_adm_…`)은 **딱 한 번만** 화면에 나옵니다. 비밀번호 관리자 같은 안전한 곳에 저장해 두세요.
+  - 토큰(`agentgw_adm_…`)은 **딱 한 번만** 화면에 나옵니다. 비밀번호 관리자 같은 안전한 곳에 저장해 두세요.
   - 서버에는 토큰의 SHA-256 해시만 `examples/restaurant/keys/admin-tokens.yaml`(git 제외)에 저장되고, 켤 때마다 불러옵니다.
   - 만든 뒤 `./stop.sh && ./start.sh`로 한 번 재시작하면 적용됩니다.
   - 토큰을 잃어버렸거나 바꾸고 싶으면 같은 `--name`으로 다시 실행합니다. 이전 토큰은 더 이상 쓸 수 없고 새 토큰이 출력됩니다.
@@ -175,7 +177,7 @@ simulator     : http://<host>:8007/#t=<시뮬레이터 토큰>
 |---|---|---|
 | [`core/`](core) | 보안 엔진: 서명, 토큰, DPoP, nonce·호출량 검사 | Rust (PyO3로 파이썬에서 호출) |
 | [`gateway/`](gateway) | 게이트웨이: 요청 처리 흐름, 정책, 영수증, 사용량 집계, 설정 | Python 3.12 · FastAPI |
-| [`plugins/aci-admin/`](plugins/aci-admin) | 선택 설치형 관리 콘솔과 `/metrics` | Python API + React · TypeScript 화면 |
+| [`plugins/agentgw-admin/`](plugins/agentgw-admin) | 선택 설치형 관리 콘솔과 `/metrics` | Python API + React · TypeScript 화면 |
 | [`examples/restaurant/`](examples/restaurant) | 종단 데모: 가짜 레스토랑 API, 에이전트 키 디렉터리, 가짜 폰 승인 서버, 시뮬레이터 | Python |
 | [`docs/`](docs) | 설계 계약서와 보안 리뷰 보고서 | — |
 
@@ -187,8 +189,8 @@ Python 3.12와 Rust 툴체인이 필요합니다.
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install maturin
-(cd core/aci-core-py && VIRTUAL_ENV=$PWD/../../.venv ../../.venv/bin/maturin develop --release)
-.venv/bin/pip install -e gateway -e plugins/aci-admin
+(cd core/agentgw-core-py && VIRTUAL_ENV=$PWD/../../.venv ../../.venv/bin/maturin develop --release)
+.venv/bin/pip install -e gateway -e plugins/agentgw-admin
 
 bash examples/restaurant/run_demo.sh            # 정해진 시나리오 한 번 실행 (게이트웨이만)
 bash examples/restaurant/run_demo.sh --admin    # 같은 시나리오 + 콘솔 http://127.0.0.1:9101/admin/
@@ -199,19 +201,24 @@ bash examples/restaurant/run_demo.sh --admin    # 같은 시나리오 + 콘솔 h
 
 ```bash
 (cd core && cargo test)
-.venv/bin/pytest gateway/tests core/aci-core-py/tests --cov=aci_gateway
-(cd plugins/aci-admin && ../../.venv/bin/pytest tests --cov=aci_admin)
-(cd plugins/aci-admin/web && pnpm install && pnpm test && pnpm build)   # 콘솔 화면 (빌드 결과는 aci_admin/static)
+.venv/bin/pytest gateway/tests core/agentgw-core-py/tests --cov=agentgw
+(cd plugins/agentgw-admin && ../../.venv/bin/pytest tests --cov=agentgw_admin)
+(cd plugins/agentgw-admin/web && pnpm install && pnpm test && pnpm build)   # 콘솔 화면 (빌드 결과는 agentgw_admin/static)
 ```
 
 ## 문서
 
 | 문서 | 내용 |
 |---|---|
-| [제안서 v0.3](https://r2d209git.github.io/ACI/agent-connect-interface.ko.html?lang=ko) ([English](https://r2d209git.github.io/ACI/agent-connect-interface.html?lang=en)) | 규격 본문. 17장(SW 스택·흐름), 18장(설치), 19장(연동)부터 읽기를 권함 |
+| [제안서 v0.4](https://r2d209git.github.io/AgentGW/agent-connect-interface.ko.html?lang=ko) ([English](https://r2d209git.github.io/AgentGW/agent-connect-interface.html?lang=en)) | 규격 본문. 17장(SW 스택·흐름), 18장(설치), 19장(연동)부터 읽기를 권함 |
 | [`gateway/README.md`](gateway/README.md) | 게이트웨이 설정 항목 전체, 엔드포인트, 관측, 플러그인 규격 |
-| [`plugins/aci-admin/README.md`](plugins/aci-admin/README.md) | 관리 콘솔: 설치, 토큰, 보안 |
+| [`plugins/agentgw-admin/README.md`](plugins/agentgw-admin/README.md) | 관리 콘솔: 설치, 토큰, 보안 |
+| [모니터링 연동 가이드](docs/monitoring.ko.md) | Prometheus·Grafana·Kibana 연동: 지표, 경보 규칙, 대시보드, 이벤트·사용 기록 전송 |
 | [`docs/design/`](docs/design) | 구현 계약서: 게이트웨이 아키텍처, 관리 콘솔 |
 | [`docs/reviews/`](docs/reviews) | 보안 리뷰 보고서와 수정 확인 기록 |
 
-제안서와 모든 README는 영어·한국어판이 있고, `docs/` 아래 설계·리뷰 문서는 한국어입니다.
+제안서, 모니터링 가이드, 모든 README는 영어·한국어판이 있고, `docs/` 아래 설계·리뷰 문서는 한국어입니다.
+
+## 라이선스
+
+[MIT](LICENSE). 제안서의 ACI 규격 문서와 AgentGW 소스 코드 모두에 적용됩니다.

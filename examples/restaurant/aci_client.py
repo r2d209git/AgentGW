@@ -13,7 +13,7 @@ import time
 from typing import Any
 from urllib.parse import urlsplit
 
-import aci_core
+import agentgw_core
 import httpx
 
 DIRECTORY_BASE = "http://127.0.0.1:9100"
@@ -31,7 +31,7 @@ BASE_COMPONENTS = ["@method", "@authority", "@path", "signature-agent"]
 
 
 class SignedMcpClient:
-    """Minimal MCP-over-HTTP client for an ACI gateway."""
+    """Minimal MCP-over-HTTP client for an AgentGW."""
 
     def __init__(self, endpoint: str, token: str, agent_jwk: str,
                  dpop_jwk: str | None = None, directory_url: str = DIRECTORY_URL) -> None:
@@ -47,16 +47,16 @@ class SignedMcpClient:
     def _auth_headers(self, token: str, dpop: bool) -> dict[str, str]:
         if not dpop or self._dpop is None:
             return {"authorization": f"Bearer {token}"}
-        proof = aci_core.sign_dpop_proof(self._dpop, "POST", self._endpoint, int(time.time()),
+        proof = agentgw_core.sign_dpop_proof(self._dpop, "POST", self._endpoint, int(time.time()),
                                          secrets.token_urlsafe(16), token)
         return {"authorization": f"DPoP {token}", "dpop": proof}
 
     def _signed_headers(self, body: bytes, bound: dict[str, str]) -> dict[str, str]:
         headers = {"signature-agent": f'"{self._directory}"', **bound,
-                   "content-digest": aci_core.content_digest(body)}
+                   "content-digest": agentgw_core.content_digest(body)}
         components = [*BASE_COMPONENTS, *bound, "content-digest"]
         now = int(time.time())
-        sig_input, sig = aci_core.sign_http_signature(
+        sig_input, sig = agentgw_core.sign_http_signature(
             "POST", self._url.netloc, self._url.path, None, headers, components, self._key,
             now, now + 60, secrets.token_urlsafe(16), "web-bot-auth",
         )

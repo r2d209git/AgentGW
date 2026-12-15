@@ -1,6 +1,6 @@
 """Simulation agents and scenarios for run_sim.sh (DEV ONLY).
 
-Two mock AI agents call the real ACI gateway; every scenario states what ACI SHOULD answer and
+Two mock AI agents call the real AgentGW; every scenario states what ACI SHOULD answer and
 the result records what it DID answer, so a mismatch shows up as FAIL on the simulator page.
 
   concierge-a  well-behaved assistant: browse, book with CIBA approval, idempotent retry, cancel
@@ -20,7 +20,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-import aci_core
+import agentgw_core
 import httpx
 
 from aci_client import (
@@ -89,7 +89,7 @@ class AgentCtx:
 
     @property
     def jkt(self) -> str:
-        return aci_core.jwk_thumbprint(aci_core.public_jwk(self.dpop_key))
+        return agentgw_core.jwk_thumbprint(agentgw_core.public_jwk(self.dpop_key))
 
     def token(self, user: str, scope: str = FULL_SCOPE, bound: bool = True) -> str:
         """A fresh user authorization (new grant_id => fresh DEFAULT_RAR budget)."""
@@ -153,7 +153,7 @@ def _structured(resp: httpx.Response) -> dict[str, Any]:
 
 def _receipt(ctx: AgentCtx, jws: str) -> dict[str, Any]:
     keys = httpx.get(f"{ctx.gateway}/.well-known/aci-receipt-keys.json", timeout=10).text
-    _, payload = aci_core.jws_verify(jws, keys, ["EdDSA"])
+    _, payload = agentgw_core.jws_verify(jws, keys, ["EdDSA"])
     return json.loads(payload)
 
 

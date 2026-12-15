@@ -1,0 +1,19 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "agentgw-core"
+version = "0.1.0"
+description = "AgentGW core (Rust): RFC 9421 signatures, JWS/JWK, Content-Digest, rate limiting, replay cache"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Typing :: Typed",
+]
+
+[tool.maturin]
+module-name = "agentgw_core"
+features = ["pyo3/extension-module"]

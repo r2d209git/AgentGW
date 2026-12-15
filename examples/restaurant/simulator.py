@@ -1,4 +1,4 @@
-"""Live ACI simulation (DEV ONLY): two mock agents call the real gateway in a loop.
+"""Live AgentGW simulation (DEV ONLY): two mock agents call the real gateway in a loop.
 
 Serves a control/verification page on 127.0.0.1:8007 (pause, speed, run one scenario, CIBA
 phone decisions, expected-vs-actual feed, notes saved to var/sim-notes.md). Every result is also
@@ -41,7 +41,7 @@ NOTES_FILE = VAR / "sim-notes.md"
 TOKEN_FILE = VAR / "sim-token.txt"
 PAGE = HERE / "sim_dashboard.html"
 MOCK_AS = "http://127.0.0.1:9200"
-CONSOLE_PORT = int(os.environ.get("ACI_CONSOLE_PORT", "8010"))
+CONSOLE_PORT = int(os.environ.get("AGENTGW_CONSOLE_PORT", "8010"))
 DENY_USERS = ("user-b2-deny",)
 MAX_RESULTS = 400
 MAX_NOTES = 200_000
@@ -157,7 +157,7 @@ def build_app(gateway: str, token: str | None = None) -> FastAPI:
         for task in tasks:
             task.cancel()
 
-    app = FastAPI(title="ACI simulator (dev only)", lifespan=lifespan, docs_url=None,
+    app = FastAPI(title="AgentGW simulator (dev only)", lifespan=lifespan, docs_url=None,
                   redoc_url=None, openapi_url=None)
 
     @app.middleware("http")
@@ -234,7 +234,7 @@ def build_app(gateway: str, token: str | None = None) -> FastAPI:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ACI live simulation")
+    parser = argparse.ArgumentParser(description="AgentGW live simulation")
     parser.add_argument("--gateway", default="http://127.0.0.1:8000")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8007)
