@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: 기술 규격서. 데스크톱은 왼쪽 고정 목차 + 본문 한 단, 폰은 목차를 본문 위로 올림. 계층도는 규약의 6개 층을 그대로 쌓은 막대. */
+/* Layout: technical specification. Desktop uses a fixed left table of contents plus a single body column; on phones the table of contents moves above the body. The layer diagram stacks the protocol's six layers as bars. */
 :root {
   --bg: #f5f6fa;
   --surface: #ffffff;
@@ -81,7 +81,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
 .pill.ok { background: var(--ok-soft); color: var(--ok); }
 .pill.mid { background: var(--accent-soft); color: var(--accent); }
 .pill.low { background: var(--warn-soft); color: var(--warn); }
-/* 계층도 */
+/* Layer diagram */
 .stack { display: grid; gap: 6px; margin: 18px 0 8px; }
 .layer { display: grid; grid-template-columns: 150px minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .layer .name { background: var(--accent-soft); padding: 12px 14px; font-weight: 700; font-size: 14px; line-height: 1.35; }
@@ -92,14 +92,14 @@ td:first-child { font-weight: 600; white-space: nowrap; }
 .chip { font-family: var(--font-mono); font-size: 11.5px; border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; color: var(--fg); background: var(--bg); }
 .layer.core .name { background: var(--accent); color: var(--surface); }
 .layer.core .name small { color: var(--surface); opacity: .8; }
-/* 레벨 */
+/* Levels */
 .levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0 22px; }
 .lv { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
 .lv .tag { font-family: var(--font-mono); font-size: 12px; color: var(--accent); font-weight: 500; }
 .lv h4 { margin: 0; font-size: 15px; }
 .lv p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 .lv ul { margin: 4px 0 0; padding-left: 16px; font-size: 13px; line-height: 1.6; }
-/* 로드맵 */
+/* Roadmap */
 .timeline { display: grid; gap: 0; margin: 14px 0 22px; border-left: 2px solid var(--line); padding-left: 20px; }
 .tl { position: relative; padding: 0 0 18px; }
 .tl::before { content: ""; position: absolute; left: -27px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
@@ -120,7 +120,7 @@ footer.doc { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--li
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 html { scroll-behavior: smooth; }
-/* v0.3: 도식·설치·연동 가이드 */
+/* v0.3: diagrams, installation and integration guides */
 svg.dg { width: 100%; height: auto; display: block; font-family: var(--font-body); }
 svg.dg .bx { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
 svg.dg .bx.gw { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
@@ -160,147 +160,147 @@ ol.steps pre.code { margin: 8px 0 4px; }
 </style>
 
 <div class="wrap">
-<nav class="toc" aria-label="목차">
-  <div class="label">목차</div>
+<nav class="toc" aria-label="Table of contents">
+  <div class="label">Contents</div>
   <ol>
-    <li><a href="#summary">요약</a></li>
-    <li><a href="#background">배경과 문제</a></li>
-    <li><a href="#principles">설계 원칙</a></li>
-    <li><a href="#architecture">계층 구조</a></li>
-    <li><a href="#discovery">발견: 서비스 매니페스트</a></li>
-    <li><a href="#identity">인증: 에이전트와 사용자</a></li>
-    <li><a href="#authz">권한: 범위·한도·위임</a></li>
-    <li><a href="#accounting">과금과 결제</a></li>
-    <li><a href="#audit">감사: 서명 영수증</a></li>
-    <li><a href="#reliability">신뢰성: 멱등성·오류·장애</a></li>
-    <li><a href="#flow">호출 흐름 예시</a></li>
-    <li><a href="#threats">보안 위협 모델</a></li>
-    <li><a href="#levels">준수 레벨</a></li>
-    <li><a href="#benefits">이해관계자별 효익</a></li>
-    <li><a href="#legal">국내 법·제도 고려</a></li>
-    <li><a href="#gateway">레퍼런스 구현</a></li>
-    <li><a href="#stack">스택과 처리 흐름</a></li>
-    <li><a href="#install">설치 가이드</a></li>
-    <li><a href="#integrate">연동 가이드</a></li>
-    <li><a href="#roadmap">로드맵과 거버넌스</a></li>
-    <li><a href="#risks">미해결 과제</a></li>
-    <li><a href="#refs">참고 표준</a></li>
-    <li><a href="#changelog">변경 이력</a></li>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#background">Background and problem</a></li>
+    <li><a href="#principles">Design principles</a></li>
+    <li><a href="#architecture">Layered architecture</a></li>
+    <li><a href="#discovery">Discovery: service manifest</a></li>
+    <li><a href="#identity">Authentication: agents and users</a></li>
+    <li><a href="#authz">Authorization: scope, limits and delegation</a></li>
+    <li><a href="#accounting">Billing and payment</a></li>
+    <li><a href="#audit">Audit: signed receipts</a></li>
+    <li><a href="#reliability">Reliability: idempotency, errors and outages</a></li>
+    <li><a href="#flow">Example call flow</a></li>
+    <li><a href="#threats">Security threat model</a></li>
+    <li><a href="#levels">Conformance levels</a></li>
+    <li><a href="#benefits">Benefits by stakeholder</a></li>
+    <li><a href="#legal">Korean legal and regulatory considerations</a></li>
+    <li><a href="#gateway">Reference implementation</a></li>
+    <li><a href="#stack">Software stack and processing flow</a></li>
+    <li><a href="#install">Installation guide</a></li>
+    <li><a href="#integrate">Integration guide</a></li>
+    <li><a href="#roadmap">Roadmap and governance</a></li>
+    <li><a href="#risks">Open issues</a></li>
+    <li><a href="#refs">Referenced standards</a></li>
+    <li><a href="#changelog">Change log</a></li>
   </ol>
 </nav>
 
 <main>
 <header class="doc">
   <div class="meta-row">
-    <span>문서 <b>기술 제안서</b></span>
-    <span>버전 <b>0.3 초안</b></span>
-    <span>개정일 <b>2026-12-14</b></span>
-    <span>상태 <b>검토용</b></span>
-    <span><a href="agent-connect-interface.en.html">English</a> · <b>한국어</b></span>
+    <span>Document <b>Technical proposal</b></span>
+    <span>Version <b>0.3 draft</b></span>
+    <span>Revised <b>2026-12-14</b></span>
+    <span>Status <b>For review</b></span>
+    <span><b>English</b> · <a href="agent-connect-interface.ko.html">한국어</a></span>
   </div>
   <h1>Agent Connect Interface <span class="abbr">(ACI)</span></h1>
-  <p class="sub">AI 에이전트가 사용자를 대신해 쇼핑·예약 같은 서비스를 쓸 때 필요한 인증·권한·과금(AAA)을, MCP 위에 이미 업계 표준으로 쓰이는 규격들을 묶어 하나의 연결 규약으로 정의합니다.</p>
+  <p class="sub">Defines a single connection protocol that combines existing industry-standard specifications on top of MCP to provide the authentication, authorization and billing (AAA) an AI agent needs when it uses services such as shopping or reservations on a user's behalf.</p>
 </header>
 
 <section id="summary" aria-labelledby="h-summary">
-<h2 id="h-summary"><span class="no">01</span>요약</h2>
+<h2 id="h-summary"><span class="no">01</span>Summary</h2>
 <div class="summary">
-  <p>피클 같은 에이전트 서비스는 사용자가 에이전트에게 일을 맡기길 원한다는 걸 보여줬습니다. 지금은 에이전트가 사람 화면을 대신 조작하거나 긁는 방식이라, 서비스 제공자는 부하·사기·책임 문제로 차단하고 있습니다.</p>
-  <p><strong>ACI는 차단 대신 정식 통로를 여는 규약입니다.</strong> 새 프로토콜을 만들지 않고 다음을 묶습니다.</p>
+  <p>Agent services like Pickle have shown that users want to hand tasks to agents. Today, agents operate or scrape human-facing screens on the user's behalf, so service providers block them over load, fraud, and liability concerns.</p>
+  <p><strong>ACI is a specification that opens an official channel instead of blocking.</strong> It creates no new protocol. It combines the following.</p>
   <ul>
-    <li><strong>연결:</strong> MCP (도구 호출 표준)</li>
-    <li><strong>인증:</strong> 에이전트 신원은 HTTP 메시지 서명(RFC 9421), 사용자 인증은 OAuth 2.1</li>
-    <li><strong>권한:</strong> 작업별 권한 범위 + 금액·횟수 한도(RFC 9396) + 위임 체인(RFC 8693) + 고위험 작업 재승인(CIBA)</li>
-    <li><strong>과금:</strong> 호출 과금 기록 + 결제 어댑터(AP2·ACP·카드사 에이전트 토큰·국내 PG)</li>
-    <li><strong>감사:</strong> 모든 변경 작업에 서명된 영수증, 해시 체인으로 삭제·끼워넣기 탐지</li>
+    <li><strong>Connection:</strong> MCP (the tool-calling standard)</li>
+    <li><strong>Authentication:</strong> HTTP message signatures for agent identity (RFC 9421), OAuth 2.1 for user authentication</li>
+    <li><strong>Authorization:</strong> per-operation scopes + amount and count limits (RFC 9396) + delegation chains (RFC 8693) + re-approval for high-risk operations (CIBA)</li>
+    <li><strong>Billing:</strong> per-call metering records + payment adapters (AP2, ACP, card-network agent tokens, Korean PGs)</li>
+    <li><strong>Audit:</strong> a signed receipt for every state-changing operation, with a hash chain to detect deletion and insertion</li>
   </ul>
-  <p style="margin-top:10px">서비스 제공자는 기존 API 앞에 <strong>ACI 게이트웨이</strong>를 붙여 단계적으로(식별 → 조회 → 거래 → 정산) 도입합니다.</p>
+  <p style="margin-top:10px">A service provider places an <strong>ACI gateway</strong> in front of its existing API and adopts ACI in stages (identification → lookup → transaction → settlement).</p>
 </div>
-<div class="note"><b>v0.3에서 달라진 점:</b> 전체 구성과 요청 처리 흐름 도식(<a href="#stack">17장</a>), <a href="#install">설치 가이드</a>와 <a href="#integrate">연동 가이드</a>를 더했고, 키 디렉터리 응답 서명, 결과 불명 실패의 재실행 금지, 위임 단위 한도 계산, 선택 설치형 관리 콘솔을 반영했습니다.</div>
-<div class="note"><b>v0.2에서 달라진 점:</b> 도구와 권한 범위의 연결(매니페스트 <code>tools</code>), 요청 본문 서명과 재전송 방지, 변경 작업의 멱등성 키, 표준 오류 응답, 권한 회수, 에이전트 등록·신뢰 규칙, 영수증 검증 키와 해시 체인, 보안 위협 모델, 게이트웨이 구조(FastAPI + Rust)를 더했습니다. 자세한 내용은 <a href="#changelog">변경 이력</a>에 있습니다.</div>
-<div class="note"><b>확인 필요:</b> 이 문서에 인용한 외부 표준의 현황은 2026년 중반 기준입니다. 확정 전에 각 표준의 최신 버전과 진행 상황을 다시 확인해야 합니다.</div>
+<div class="note"><b>What changed in v0.3:</b> Added a diagram of the overall structure and request processing flow (<a href="#stack">chapter 17</a>), an <a href="#install">installation guide</a>, and an <a href="#integrate">integration guide</a>. Also reflected signing of key directory responses, a ban on re-executing requests that failed with an unknown outcome, per-delegation limit calculation, and an optional installable admin console.</div>
+<div class="note"><b>What changed in v0.2:</b> Added the link between tools and scopes (manifest <code>tools</code>), request body signing and replay prevention, idempotency keys for state-changing operations, standard error responses, permission revocation, agent registration and trust rules, receipt verification keys and the hash chain, a security threat model, and the gateway structure (FastAPI + Rust). See the <a href="#changelog">change log</a> for details.</div>
+<div class="note"><b>To be verified:</b> The status of the external standards cited in this document reflects mid-2026. Before finalizing, re-check the latest version and progress of each standard.</div>
 </section>
 
 <section id="background" aria-labelledby="h-bg">
-<h2 id="h-bg"><span class="no">02</span>배경과 문제</h2>
-<h3>피클이 연 문</h3>
-<p>에이전트 서비스는 사용자 대신 검색하고, 비교하고, 예약하고, 결제합니다. 사용자에게는 편리하지만, 지금 방식은 서비스 제공자 입장에서 세 가지가 보이지 않습니다. <strong>누가</strong>(어떤 사용자, 어떤 에이전트) 요청하는지, <strong>무엇을 해도 되는지</strong>, <strong>그 대가를 누가 내는지</strong>입니다. 그래서 서비스 제공자는 우선 막고 있습니다.</p>
+<h2 id="h-bg"><span class="no">02</span>Background and problem</h2>
+<h3>The door Pickle opened</h3>
+<p>Agent services search, compare, book, and pay on the user's behalf. This is convenient for users, but under the current approach, service providers cannot see three things: <strong>who</strong> is making the request (which user, which agent), <strong>what it is allowed to do</strong>, and <strong>who pays for it</strong>. So service providers block first.</p>
 
-<h3>같은 길을 먼저 걸은 금융</h3>
+<h3>Finance walked the same path first</h3>
 <div class="tablewrap"><table>
-  <thead><tr><th>단계</th><th>금융 (2010년대)</th><th>AI 에이전트 (지금)</th></tr></thead>
+  <thead><tr><th>Stage</th><th>Finance (2010s)</th><th>AI agents (now)</th></tr></thead>
   <tbody>
-    <tr><td>문을 연 쪽</td><td>핀테크 앱의 스크래핑</td><td>피클 등 에이전트의 대리 접근</td></tr>
-    <tr><td>반응</td><td>은행 차단, 보안·책임 논란</td><td>서비스 제공자 피로감과 차단</td></tr>
-    <tr><td>정리</td><td>오픈뱅킹 → 마이데이터: 표준 API, 동의 범위, 호출 수수료, 감독</td><td><strong>ACI: MCP + 인증·권한·과금 표준 묶음</strong></td></tr>
+    <tr><td>Who opened the door</td><td>Scraping by fintech apps</td><td>Proxy access by agents such as Pickle</td></tr>
+    <tr><td>Reaction</td><td>Banks blocked it; security and liability disputes</td><td>Service provider fatigue and blocking</td></tr>
+    <tr><td>Resolution</td><td>Open banking → MyData: standard APIs, consent scopes, per-call fees, supervision</td><td><strong>ACI: MCP + a bundle of authentication, authorization, and billing standards</strong></td></tr>
   </tbody>
 </table></div>
-<p>금융은 결국 스크래핑을 금지하고 표준 API만 허용하는 쪽으로 갔습니다. 에이전트도 같은 흐름일 가능성이 높고, 그렇다면 규칙을 일찍 같이 만드는 쪽이 유리합니다.</p>
+<p>Finance ended up banning scraping and allowing only standard APIs. Agents will likely follow the same course, and if so, it is better to shape the rules together early.</p>
 
-<h3>왜 공통 규약인가</h3>
-<p>연결 방식은 MCP로 모였지만, 인증·권한·과금은 아직 서비스마다 제각각입니다. 결제만 해도 Google AP2, OpenAI·Stripe ACP, Visa·Mastercard 에이전트 토큰, Coinbase x402가 경쟁합니다. 서비스 제공자가 이걸 하나하나 붙이기는 어렵고, 에이전트 운영사도 서비스마다 다른 방식을 감당하기 어렵습니다. ACI는 이 조합을 <strong>하나의 프로파일</strong>로 고정해 양쪽의 연동 비용을 줄입니다.</p>
+<h3>Why a common specification</h3>
+<p>Connection methods have converged on MCP, but authentication, authorization, and billing still differ from service to service. Even for payments alone, Google AP2, OpenAI/Stripe ACP, Visa and Mastercard agent tokens, and Coinbase x402 compete. It is hard for a service provider to attach each of these one by one, and hard for an agent operator to cope with a different method for every service. ACI fixes this combination as <strong>a single profile</strong> to reduce integration cost on both sides.</p>
 </section>
 
 <section id="principles" aria-labelledby="h-pr">
-<h2 id="h-pr"><span class="no">03</span>설계 원칙</h2>
+<h2 id="h-pr"><span class="no">03</span>Design principles</h2>
 <div class="tablewrap"><table>
-  <thead><tr><th>원칙</th><th>의미</th></tr></thead>
+  <thead><tr><th>Principle</th><th>Meaning</th></tr></thead>
   <tbody>
-    <tr><td>새로 만들지 않는다</td><td>MCP의 확장 프로파일로 정의하고, 각 층은 이미 쓰이는 IETF·OpenID·업계 규격을 그대로 씁니다. ACI가 새로 정의하는 건 매니페스트, 권한 범위 이름, 영수증 형식, 오류 코드뿐입니다.</td></tr>
-    <tr><td>MCP처럼 쉽게</td><td>MCP 서버를 이미 만든 곳은 설정 몇 줄과 게이트웨이로 붙일 수 있어야 합니다. 공식 SDK와 레퍼런스 게이트웨이를 함께 냅니다.</td></tr>
-    <tr><td>단계적 도입</td><td>식별만 해도 의미가 있게 설계합니다. 결제까지 한 번에 요구하지 않습니다.</td></tr>
-    <tr><td>결제 중립</td><td>특정 결제 규약에 묶이지 않습니다. 결제는 어댑터로 받고, ACI는 "무엇을 승인했는가"만 표준화합니다.</td></tr>
-    <tr><td>사용자 주권</td><td>권한은 사용자가 주고, 언제든 회수할 수 있습니다. 위험한 작업일수록 사용자가 직접 승인합니다.</td></tr>
-    <tr><td>사후 증명 가능</td><td>모든 변경 작업은 누가, 무엇으로, 어떤 승인에 근거해 했는지 양쪽이 증명할 수 있어야 합니다.</td></tr>
-    <tr><td>기본 거부, 실패 시 차단</td><td>매니페스트에 선언하지 않은 도구는 열지 않습니다. 게이트웨이가 서명·토큰·한도를 확인할 수 없으면(키 조회 실패 등) 요청을 통과시키지 않고 거부합니다.</td></tr>
+    <tr><td>Do not invent new things</td><td>ACI is defined as an extension profile of MCP, and each layer uses IETF, OpenID, and industry specifications that are already in use, as they are. What ACI newly defines is only the manifest, scope names, the receipt format, and error codes.</td></tr>
+    <tr><td>As easy as MCP</td><td>Those who have already built an MCP server should be able to attach with a few lines of configuration and a gateway. An official SDK and a reference gateway are provided together.</td></tr>
+    <tr><td>Staged adoption</td><td>It is designed so that identification alone is already meaningful. Payment is not required all at once.</td></tr>
+    <tr><td>Payment neutrality</td><td>It is not tied to any particular payment protocol. Payments are received through adapters, and ACI standardizes only "what was approved".</td></tr>
+    <tr><td>User sovereignty</td><td>The user grants permissions and can revoke them at any time. The riskier the operation, the more the user approves it directly.</td></tr>
+    <tr><td>Provable after the fact</td><td>For every state-changing operation, both sides must be able to prove who did what, with what, and based on which approval.</td></tr>
+    <tr><td>Deny by default, fail closed</td><td>A tool not declared in the manifest is not opened. If the gateway cannot verify the signature, token, or limits (for example, a key lookup failure), it denies the request instead of letting it through.</td></tr>
   </tbody>
 </table></div>
 </section>
 
 <section id="architecture" aria-labelledby="h-arch">
-<h2 id="h-arch"><span class="no">04</span>계층 구조</h2>
-<p>ACI는 여섯 층으로 이뤄집니다. 가운데 연결 층이 MCP이고, 나머지 층은 MCP 호출 앞뒤에서 동작합니다.</p>
-<div class="stack" role="list" aria-label="ACI 계층">
+<h2 id="h-arch"><span class="no">04</span>Layered architecture</h2>
+<p>ACI consists of six layers. The middle transport layer is MCP, and the other layers operate before and after MCP calls.</p>
+<div class="stack" role="list" aria-label="ACI layers">
   <div class="layer" role="listitem">
-    <div class="name">발견<small>Discovery</small></div>
-    <div class="body"><p>서비스가 에이전트에게 열어 둔 도구, 필요한 인증 수준, 요금, 한도를 선언합니다.</p>
+    <div class="name">Discovery<small>Discovery</small></div>
+    <div class="body"><p>The service declares the tools it opens to agents, the required authentication level, pricing, and limits.</p>
       <div class="chips"><span class="chip">/.well-known/aci.json</span><span class="chip">RFC 9728</span><span class="chip">RFC 8414</span></div></div>
   </div>
   <div class="layer core" role="listitem">
-    <div class="name">연결<small>Transport</small></div>
-    <div class="body"><p>도구 목록 조회와 호출. 기존 MCP 서버를 그대로 씁니다.</p>
-      <div class="chips"><span class="chip">MCP</span><span class="chip">Streamable HTTP</span><span class="chip">A2A (에이전트 간, 선택)</span></div></div>
+    <div class="name">Transport<small>Transport</small></div>
+    <div class="body"><p>Listing and calling tools. Existing MCP servers are used as they are.</p>
+      <div class="chips"><span class="chip">MCP</span><span class="chip">Streamable HTTP</span><span class="chip">A2A (agent to agent, optional)</span></div></div>
   </div>
   <div class="layer" role="listitem">
-    <div class="name">인증<small>Authentication</small></div>
-    <div class="body"><p>요청한 <strong>에이전트</strong>가 누구인지(서명), 그리고 대신하는 <strong>사용자</strong>가 누구인지(OAuth)를 따로 확인합니다.</p>
-      <div class="chips"><span class="chip">RFC 9421 메시지 서명</span><span class="chip">RFC 9530 Content-Digest</span><span class="chip">Web Bot Auth</span><span class="chip">OAuth 2.1 + PKCE</span><span class="chip">Client ID Metadata Document</span></div></div>
+    <div class="name">Authentication<small>Authentication</small></div>
+    <div class="body"><p>It verifies separately who the requesting <strong>agent</strong> is (signature) and who the <strong>user</strong> it acts for is (OAuth).</p>
+      <div class="chips"><span class="chip">RFC 9421 message signatures</span><span class="chip">RFC 9530 Content-Digest</span><span class="chip">Web Bot Auth</span><span class="chip">OAuth 2.1 + PKCE</span><span class="chip">Client ID Metadata Document</span></div></div>
   </div>
   <div class="layer" role="listitem">
-    <div class="name">권한<small>Authorization</small></div>
-    <div class="body"><p>작업별 권한 범위, 금액·횟수·기간 한도, 하위 에이전트로 넘길 때의 권한 축소, 고위험 작업 재승인.</p>
-      <div class="chips"><span class="chip">aci:* scopes</span><span class="chip">RFC 9396 RAR</span><span class="chip">RFC 8693 토큰 교환</span><span class="chip">RFC 9449 DPoP</span><span class="chip">OpenID CIBA</span><span class="chip">RFC 9470 단계 상향</span><span class="chip">RFC 7009 폐기</span></div></div>
+    <div class="name">Authorization<small>Authorization</small></div>
+    <div class="body"><p>Per-operation scopes, amount, count, and period limits, permission narrowing when passing to a sub-agent, and re-approval for high-risk operations.</p>
+      <div class="chips"><span class="chip">aci:* scopes</span><span class="chip">RFC 9396 RAR</span><span class="chip">RFC 8693 token exchange</span><span class="chip">RFC 9449 DPoP</span><span class="chip">OpenID CIBA</span><span class="chip">RFC 9470 step-up</span><span class="chip">RFC 7009 revocation</span></div></div>
   </div>
   <div class="layer" role="listitem">
-    <div class="name">과금<small>Accounting</small></div>
-    <div class="body"><p>호출 단위 과금 기록과 거래 결제. 결제 규약은 어댑터로 받습니다.</p>
-      <div class="chips"><span class="chip">ACI 사용량 기록</span><span class="chip">AP2</span><span class="chip">ACP</span><span class="chip">카드사 에이전트 토큰</span><span class="chip">국내 PG</span><span class="chip">x402 (선택)</span></div></div>
+    <div class="name">Billing<small>Accounting</small></div>
+    <div class="body"><p>Per-call metering records and transaction payments. Payment protocols are received through adapters.</p>
+      <div class="chips"><span class="chip">ACI usage records</span><span class="chip">AP2</span><span class="chip">ACP</span><span class="chip">Card-network agent tokens</span><span class="chip">Korean PGs</span><span class="chip">x402 (optional)</span></div></div>
   </div>
   <div class="layer" role="listitem">
-    <div class="name">감사<small>Audit</small></div>
-    <div class="body"><p>변경 작업마다 양쪽이 보관하는 서명 영수증. 분쟁·환불·정산의 근거가 됩니다.</p>
-      <div class="chips"><span class="chip">ACI Receipt (JWS)</span><span class="chip">RFC 7515</span><span class="chip">해시 체인</span></div></div>
+    <div class="name">Audit<small>Audit</small></div>
+    <div class="body"><p>A signed receipt kept by both sides for each state-changing operation. It is the basis for disputes, refunds, and settlement.</p>
+      <div class="chips"><span class="chip">ACI Receipt (JWS)</span><span class="chip">RFC 7515</span><span class="chip">Hash chain</span></div></div>
   </div>
 </div>
-<p class="cap">각 층의 칩은 채택하는 표준입니다. ACI가 새로 정의하는 것은 매니페스트, <code>aci:*</code> 권한 범위, 영수증 형식, 오류 코드입니다.</p>
+<p class="cap">The chips in each layer are the standards adopted. What ACI newly defines is the manifest, the <code>aci:*</code> scopes, the receipt format, and error codes.</p>
 </section>
 
 <section id="discovery" aria-labelledby="h-disc">
-<h2 id="h-disc"><span class="no">05</span>발견: 서비스 매니페스트</h2>
-<p>서비스는 <code>/.well-known/aci.json</code>에 매니페스트를 둡니다. 에이전트는 이 파일 하나로 MCP 주소, 인가 서버, 권한 범위별 위험도와 요금, 요청량 한도, 약관을 알 수 있습니다. 인가 서버 정보는 MCP 인증 규격이 쓰는 RFC 9728 리소스 메타데이터를 가리키므로 중복 정의하지 않습니다.</p>
+<h2 id="h-disc"><span class="no">05</span>Discovery: service manifest</h2>
+<p>A service places its manifest at <code>/.well-known/aci.json</code>. From this single file, an agent can learn the MCP address, the authorization server, the risk level and pricing per scope, rate limits, and terms. Authorization server information points to the RFC 9728 resource metadata that the MCP authorization specification uses, so it is not defined twice.</p>
 <pre class="code"><code>{
   "aci_version": "0.2",
-  "service": { "name": "예시레스토랑", "operator": "example.co.kr" },
+  "service": { "name": "Example Restaurant", "operator": "example.co.kr" },
   "mcp": {
     "endpoint": "https://api.example.co.kr/mcp",
     "transport": "streamable-http"
@@ -344,28 +344,28 @@ ol.steps pre.code { margin: 8px 0 4px; }
   "limits": { "rpm_per_agent": 600, "rpm_per_user": 30 },
   "terms": "https://example.co.kr/aci-terms"
 }</code></pre>
-<p class="cap">예시 값입니다. 필드 이름과 필수 여부는 v0.5에서 확정합니다.</p>
-<h3>도구와 권한 범위 연결</h3>
-<p>v0.1에는 어떤 MCP 도구가 어떤 권한 범위를 요구하는지 적을 곳이 없어, 게이트웨이가 호출을 검사할 근거가 없었습니다. v0.2는 <code>tools</code> 항목을 둡니다.</p>
+<p class="cap">These are example values. Field names and which fields are required will be finalized in v0.5.</p>
+<h3>Linking tools and scopes</h3>
+<p>v0.1 had no place to state which scope each MCP tool requires, so the gateway had no basis for checking calls. v0.2 adds a <code>tools</code> entry.</p>
 <ul>
-  <li><code>scope</code>: 이 도구를 부르는 데 필요한 권한 범위입니다. <code>tools</code>에 없는 도구는 게이트웨이가 열지 않습니다(기본 거부). <code>tools/list</code> 응답도 토큰 범위로 부를 수 있는 도구만 보여 줍니다.</li>
-  <li><code>mutating</code>: 상태를 바꾸는 도구입니다. 멱등성 키와 서명 영수증의 대상이 됩니다.</li>
-  <li><code>amount</code>: 인자에서 금액을 꺼내는 JSON Pointer(RFC 6901)입니다. 게이트웨이는 이 값을 토큰의 금액 한도와 비교하고 영수증에 적습니다.</li>
+  <li><code>scope</code>: the scope required to call this tool. The gateway does not open a tool that is not in <code>tools</code> (deny by default). The <code>tools/list</code> response also shows only the tools that the token's scopes allow it to call.</li>
+  <li><code>mutating</code>: a tool that changes state. It becomes subject to idempotency keys and signed receipts.</li>
+  <li><code>amount</code>: a JSON Pointer (RFC 6901) that extracts the amount from the arguments. The gateway compares this value with the token's amount limit and records it in the receipt.</li>
 </ul>
-<p>MCP 도구 주석(<code>readOnlyHint</code>, <code>destructiveHint</code> 등)은 서버가 스스로 밝히는 힌트일 뿐이므로 권한 판단의 근거로 쓰지 않습니다. 근거는 서비스가 게시한 매니페스트입니다.</p>
-<p>게이트웨이는 도구 인자를 그 도구의 입력 스키마로 검증하고, 선언되지 않은 인자는 거부합니다. 그러지 않으면 에이전트가 <code>user_id</code>나 <code>price</code>처럼 서비스가 열 생각이 없던 파라미터를 끼워 넣을 수 있습니다. 같은 이유로 MCP의 도구 외 기능(<code>resources/*</code>, <code>prompts/*</code> 등)도 매니페스트에서 권한 범위를 지정한 것만 엽니다.</p>
-<h3>버전과 캐시</h3>
-<p>에이전트는 요청에 <code>ACI-Version: 0.2</code> 헤더를 실어 사용하는 규격 버전을 밝힙니다. 게이트웨이가 지원하지 않는 버전이면 지원 버전 목록과 함께 거절합니다. v1.0 전까지는 버전 간 호환을 보장하지 않습니다. 매니페스트는 HTTPS로만 제공하고 <code>Cache-Control</code>로 캐시 기간을 밝힙니다. 에이전트는 이를 따르되 최대 24시간마다 다시 읽습니다.</p>
+<p>MCP tool annotations (<code>readOnlyHint</code>, <code>destructiveHint</code>, and so on) are only hints that the server gives about itself, so they are not used as a basis for authorization decisions. The basis is the manifest the service publishes.</p>
+<p>The gateway validates tool arguments against that tool's input schema and rejects undeclared arguments. Otherwise, an agent could slip in parameters such as <code>user_id</code> or <code>price</code> that the service never meant to expose. For the same reason, MCP features other than tools (<code>resources/*</code>, <code>prompts/*</code>, and so on) are opened only if the manifest assigns them a scope.</p>
+<h3>Versions and caching</h3>
+<p>An agent states the specification version it uses by sending an <code>ACI-Version: 0.2</code> header with the request. If the gateway does not support that version, it rejects the request together with a list of supported versions. Compatibility between versions is not guaranteed before v1.0. The manifest is served over HTTPS only and states its cache duration with <code>Cache-Control</code>. Agents follow it but re-read the manifest at least every 24 hours.</p>
 </section>
 
 <section id="identity" aria-labelledby="h-id">
-<h2 id="h-id"><span class="no">06</span>인증: 에이전트와 사용자</h2>
-<p>ACI는 신원을 둘로 나눕니다. 서비스는 둘 다 알아야 차단, 요청량 제한, 과금, 책임 판단을 할 수 있습니다.</p>
+<h2 id="h-id"><span class="no">06</span>Authentication: agents and users</h2>
+<p>ACI splits identity in two. A service must know both in order to block, rate-limit, bill, and assign liability.</p>
 <div class="tablewrap"><table>
-  <thead><tr><th>구분</th><th>확인 대상</th><th>방식</th></tr></thead>
+  <thead><tr><th>Category</th><th>What is verified</th><th>Method</th></tr></thead>
   <tbody>
-    <tr><td>에이전트 신원</td><td>어떤 운영사의 어떤 에이전트가 보냈는가</td><td>모든 요청에 HTTP 메시지 서명(RFC 9421). 공개키는 운영사 도메인의 키 디렉터리에 게시(Web Bot Auth 방식). OAuth 클라이언트 등록은 Client ID Metadata Document로 대체해 사전 등록 없이 연결</td></tr>
-    <tr><td>사용자 신원</td><td>누구를 대신하는가</td><td>OAuth 2.1 인가 코드 + PKCE. 서비스의 기존 회원 로그인을 그대로 사용. 본인확인이 필요한 작업은 인가 서버에서 본인인증(PASS 등)으로 단계 상향</td></tr>
+    <tr><td>Agent identity</td><td>Which agent of which operator sent the request</td><td>HTTP message signatures (RFC 9421) on every request. The public key is published in a key directory on the operator's domain (the Web Bot Auth approach). OAuth client registration is replaced by a Client ID Metadata Document, so agents connect without prior registration</td></tr>
+    <tr><td>User identity</td><td>Whom the agent acts for</td><td>OAuth 2.1 authorization code + PKCE. The service's existing member login is used as is. For operations that require identity verification, the authorization server performs step-up authentication with identity verification (such as PASS)</td></tr>
   </tbody>
 </table></div>
 <pre class="code"><code>POST /mcp HTTP/1.1
@@ -381,61 +381,61 @@ Signature-Input: sig1=("@method" "@authority" "@path" "signature-agent" "content
   created=1765180800;expires=1765180860;nonce="b3k2pqx9";\
   keyid="poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U";alg="ed25519";tag="web-bot-auth"
 Signature: sig1=:jdq0SqOwHdyHr9+r5jw3iYZH6aNGKijYp/EstF4RQTQdi5N5YYKrD+mCT1HA1nZDsi6nJKuHxUi/5Syv3rLGBA==:</code></pre>
-<p class="cap">에이전트 서명(Signature-*)과 사용자 토큰(Authorization, DPoP)이 한 요청에 함께 실립니다. v0.2부터 본문 다이제스트(Content-Digest)도 서명 대상입니다.</p>
+<p class="cap">The agent signature (Signature-*) and the user token (Authorization, DPoP) travel together in a single request. Since v0.2, the body digest (Content-Digest) is also a signed component.</p>
 
-<h3>요청 서명 규칙</h3>
+<h3>Request signing rules</h3>
 <div class="tablewrap"><table>
-  <thead><tr><th>항목</th><th>규칙</th><th>이유</th></tr></thead>
+  <thead><tr><th>Item</th><th>Rule</th><th>Reason</th></tr></thead>
   <tbody>
-    <tr><td>서명 대상</td><td><code>@method</code>, <code>@authority</code>, <code>@path</code>, <code>signature-agent</code>는 필수. 본문이 있으면 <code>content-digest</code>(RFC 9530)도 필수이고, 게이트웨이는 본문 다이제스트를 직접 다시 계산해 대조합니다. <code>Authorization</code>·<code>DPoP</code> 헤더가 있으면 이것도 서명 대상입니다.</td><td>v0.1은 본문을 서명하지 않아 <code>tools/call</code> 인자(금액 등)를 중간에서 바꿔도 서명이 유효했습니다. 사용자 토큰을 서명에 묶지 않으면, 가로챈 에이전트 서명에 다른 사람의 토큰을 붙여 재사용할 수 있습니다.</td></tr>
-    <tr><td>대상 서비스 고정</td><td>게이트웨이는 <code>@authority</code>를 요청의 Host 헤더가 아니라 자기 공개 주소로 계산합니다.</td><td>다른 서비스에 보낸 서명된 요청을 가져와 이 서비스에 다시 보내는 공격 차단</td></tr>
-    <tr><td>유효 시간</td><td><code>created</code>는 게이트웨이 시각 기준 ±60초 안이어야 합니다. <code>expires</code>를 권장합니다.</td><td>오래된 서명의 재사용 차단</td></tr>
-    <tr><td>재전송 방지</td><td>모든 요청에 <code>nonce</code> 필수. 게이트웨이는 유효 시간 동안 nonce를 기억하고, 같은 값이 다시 오면 거부합니다.</td><td>서명된 결제 요청을 그대로 다시 보내는 공격 차단</td></tr>
-    <tr><td>알고리즘</td><td>필수 구현은 Ed25519. <code>keyid</code>는 공개키의 JWK 지문(RFC 7638)입니다.</td><td>Web Bot Auth 관례와 일치, 키 식별자 충돌 방지</td></tr>
+    <tr><td>Signed components</td><td><code>@method</code>, <code>@authority</code>, <code>@path</code>, and <code>signature-agent</code> are required. If there is a body, <code>content-digest</code> (RFC 9530) is also required, and the gateway recomputes the body digest itself and compares it. If <code>Authorization</code> and <code>DPoP</code> headers are present, they are also signed components.</td><td>v0.1 did not sign the body, so the signature stayed valid even if the <code>tools/call</code> arguments (such as the amount) were altered in transit. If the user token is not bound to the signature, someone else's token could be attached to an intercepted agent signature and reused.</td></tr>
+    <tr><td>Target service binding</td><td>The gateway computes <code>@authority</code> from its own public address, not from the request's Host header.</td><td>Blocks the attack of taking a signed request sent to another service and replaying it to this one</td></tr>
+    <tr><td>Validity window</td><td><code>created</code> must be within ±60 seconds of the gateway's clock. <code>expires</code> is recommended.</td><td>Blocks reuse of old signatures</td></tr>
+    <tr><td>Replay prevention</td><td><code>nonce</code> is required on every request. The gateway remembers nonces for the validity window and rejects a value that appears again.</td><td>Blocks the attack of resending a signed payment request as is</td></tr>
+    <tr><td>Algorithm</td><td>Ed25519 is required to implement. <code>keyid</code> is the JWK thumbprint (RFC 7638) of the public key.</td><td>Matches Web Bot Auth convention and prevents key identifier collisions</td></tr>
   </tbody>
 </table></div>
 
-<h3>에이전트 등록과 신뢰</h3>
-<p>서명은 "어느 운영사의 키인가"만 증명할 뿐, 그 운영사를 믿어도 되는지는 알려 주지 않습니다. v0.2는 다음을 정합니다.</p>
+<h3>Agent registration and trust</h3>
+<p>A signature proves only "which operator's key this is", not whether that operator can be trusted. v0.2 sets the following.</p>
 <ul>
-  <li><strong>등록:</strong> <code>registered_agents_only</code>인 서비스는 허용한 운영사의 키 디렉터리 주소 목록을 운영합니다. 운영사는 <code>agent_registration</code> 주소에서 사업자 정보, 연락처, 개인정보 처리 국가, 키 디렉터리 주소를 등록하고 약관에 동의합니다. 도메인 소유는 키 디렉터리를 그 도메인에 게시하는 것으로 증명합니다.</li>
-  <li><strong>키 디렉터리 조회:</strong> 게이트웨이는 HTTPS 주소만 조회하고, 사설·루프백 대역 주소는 거부하며(SSRF 방지), 응답 크기(64KiB)와 시간(3초)을 제한하고, 최대 1시간 캐시합니다. 조회에 실패하면 캐시된 키를 쓰고, 캐시도 없으면 거부합니다.</li>
-  <li><strong>디렉터리 응답 서명:</strong> 키 디렉터리 응답에는 디렉터리에 실린 키마다 그 키로 만든 서명(<code>"@authority";req</code>, <code>tag="http-message-signatures-directory"</code>, 만료 시각 필수)을 붙입니다. 게이트웨이는 응답 서명이 검증된 키만 받아들이고, 캐시도 서명 만료 시각을 넘기지 않습니다. 디렉터리를 올린 호스트나 중간 캐시가 운영사가 갖고 있지 않은 키를 끼워 넣는 일을 막기 위해서입니다(Web Bot Auth 디렉터리 초안).</li>
-  <li><strong>키 교체와 폐기:</strong> 운영사는 새 키를 디렉터리에 먼저 게시하고, 전환한 뒤, 이전 키를 내립니다. 키가 유출되면 디렉터리에서 즉시 내리고 작업반이 운영하는 공동 폐기 목록에 올립니다.</li>
-  <li><strong>공동 등록부(검토):</strong> 서비스마다 따로 심사하는 비용을 줄이기 위해 작업반이 검증한 운영사 등록부를 두는 방안을 v0.5까지 검토합니다.</li>
+  <li><strong>Registration:</strong> A service with <code>registered_agents_only</code> maintains a list of key directory addresses of the operators it allows. An operator registers its business information, contact details, country of personal data processing, and key directory address at the <code>agent_registration</code> address, and agrees to the terms. Ownership of the domain is proven by publishing the key directory on that domain.</li>
+  <li><strong>Key directory lookup:</strong> The gateway looks up only HTTPS addresses, rejects private and loopback address ranges (SSRF prevention), limits response size (64KiB) and time (3 seconds), and caches for at most 1 hour. If a lookup fails, it uses the cached key, and if there is no cache either, it denies the request.</li>
+  <li><strong>Directory response signing:</strong> A key directory response carries, for each key listed in the directory, a signature made with that key (<code>"@authority";req</code>, <code>tag="http-message-signatures-directory"</code>, expiry time required). The gateway accepts only keys whose response signature verifies, and the cache never outlives the signature's expiry time. This is to prevent the host that serves the directory, or an intermediate cache, from inserting a key the operator does not hold (Web Bot Auth directory draft).</li>
+  <li><strong>Key rotation and revocation:</strong> An operator first publishes the new key in the directory, switches over, and then removes the old key. If a key is leaked, it is removed from the directory immediately and added to the joint revocation list run by the working group.</li>
+  <li><strong>Joint registry (under review):</strong> To reduce the cost of each service vetting operators separately, a registry of operators verified by the working group will be considered through v0.5.</li>
 </ul>
 
-<h3>사용자 식별자</h3>
-<p>서비스는 에이전트 운영사마다 다른 사용자 식별자(OpenID Connect의 pairwise 식별자)를 발급할 것을 권장합니다. 운영사끼리 식별자를 맞춰 보며 한 사용자를 여러 서비스에 걸쳐 추적하는 일을 막기 위해서입니다.</p>
+<h3>User identifiers</h3>
+<p>Services are recommended to issue a different user identifier (an OpenID Connect pairwise identifier) for each agent operator. This is to prevent operators from comparing identifiers to track a single user across multiple services.</p>
 </section>
 
 <section id="authz" aria-labelledby="h-authz">
-<h2 id="h-authz"><span class="no">07</span>권한: 범위·한도·위임</h2>
-<h3>표준 권한 범위</h3>
+<h2 id="h-authz"><span class="no">07</span>Authorization: scope, limits and delegation</h2>
+<h3>Standard scopes</h3>
 <div class="tablewrap"><table>
-  <thead><tr><th>범위</th><th>허용 작업</th><th>위험도</th><th>사용자 승인</th></tr></thead>
+  <thead><tr><th>Scope</th><th>Permitted operations</th><th>Risk</th><th>User approval</th></tr></thead>
   <tbody>
-    <tr><td><code>aci:read</code></td><td>검색, 재고·가격·예약 가능 시간 조회</td><td><span class="pill ok">낮음</span></td><td>최초 연결 시 1회</td></tr>
-    <tr><td><code>aci:reserve</code></td><td>예약 생성·변경 (결제 없음)</td><td><span class="pill mid">중간</span></td><td>세션 단위</td></tr>
-    <tr><td><code>aci:purchase</code></td><td>결제가 따르는 주문·예약금</td><td><span class="pill low">높음</span></td><td>거래마다 재승인</td></tr>
-    <tr><td><code>aci:cancel</code></td><td>취소·환불 요청</td><td><span class="pill mid">중간</span></td><td>거래마다</td></tr>
-    <tr><td><code>aci:profile</code></td><td>배송지·연락처 등 회원 정보 읽기</td><td><span class="pill mid">중간</span></td><td>항목별 동의</td></tr>
+    <tr><td><code>aci:read</code></td><td>Search; look up inventory, prices, and available reservation times</td><td><span class="pill ok">Low</span></td><td>Once at first connection</td></tr>
+    <tr><td><code>aci:reserve</code></td><td>Create and change reservations (no payment)</td><td><span class="pill mid">Medium</span></td><td>Per session</td></tr>
+    <tr><td><code>aci:purchase</code></td><td>Orders and reservation deposits that involve payment</td><td><span class="pill low">High</span></td><td>Re-approval for every transaction</td></tr>
+    <tr><td><code>aci:cancel</code></td><td>Cancellation and refund requests</td><td><span class="pill mid">Medium</span></td><td>Per transaction</td></tr>
+    <tr><td><code>aci:profile</code></td><td>Reading member information such as shipping address and contact details</td><td><span class="pill mid">Medium</span></td><td>Consent per item</td></tr>
   </tbody>
 </table></div>
-<p>서비스는 업종에 맞게 하위 범위(예: <code>aci:reserve:table</code>)를 추가할 수 있지만, 위 다섯 개의 의미는 바꿀 수 없습니다. 그래야 에이전트가 서비스마다 다른 동의 화면을 만들지 않아도 됩니다.</p>
-<p>매니페스트의 <code>consent</code> 값은 다음 넷 중 하나입니다. v0.1에서 "세션 단위"의 뜻이 정해져 있지 않아 v0.2에서 정의합니다.</p>
+<p>A service may add sub-scopes suited to its industry (for example, <code>aci:reserve:table</code>), but it cannot change the meaning of the five above. This way, agents do not have to build a different consent screen for each service.</p>
+<p>The manifest's <code>consent</code> value is one of the following four. v0.1 did not define what "per session" meant, so v0.2 defines it.</p>
 <div class="tablewrap"><table>
-  <thead><tr><th>값</th><th>뜻</th></tr></thead>
+  <thead><tr><th>Value</th><th>Meaning</th></tr></thead>
   <tbody>
-    <tr><td><code>once</code></td><td>최초 연결 때 한 번 동의하면 회수 전까지 유지</td></tr>
-    <tr><td><code>per-session</code></td><td>동의 한 번이 하나의 인가(리프레시 토큰 포함)에 묶이고, 최대 24시간 유지</td></tr>
-    <tr><td><code>per-transaction</code></td><td>호출마다 사용자 재승인(CIBA 또는 서비스 승인 화면)</td></tr>
-    <tr><td><code>per-item</code></td><td>회원 정보 항목별로 동의(<code>aci:profile</code>)</td></tr>
+    <tr><td><code>once</code></td><td>Consent given once at first connection stays in effect until revoked</td></tr>
+    <tr><td><code>per-session</code></td><td>One consent is bound to one authorization (including its refresh token) and lasts at most 24 hours</td></tr>
+    <tr><td><code>per-transaction</code></td><td>The user re-approves for every call (CIBA or the service's approval screen)</td></tr>
+    <tr><td><code>per-item</code></td><td>Consent for each item of member information (<code>aci:profile</code>)</td></tr>
   </tbody>
 </table></div>
 
-<h3>금액·횟수·기간 한도</h3>
-<p>범위만으로는 "5만 원까지, 이번 주에, 한 번만" 같은 조건을 표현할 수 없습니다. ACI는 RFC 9396 Rich Authorization Requests로 한도를 토큰에 싣습니다.</p>
+<h3>Amount, count, and period limits</h3>
+<p>Scopes alone cannot express conditions such as "up to 50,000 won, this week, only once". ACI carries limits in the token using RFC 9396 Rich Authorization Requests.</p>
 <pre class="code"><code>"authorization_details": [{
   "type": "aci_purchase",
   "actions": ["reserve", "pay_deposit"],
@@ -444,10 +444,10 @@ Signature: sig1=:jdq0SqOwHdyHr9+r5jw3iYZH6aNGKijYp/EstF4RQTQdi5N5YYKrD+mCT1HA1nZ
   "valid_until": "2026-12-24T23:59:59+09:00",
   "max_uses": 1
 }]</code></pre>
-<p>한도는 게이트웨이가 집행합니다. 매니페스트 <code>tools</code>의 <code>amount</code> 경로로 호출 인자에서 금액을 꺼내 <code>max_amount</code>와 비교하고, 토큰(<code>jti</code>)별로 사용 횟수를 기록해 <code>max_uses</code>를 넘으면 거부합니다. 게이트웨이를 여러 대 띄우면 이 사용 기록을 공유 저장소에 둬야 합니다.</p>
+<p>The gateway enforces the limits. It extracts the amount from the call arguments using the <code>amount</code> path in the manifest's <code>tools</code> and compares it with <code>max_amount</code>, and it records the number of uses per token (<code>jti</code>) and rejects the call once <code>max_uses</code> is exceeded. If you run multiple gateways, this usage record must be kept in a shared store.</p>
 
-<h3>위임 체인</h3>
-<p>사용자 → 에이전트 → 하위 에이전트로 일이 넘어갈 때는 RFC 8693 토큰 교환으로 새 토큰을 받고, 권한은 <strong>같거나 좁게만</strong> 줄 수 있습니다. 토큰의 <code>act</code> 클레임에 위임 경로가 남아 서비스가 끝까지 추적할 수 있습니다. 토큰은 DPoP(RFC 9449)로 에이전트 키에 묶어, 탈취돼도 다른 곳에서 쓸 수 없게 합니다.</p>
+<h3>Delegation chain</h3>
+<p>When work passes from user → agent → sub-agent, a new token is obtained through RFC 8693 token exchange, and permissions can only be passed on <strong>equal or narrower</strong>. The delegation path is left in the token's <code>act</code> claim so the service can trace it all the way. The token is bound to the agent's key with DPoP (RFC 9449), so even if stolen it cannot be used elsewhere.</p>
 <pre class="code"><code>{
   "sub": "user-8f2c",
   "aud": "https://api.example.co.kr/mcp",
@@ -460,50 +460,50 @@ Signature: sig1=:jdq0SqOwHdyHr9+r5jw3iYZH6aNGKijYp/EstF4RQTQdi5N5YYKrD+mCT1HA1nZ
   "exp": 1765184400
 }</code></pre>
 
-<h3>고위험 작업 재승인</h3>
-<p><code>aci:purchase</code>처럼 위험도가 높은 작업은 토큰이 있어도 실행 직전에 사용자에게 다시 묻습니다. OpenID CIBA로 사용자 휴대폰에 "예시레스토랑 예약금 30,000원 결제를 승인할까요?" 같은 푸시를 보내고, 승인이 와야 진행합니다. MCP의 elicitation(사용자 확인 요청)과 함께 쓸 수 있습니다.</p>
+<h3>Re-approval for high-risk operations</h3>
+<p>For high-risk operations such as <code>aci:purchase</code>, the user is asked again just before execution even if a token exists. Using OpenID CIBA, a push such as "Approve the 30,000 won deposit payment for Example Restaurant?" is sent to the user's phone, and the operation proceeds only after approval arrives. It can be used together with MCP elicitation (a request for user confirmation).</p>
 <ul>
-  <li><strong>승인 문구는 서비스가 만듭니다.</strong> 푸시에 표시할 가맹점, 상품, 금액, 취소 조건은 서비스가 자기 데이터로 채웁니다(CIBA <code>binding_message</code>). 에이전트가 보낸 설명을 그대로 보여 주면, 외부 문서의 지시에 속은(프롬프트 주입) 에이전트가 낸 요청을 사용자가 정상 요청으로 오인할 수 있습니다.</li>
-  <li><strong>재승인 요청 신호:</strong> 토큰은 유효하지만 재승인이 필요하면 게이트웨이는 RFC 9470 단계 상향 응답(<code>401</code>, <code>error="insufficient_user_authentication"</code>)을 돌려줍니다. CIBA를 지원하지 않는 에이전트에는 MCP elicitation의 URL 방식으로 서비스 승인 화면 주소를 넘깁니다.</li>
+  <li><strong>The service writes the approval text.</strong> The merchant, product, amount, and cancellation terms shown in the push are filled in by the service from its own data (CIBA <code>binding_message</code>). If the description sent by the agent were shown as is, the user could mistake a request from an agent that was deceived by instructions in an external document (prompt injection) for a legitimate request.</li>
+  <li><strong>Re-approval request signal:</strong> If the token is valid but re-approval is needed, the gateway returns an RFC 9470 step-up response (<code>401</code>, <code>error="insufficient_user_authentication"</code>). For agents that do not support CIBA, it passes the address of the service's approval screen using the URL mode of MCP elicitation.</li>
 </ul>
 
-<h3>권한 회수</h3>
-<p>사용자는 서비스의 계정 화면("연결된 에이전트")과 에이전트 앱 양쪽에서 언제든 권한을 회수할 수 있어야 합니다. 회수는 RFC 7009 토큰 폐기로 처리합니다. 접근 토큰 수명은 15분 이하로 하고, 회수 즉시 리프레시 토큰을 폐기해 늦어도 접근 토큰 만료 시점에는 회수가 반영되게 합니다. 즉시 반영이 필요한 서비스는 OpenID Shared Signals(CAEP)로 게이트웨이에 회수 이벤트를 보냅니다.</p>
+<h3>Permission revocation</h3>
+<p>Users must be able to revoke permissions at any time, both from the service's account screen ("Connected agents") and from the agent app. Revocation is handled by RFC 7009 token revocation. Access token lifetime is 15 minutes or less, and the refresh token is revoked immediately upon revocation, so that revocation takes effect no later than the moment the access token expires. A service that needs immediate effect sends a revocation event to the gateway using OpenID Shared Signals (CAEP).</p>
 </section>
 
 <section id="accounting" aria-labelledby="h-acc">
-<h2 id="h-acc"><span class="no">08</span>과금과 결제</h2>
-<p>ACI는 돈이 오가는 경우를 셋으로 나눕니다.</p>
+<h2 id="h-acc"><span class="no">08</span>Billing and payment</h2>
+<p>ACI divides the cases where money changes hands into three.</p>
 <div class="tablewrap"><table>
-  <thead><tr><th>유형</th><th>누가 누구에게</th><th>방식</th></tr></thead>
+  <thead><tr><th>Type</th><th>Who pays whom</th><th>Method</th></tr></thead>
   <tbody>
-    <tr><td>호출 과금</td><td>에이전트 운영사 → 서비스</td><td>매니페스트의 요금표대로 게이트웨이가 호출마다 사용량을 기록하고, 월 단위로 정산합니다. 조회는 무료, 예약은 건당 소액처럼 서비스가 정합니다.</td></tr>
-    <tr><td>거래 결제</td><td>사용자 → 서비스</td><td>ACI는 "무엇을 얼마에 승인했는가"를 표준화하고, 실제 결제는 어댑터로 처리합니다. AP2의 의도·장바구니 승인 증명, ACP 결제 토큰, 카드사 에이전트 토큰, 국내 PG를 모두 같은 승인 기록에 연결합니다.</td></tr>
-    <tr><td>성과 수수료</td><td>서비스 → 에이전트 운영사</td><td>에이전트가 만든 예약·주문에 대한 수수료. 영수증의 거래 기록을 근거로 정산합니다. 제휴 마케팅과 같은 구조입니다.</td></tr>
+    <tr><td>Per-call billing</td><td>Agent operator → service</td><td>The gateway records usage for each call according to the rate table in the manifest, and settles monthly. The service decides the prices, for example free lookups and a small fee per reservation.</td></tr>
+    <tr><td>Transaction payment</td><td>User → service</td><td>ACI standardizes "what was approved, and for how much", and the actual payment is handled by an adapter. AP2 intent and cart approval proofs, ACP payment tokens, card-issuer agent tokens and domestic payment gateways (PGs) all link to the same approval record.</td></tr>
+    <tr><td>Performance fee</td><td>Service → agent operator</td><td>A fee on reservations and orders the agent generated. It is settled on the basis of the transaction records in the receipts. The structure is the same as affiliate marketing.</td></tr>
   </tbody>
 </table></div>
-<p>API 호출 하나하나를 바로 결제하는 방식(x402처럼 HTTP 402 응답으로 소액결제)은 선택 사항으로 둡니다. 국내에서는 사업자 간 월 정산이 더 현실적이기 때문입니다.</p>
-<h3>사용량 기록과 대조</h3>
-<p>월 정산이 다툼 없이 끝나려면 양쪽이 같은 형식으로 기록해야 합니다. 게이트웨이는 <code>tools/call</code>마다 다음 항목을 남깁니다.</p>
+<p>Paying for each individual API call immediately (such as a micropayment through an HTTP 402 response, as in x402) is left as an option. In Korea, monthly settlement between businesses is more realistic.</p>
+<h3>Usage records and reconciliation</h3>
+<p>For monthly settlement to finish without disputes, both sides must record in the same format. For every <code>tools/call</code>, the gateway records the following fields.</p>
 <div class="tablewrap"><table>
-  <thead><tr><th>필드</th><th>내용</th></tr></thead>
+  <thead><tr><th>Field</th><th>Content</th></tr></thead>
   <tbody>
-    <tr><td><code>id</code>, <code>ts</code></td><td>기록 ID, 처리 시각</td></tr>
-    <tr><td><code>agent</code>, <code>user</code></td><td>에이전트 키 디렉터리 출처, 사용자 식별자(pairwise)</td></tr>
-    <tr><td><code>tool</code>, <code>scope</code></td><td>호출한 도구와 그 권한 범위</td></tr>
-    <tr><td><code>unit</code>, <code>price_krw</code></td><td>과금 단위와 단가</td></tr>
+    <tr><td><code>id</code>, <code>ts</code></td><td>Record ID, processing time</td></tr>
+    <tr><td><code>agent</code>, <code>user</code></td><td>Agent key directory origin, user identifier (pairwise)</td></tr>
+    <tr><td><code>tool</code>, <code>scope</code></td><td>The tool called and its permission scope</td></tr>
+    <tr><td><code>unit</code>, <code>price_krw</code></td><td>Billing unit and unit price</td></tr>
     <tr><td><code>status</code></td><td><code>ok</code>, <code>tool_error</code>, <code>upstream_error</code>, <code>denied</code></td></tr>
   </tbody>
 </table></div>
-<p>과금은 <code>ok</code>와 <code>tool_error</code>(입력 오류 등 에이전트 책임)만 대상으로 하고, 서비스 장애(<code>upstream_error</code>)와 게이트웨이 거부(<code>denied</code>)는 과금하지 않습니다. 서비스는 월별 명세를 JWS로 서명해 제공하고, 운영사는 자기 기록과 대조합니다. 차이가 약관에서 정한 비율을 넘으면 기록 단위로 이의를 제기합니다.</p>
+<p>Only <code>ok</code> and <code>tool_error</code> (the agent's responsibility, such as invalid input) are billed. Service failures (<code>upstream_error</code>) and gateway denials (<code>denied</code>) are not billed. The service provides a monthly statement signed as a JWS, and the operator reconciles it against its own records. If the difference exceeds the ratio set in the terms, the operator disputes it record by record.</p>
 </section>
 
 <section id="audit" aria-labelledby="h-audit">
-<h2 id="h-audit"><span class="no">09</span>감사: 서명 영수증</h2>
-<p>상태를 바꾸는 모든 도구 호출(예약, 결제, 취소)에 게이트웨이가 JWS로 서명한 영수증을 돌려줍니다. 에이전트와 서비스가 같은 영수증을 보관하므로, 분쟁이 나면 누가 무엇을 어떤 승인에 근거해 했는지 양쪽 모두 증명할 수 있습니다.</p>
-<pre class="code"><code>// 보호 헤더
+<h2 id="h-audit"><span class="no">09</span>Audit: signed receipts</h2>
+<p>For every tool call that changes state (reservation, payment, cancellation), the gateway returns a receipt signed as a JWS. The agent and the service each keep the same receipt, so in a dispute both sides can prove who did what, based on which approval.</p>
+<pre class="code"><code>// protected header
 { "alg": "EdDSA", "kid": "gw-2026-12", "typ": "aci-receipt+jwt" }
-// 본문
+// payload
 {
   "rid": "rcpt_01JF6Q8Z3K",
   "iss": "https://api.example.co.kr",
@@ -521,240 +521,241 @@ Signature: sig1=:jdq0SqOwHdyHr9+r5jw3iYZH6aNGKijYp/EstF4RQTQdi5N5YYKrD+mCT1HA1nZ
   "billing": { "unit": "tool_call", "price_krw": 50 },
   "prev": "u3H0n6rB0m3kq9d2JZbqf1pQm8l5c0J0qM0m3cPq7xA"
 }</code></pre>
-<p class="cap">영수증에는 요청 원문 대신 해시를 넣어 개인정보 노출을 줄입니다. <code>args_sha256</code>은 인자를 정규화(RFC 8785 JCS)한 뒤 계산합니다.</p>
+<p class="cap">Receipts contain a hash instead of the original request, which reduces exposure of personal information. <code>args_sha256</code> is computed after the arguments are canonicalized (RFC 8785 JCS).</p>
 <ul>
-  <li><strong>검증 키 공개:</strong> 게이트웨이의 영수증 서명 공개키는 매니페스트 <code>receipts.jwks_uri</code>에 게시합니다. 키를 교체한 뒤에도 보존 기간 동안 옛 공개키를 함께 게시해 과거 영수증을 검증할 수 있게 합니다.</li>
-  <li><strong>해시 체인:</strong> <code>prev</code>는 직전 영수증 JWS의 SHA-256입니다. 게이트웨이가 발급 순서대로 영수증을 엮기 때문에, 중간 영수증을 지우거나 나중에 끼워 넣으면 체인이 끊겨 드러납니다.</li>
-  <li><strong>거부 기록:</strong> 한도 초과나 재승인 거절로 막힌 변경 작업도 <code>result: "denied"</code> 영수증을 남깁니다. "에이전트가 시도했지만 막혔다"는 사실도 분쟁의 근거가 됩니다.</li>
-  <li><strong>보존 기간:</strong> 전자상거래법상 계약·청약철회 기록과 대금결제·재화공급 기록은 5년, 소비자 불만·분쟁처리 기록은 3년 보존 대상입니다. 영수증 기본 보존 기간은 5년(<code>retention_days: 1825</code>)으로 합니다.</li>
+  <li><strong>Public verification keys:</strong> The gateway publishes its receipt-signing public keys at the manifest's <code>receipts.jwks_uri</code>. Even after a key is rotated, the old public key keeps being published for the retention period so that past receipts can still be verified.</li>
+  <li><strong>Hash chain:</strong> <code>prev</code> is the SHA-256 of the previous receipt's JWS. Because the gateway chains receipts in issue order, deleting a receipt or inserting one afterward breaks the chain and is exposed.</li>
+  <li><strong>Denial records:</strong> A state-changing operation blocked by a limit overrun or a refused re-approval also leaves a receipt with <code>result: "denied"</code>. The fact that "the agent tried but was blocked" is also evidence in a dispute.</li>
+  <li><strong>Retention period:</strong> Under the Act on the Consumer Protection in Electronic Commerce (전자상거래법), records of contracts and withdrawal of offers, and records of payment and supply of goods, must be kept for 5 years, and records of consumer complaints and dispute handling for 3 years. The default receipt retention period is 5 years (<code>retention_days: 1825</code>).</li>
 </ul>
 </section>
 
 <section id="reliability" aria-labelledby="h-rel">
-<h2 id="h-rel"><span class="no">10</span>신뢰성: 멱등성·오류·장애</h2>
-<h3>멱등성 키</h3>
-<p>에이전트는 네트워크가 끊기면 같은 요청을 다시 보냅니다. 결제가 두 번 나가지 않도록, 변경 작업(<code>mutating</code> 도구) 요청에는 <code>Idempotency-Key</code> 헤더(IETF 초안)가 필수입니다. 같은 키로 다시 오면 게이트웨이는 서비스를 다시 부르지 않고 처음 결과와 영수증을 그대로 돌려줍니다. 같은 키에 인자가 다르면(<code>args_sha256</code> 불일치) 거부합니다. 키는 24시간 보관합니다.</p>
-<h3>표준 오류 응답</h3>
-<p>인증·권한 오류는 MCP 인증 규격과 같이 HTTP 상태 코드와 <code>WWW-Authenticate</code> 헤더로 알리고, 도구 실행 오류는 MCP 결과의 <code>isError</code>로 알립니다. 본문은 <code>{"error": "&lt;코드&gt;", "message": "…"}</code> 형식입니다.</p>
+<h2 id="h-rel"><span class="no">10</span>Reliability: idempotency, errors and outages</h2>
+<h3>Idempotency key</h3>
+<p>When the network drops, an agent sends the same request again. So that a payment is not made twice, requests for state-changing operations (<code>mutating</code> tools) must carry an <code>Idempotency-Key</code> header (IETF draft). If the same key arrives again, the gateway does not call the service again and returns the original result and receipt as they were. If the same key arrives with different arguments (<code>args_sha256</code> mismatch), the request is rejected. Keys are kept for 24 hours.</p>
+<h3>Standard error responses</h3>
+<p>Authentication and authorization errors are reported with an HTTP status code and the <code>WWW-Authenticate</code> header, as in the MCP authorization specification. Tool execution errors are reported with <code>isError</code> in the MCP result. The body has the form <code>{"error": "&lt;code&gt;", "message": "…"}</code>.</p>
 <div class="tablewrap"><table>
-  <thead><tr><th>상황</th><th>HTTP</th><th>ACI 오류 코드</th><th>함께 주는 정보</th></tr></thead>
+  <thead><tr><th>Situation</th><th>HTTP</th><th>ACI error code</th><th>Information returned</th></tr></thead>
   <tbody>
-    <tr><td>서명 없음·불일치·만료, 본문 다이제스트 불일치</td><td>401</td><td><code>aci_signature_invalid</code></td><td>세부 사유</td></tr>
-    <tr><td>nonce 재사용</td><td>401</td><td><code>aci_signature_replay</code></td><td></td></tr>
-    <tr><td>등록되지 않은 에이전트</td><td>403</td><td><code>aci_agent_not_allowed</code></td><td>등록 안내 주소</td></tr>
-    <tr><td>토큰 없음·만료·무효</td><td>401</td><td><code>aci_token_invalid</code></td><td><code>WWW-Authenticate: Bearer resource_metadata="…"</code></td></tr>
-    <tr><td>권한 범위 부족</td><td>403</td><td><code>aci_insufficient_scope</code></td><td><code>error="insufficient_scope", scope="…"</code></td></tr>
-    <tr><td>재승인 필요</td><td>401</td><td><code>aci_step_up_required</code></td><td>RFC 9470 <code>insufficient_user_authentication</code></td></tr>
-    <tr><td>금액·횟수 한도 초과</td><td>403</td><td><code>aci_limit_exceeded</code></td><td>남은 한도</td></tr>
-    <tr><td>요청량 초과</td><td>429</td><td><code>aci_rate_limited</code></td><td><code>Retry-After</code></td></tr>
-    <tr><td>멱등성 키 누락·충돌</td><td>400 / 422</td><td><code>aci_idempotency_error</code></td><td></td></tr>
-    <tr><td>지원하지 않는 ACI 버전</td><td>400</td><td><code>aci_version_unsupported</code></td><td>지원 버전 목록</td></tr>
-    <tr><td>서비스 장애·시간 초과</td><td>502 / 504</td><td><code>aci_upstream_error</code></td><td></td></tr>
+    <tr><td>Signature missing, mismatched or expired; body digest mismatch</td><td>401</td><td><code>aci_signature_invalid</code></td><td>Detailed reason</td></tr>
+    <tr><td>Nonce reuse</td><td>401</td><td><code>aci_signature_replay</code></td><td></td></tr>
+    <tr><td>Unregistered agent</td><td>403</td><td><code>aci_agent_not_allowed</code></td><td>Registration guide URL</td></tr>
+    <tr><td>Token missing, expired or invalid</td><td>401</td><td><code>aci_token_invalid</code></td><td><code>WWW-Authenticate: Bearer resource_metadata="…"</code></td></tr>
+    <tr><td>Insufficient scope</td><td>403</td><td><code>aci_insufficient_scope</code></td><td><code>error="insufficient_scope", scope="…"</code></td></tr>
+    <tr><td>Re-approval required</td><td>401</td><td><code>aci_step_up_required</code></td><td>RFC 9470 <code>insufficient_user_authentication</code></td></tr>
+    <tr><td>Amount or count limit exceeded</td><td>403</td><td><code>aci_limit_exceeded</code></td><td>Remaining limit</td></tr>
+    <tr><td>Request rate exceeded</td><td>429</td><td><code>aci_rate_limited</code></td><td><code>Retry-After</code></td></tr>
+    <tr><td>Idempotency key missing or conflicting</td><td>400 / 422</td><td><code>aci_idempotency_error</code></td><td></td></tr>
+    <tr><td>Unsupported ACI version</td><td>400</td><td><code>aci_version_unsupported</code></td><td>List of supported versions</td></tr>
+    <tr><td>Service failure or timeout</td><td>502 / 504</td><td><code>aci_upstream_error</code></td><td></td></tr>
   </tbody>
 </table></div>
-<h3>장애 시 동작</h3>
-<p>게이트웨이는 확인할 수 없는 요청을 통과시키지 않습니다(fail-closed). 키 디렉터리나 인가 서버 공개키를 가져오지 못하면 캐시된 키로 검증하고, 캐시가 없으면 거부합니다. 서비스가 응답하지 않을 때 변경 작업은 자동 재시도하지 않고, 에이전트가 같은 멱등성 키로 재시도하게 합니다.</p>
+<h3>Behavior during outages</h3>
+<p>The gateway does not let through a request it cannot verify (fail-closed). If it cannot fetch the key directory or the authorization server's public keys, it verifies with cached keys, and if there is no cache it rejects the request. When the service does not respond, state-changing operations are not retried automatically; the agent retries with the same idempotency key.</p>
 </section>
 
 <section id="flow" aria-labelledby="h-flow">
-<h2 id="h-flow"><span class="no">11</span>호출 흐름 예시</h2>
-<p>사용자가 에이전트에게 "크리스마스이브 저녁 2인 예약하고 예약금 내 줘"라고 맡긴 경우입니다.</p>
+<h2 id="h-flow"><span class="no">11</span>Example call flow</h2>
+<p>A user has asked an agent: "Book a table for two on Christmas Eve evening and pay the deposit."</p>
 <pre class="mermaid">
 sequenceDiagram
-  actor U as 사용자
-  participant A as 에이전트
-  participant G as ACI 게이트웨이
-  participant AS as 인가 서버
-  participant S as 서비스 API
+  actor U as User
+  participant A as Agent
+  participant G as ACI gateway
+  participant AS as Authorization server
+  participant S as Service API
   A->>G: GET /.well-known/aci.json
-  G-->>A: 매니페스트 (MCP 주소, 권한 범위, 요금)
+  G-->>A: Manifest (MCP URL, scopes, pricing)
   A->>AS: OAuth 2.1 + PKCE (aci:read aci:reserve aci:purchase)
-  AS->>U: 로그인·동의 화면
-  U-->>AS: 동의 (예약금 5만원 한도, 1회)
-  AS-->>A: 접근 토큰 (DPoP 바인딩)
-  A->>G: MCP tools/call reservation.search (서명 + 토큰)
-  G->>G: 에이전트 서명·권한·한도 확인
-  G->>S: 내부 API 호출
-  S-->>G: 예약 가능 시간
-  G-->>A: 결과 + 사용량 기록
-  A->>G: tools/call reservation.create (예약금 3만원, Idempotency-Key, 본문 다이제스트 서명)
-  G->>G: 서명·nonce·다이제스트, 권한 범위·금액 한도 확인
-  G->>AS: 고위험 작업, CIBA 재승인 요청 (승인 문구는 서비스 데이터로 생성)
-  AS->>U: 푸시 알림 "예시레스토랑 12/24 19:00 2인, 예약금 30,000원 결제 승인?"
-  U-->>AS: 승인
-  G->>S: 예약·결제 실행 (결제 어댑터)
-  S-->>G: 확정
-  G-->>A: 결과 + 서명 영수증 (prev로 직전 영수증과 연결)
+  AS->>U: Login and consent screen
+  U-->>AS: Consent (deposit limit KRW 50,000, one time)
+  AS-->>A: Access token (DPoP-bound)
+  A->>G: MCP tools/call reservation.search (signature + token)
+  G->>G: Verify agent signature, scope and limit
+  G->>S: Internal API call
+  S-->>G: Available times
+  G-->>A: Result + usage record
+  A->>G: tools/call reservation.create (deposit KRW 30,000, Idempotency-Key, body digest signed)
+  G->>G: Verify signature, nonce, digest, scope and amount limit
+  G->>AS: High-risk operation, CIBA re-approval request (approval text generated from service data)
+  AS->>U: Push notification "Example Restaurant 12/24 19:00, 2 people, approve payment of KRW 30,000 deposit?"
+  U-->>AS: Approve
+  G->>S: Execute reservation and payment (payment adapter)
+  S-->>G: Confirmed
+  G-->>A: Result + signed receipt (linked to the previous receipt by prev)
 </pre>
 </section>
 
 <section id="threats" aria-labelledby="h-thr">
-<h2 id="h-thr"><span class="no">12</span>보안 위협 모델</h2>
-<p>ACI가 막아야 할 대표 위협과 대응입니다. 에이전트 특유의 위협은 프롬프트 주입처럼 <strong>정상 에이전트가 속아서</strong> 잘못된 요청을 내는 경우라서, 서명·토큰만으로는 막을 수 없고 한도와 사용자 재승인이 함께 있어야 합니다.</p>
+<h2 id="h-thr"><span class="no">12</span>Security threat model</h2>
+<p>These are the main threats ACI must stop, and the responses. Threats specific to agents, such as prompt injection, are cases where <strong>a legitimate agent is deceived</strong> into sending a bad request. Signatures and tokens alone cannot stop them, so limits and user re-approval must also be in place.</p>
 <div class="tablewrap"><table>
-  <thead><tr><th>위협</th><th>예</th><th>대응</th></tr></thead>
+  <thead><tr><th>Threat</th><th>Example</th><th>Response</th></tr></thead>
   <tbody>
-    <tr><td>에이전트 사칭</td><td>다른 운영사 이름으로 요청</td><td>요청 서명, 등록된 키 디렉터리만 허용</td></tr>
-    <tr><td>요청 변조</td><td>중간에서 결제 금액 바꿔치기</td><td>Content-Digest 서명, TLS</td></tr>
-    <tr><td>재전송</td><td>서명된 결제 요청을 다시 보냄</td><td><code>created</code>·<code>expires</code>·<code>nonce</code>, 멱등성 키, <code>max_uses</code></td></tr>
-    <tr><td>토큰 탈취</td><td>로그·메모리에서 토큰 유출</td><td>DPoP로 에이전트 키에 묶기, 15분 이하 수명, 즉시 회수</td></tr>
-    <tr><td>위임 중 권한 확대</td><td>하위 에이전트가 원래보다 넓은 권한 요청</td><td>토큰 교환 시 같거나 좁은 범위만, <code>act</code> 체인 검사</td></tr>
-    <tr><td>프롬프트 주입</td><td>웹페이지 속 지시로 에이전트가 고액 결제 시도</td><td>RAR 금액 한도, 서비스가 만든 문구로 재승인, 거부 영수증</td></tr>
-    <tr><td>SSRF</td><td>악성 <code>Signature-Agent</code> 주소로 게이트웨이 내부망 조회 유도</td><td>HTTPS만, 사설 대역 차단, 크기·시간 제한, 등록 목록 우선 확인</td></tr>
-    <tr><td>영수증 위변조·삭제</td><td>한쪽이 불리한 기록을 지움</td><td>JWS 서명, 해시 체인, 양쪽 보관</td></tr>
-    <tr><td>과다 호출</td><td>오작동한 에이전트의 폭주</td><td>에이전트·사용자별 요청량 제한, 운영사 단위 차단</td></tr>
+    <tr><td>Agent impersonation</td><td>Sending requests under another operator's name</td><td>Request signatures; allow only registered key directories</td></tr>
+    <tr><td>Request tampering</td><td>Swapping the payment amount in transit</td><td>Content-Digest signature, TLS</td></tr>
+    <tr><td>Replay</td><td>Resending a signed payment request</td><td><code>created</code>, <code>expires</code>, <code>nonce</code>, idempotency key, <code>max_uses</code></td></tr>
+    <tr><td>Token theft</td><td>Token leaked from logs or memory</td><td>Bind to the agent key with DPoP, lifetime of 15 minutes or less, immediate revocation</td></tr>
+    <tr><td>Privilege escalation during delegation</td><td>A sub-agent requests broader permissions than the original</td><td>Token exchange allows only the same or a narrower scope; <code>act</code> chain check</td></tr>
+    <tr><td>Prompt injection</td><td>An instruction inside a web page makes the agent attempt a large payment</td><td>RAR amount limit, re-approval with text generated by the service, denial receipts</td></tr>
+    <tr><td>SSRF</td><td>A malicious <code>Signature-Agent</code> address induces lookups into the gateway's internal network</td><td>HTTPS only, block private ranges, size and time limits, check the registered list first</td></tr>
+    <tr><td>Receipt forgery or deletion</td><td>One side erases an unfavorable record</td><td>JWS signature, hash chain, kept by both sides</td></tr>
+    <tr><td>Excessive calls</td><td>A malfunctioning agent runs out of control</td><td>Per-agent and per-user rate limits, operator-level blocking</td></tr>
   </tbody>
 </table></div>
 </section>
 
 <section id="levels" aria-labelledby="h-lv">
-<h2 id="h-lv"><span class="no">13</span>준수 레벨</h2>
-<p>서비스 제공자가 한 번에 다 할 필요가 없도록 네 단계로 나눕니다. 각 레벨은 아래 레벨을 포함합니다.</p>
+<h2 id="h-lv"><span class="no">13</span>Conformance levels</h2>
+<p>So that service providers do not have to do everything at once, ACI is divided into four levels. Each level includes the levels below it.</p>
 <div class="levels">
-  <div class="lv"><span class="tag">ACI L1</span><h4>식별</h4><p>막기에서 선별 허용으로 바뀌는 단계입니다.</p>
-    <ul><li>에이전트 서명 검증(본문 다이제스트 포함)</li><li>재전송 방지</li><li>미식별 트래픽 차단</li><li>매니페스트 게시</li></ul></div>
-  <div class="lv"><span class="tag">ACI L2</span><h4>조회</h4><p>화면을 긁을 이유를 없앱니다.</p>
-    <ul><li>MCP 조회 도구, 도구-범위 매핑</li><li>OAuth 2.1, <code>aci:read</code></li><li>표준 오류 응답</li><li>요청량 제한, 호출 과금</li></ul></div>
-  <div class="lv"><span class="tag">ACI L3</span><h4>거래</h4><p>예약과 결제를 엽니다.</p>
-    <ul><li>RAR 한도, DPoP</li><li>CIBA 재승인</li><li>멱등성 키</li><li>결제 어댑터, 서명 영수증(해시 체인)</li></ul></div>
-  <div class="lv"><span class="tag">ACI L4</span><h4>위임·정산</h4><p>생태계로 확장합니다.</p>
-    <ul><li>토큰 교환 위임 체인</li><li>정산 명세·대조, 성과 수수료</li><li>분쟁·환불 API</li><li>권한 회수 즉시 반영</li></ul></div>
+  <div class="lv"><span class="tag">ACI L1</span><h4>Identification</h4><p>The stage that moves from blocking to selective allowing.</p>
+    <ul><li>Agent signature verification (including body digest)</li><li>Replay prevention</li><li>Block unidentified traffic</li><li>Publish the manifest</li></ul></div>
+  <div class="lv"><span class="tag">ACI L2</span><h4>Lookup</h4><p>Removes the reason to scrape screens.</p>
+    <ul><li>MCP lookup tools, tool-to-scope mapping</li><li>OAuth 2.1, <code>aci:read</code></li><li>Standard error responses</li><li>Rate limiting, per-call billing</li></ul></div>
+  <div class="lv"><span class="tag">ACI L3</span><h4>Transactions</h4><p>Opens up reservations and payments.</p>
+    <ul><li>RAR limits, DPoP</li><li>CIBA re-approval</li><li>Idempotency keys</li><li>Payment adapter, signed receipts (hash chain)</li></ul></div>
+  <div class="lv"><span class="tag">ACI L4</span><h4>Delegation and settlement</h4><p>Extends to the ecosystem.</p>
+    <ul><li>Token-exchange delegation chain</li><li>Settlement statements and reconciliation, performance fees</li><li>Dispute and refund API</li><li>Immediate effect of permission revocation</li></ul></div>
 </div>
 </section>
 
 <section id="benefits" aria-labelledby="h-ben">
-<h2 id="h-ben"><span class="no">14</span>이해관계자별 효익</h2>
+<h2 id="h-ben"><span class="no">14</span>Benefits by stakeholder</h2>
 <div class="tablewrap"><table>
-  <thead><tr><th>대상</th><th>지금의 문제</th><th>ACI로 얻는 것</th></tr></thead>
+  <thead><tr><th>Party</th><th>Problem today</th><th>What ACI provides</th></tr></thead>
   <tbody>
-    <tr><td>서비스 제공자</td><td>스크래핑 부하, 봇과 사기 구분 불가, 책임 불명확, 고객 접점·광고 수익 상실</td><td>구조화된 통로로 부하 감소, 신원 확인된 에이전트만 허용, 영수증으로 책임 명확화, 호출 과금과 새 매출 채널, 회원 계정과 브랜드 유지</td></tr>
-    <tr><td>에이전트 운영사</td><td>서비스마다 차단·우회 대응, 화면 바뀔 때마다 고장</td><td>안정적인 정식 API, 서비스가 늘어도 같은 연동 방식, 합법적 지위</td></tr>
-    <tr><td>사용자</td><td>아이디·비밀번호를 에이전트에 맡기는 불안, 잘못된 결제 시 구제 어려움</td><td>비밀번호 대신 범위가 제한된 토큰, 결제 전 직접 승인, 언제든 권한 회수, 영수증 기반 환불</td></tr>
-    <tr><td>정책·감독</td><td>새 서비스 유형에 맞는 규율 수단 부재</td><td>마이데이터와 같은 동의·인증·감사 틀을 그대로 적용할 기반</td></tr>
+    <tr><td>Service provider</td><td>Scraping load, inability to tell bots from fraud, unclear responsibility, loss of customer touchpoints and ad revenue</td><td>Lower load through a structured channel, only identity-verified agents allowed, clear responsibility through receipts, per-call billing and a new sales channel, member accounts and brand preserved</td></tr>
+    <tr><td>Agent operator</td><td>Handling blocks and workarounds service by service, breakage whenever a screen changes</td><td>A stable official API, the same integration method as services grow, legitimate standing</td></tr>
+    <tr><td>User</td><td>Anxiety about handing an agent an ID and password, difficulty getting remedies for a wrong payment</td><td>Scope-limited tokens instead of passwords, direct approval before payment, permission revocation at any time, receipt-based refunds</td></tr>
+    <tr><td>Policy and oversight</td><td>No means of regulating new types of services</td><td>A foundation on which the same consent, authentication and audit framework as MyData can be applied as is</td></tr>
   </tbody>
 </table></div>
 </section>
 
 <section id="legal" aria-labelledby="h-legal">
-<h2 id="h-legal"><span class="no">15</span>국내 법·제도 고려</h2>
-<p>아래는 설계 시 검토해야 할 쟁점이며, 확정 전에 법률 검토가 필요합니다.</p>
+<h2 id="h-legal"><span class="no">15</span>Korean legal and regulatory considerations</h2>
+<p>The following are issues to examine during design, and legal review is needed before anything is finalized.</p>
 <div class="tablewrap"><table>
-  <thead><tr><th>법령</th><th>쟁점</th><th>ACI 설계 대응</th></tr></thead>
+  <thead><tr><th>Law</th><th>Issue</th><th>ACI design response</th></tr></thead>
   <tbody>
-    <tr><td>전자상거래법</td><td>에이전트가 낸 주문을 사용자의 청약 의사로 볼 수 있는가, 청약 철회·확인 절차</td><td>거래마다 사용자 재승인(CIBA)과 승인 내용을 영수증에 기록. 재승인 화면에 상품·금액·취소 조건을 서비스가 직접 표시(청약 확인)</td></tr>
-    <tr><td>전자상거래법 (기록 보존)</td><td>계약·결제 기록(5년), 분쟁처리 기록(3년) 보존 의무를 누가, 어떤 형식으로 지는가</td><td>서명 영수증을 보존 기록으로 사용, 기본 보존 5년. 서비스와 에이전트 운영사가 각자 보관</td></tr>
-    <tr><td>전자금융거래법</td><td>접근매체(비밀번호·토큰)를 제3자인 에이전트가 쓰는 것의 허용 범위, 사고 책임 배분</td><td>비밀번호 공유 금지, 범위·한도가 제한되고 키에 묶인 토큰만 사용, 결제는 PG·카드사 토큰을 통해 처리</td></tr>
-    <tr><td>개인정보보호법</td><td>서비스가 에이전트 운영사에 회원 정보를 넘기는 것이 제3자 제공인지, 전송요구권과의 관계</td><td><code>aci:profile</code> 항목별 동의, 최소 수집, 영수증에 원문 대신 해시, 운영사별 pairwise 사용자 식별자</td></tr>
-    <tr><td>개인정보보호법 (국외 이전)</td><td>에이전트 운영사가 해외 사업자이거나 해외에서 처리하면, 회원 정보 제공이 국외 이전 규정의 적용을 받을 수 있음</td><td>운영사 등록 시 처리 국가를 받고, <code>aci:profile</code> 동의 화면에 이전받는 자와 국가를 표시</td></tr>
-    <tr><td>본인확인</td><td>본인확인이 필요한 업종(의료 예약, 금융 상품 등)</td><td>인가 서버에서 본인인증으로 단계 상향, 에이전트는 결과만 전달받음</td></tr>
+    <tr><td>Electronic Commerce Act</td><td>Whether an order placed by an agent can be regarded as the user's intent to make an offer; offer withdrawal and confirmation procedures</td><td>User re-approval (CIBA) for every transaction, with the approved content recorded in the receipt. The service itself displays the product, amount and cancellation terms on the re-approval screen (offer confirmation)</td></tr>
+    <tr><td>Electronic Commerce Act (record retention)</td><td>Who bears the duty to retain contract and payment records (5 years) and dispute-handling records (3 years), and in what form</td><td>Signed receipts are used as retention records, with a default retention of 5 years. The service and the agent operator each keep their own copy</td></tr>
+    <tr><td>Electronic Financial Transactions Act (전자금융거래법)</td><td>The permitted scope for a third-party agent to use an access medium (password, token), and allocation of liability for incidents</td><td>No password sharing; use only tokens that are limited in scope and amount and bound to a key; payment is processed through PG and card-issuer tokens</td></tr>
+    <tr><td>Personal Information Protection Act (개인정보보호법)</td><td>Whether a service passing member information to an agent operator is third-party provision, and the relationship with the right to request data transmission</td><td>Per-item consent for <code>aci:profile</code>, minimal collection, hashes instead of originals in receipts, pairwise user identifiers per operator</td></tr>
+    <tr><td>Personal Information Protection Act (cross-border transfer)</td><td>If the agent operator is a foreign business or processes data abroad, providing member information may fall under the cross-border transfer rules</td><td>Collect the processing country at operator registration, and show the recipient and the country on the <code>aci:profile</code> consent screen</td></tr>
+    <tr><td>Identity verification</td><td>Industries that require identity verification (medical reservations, financial products, etc.)</td><td>The authorization server raises the level through identity authentication (step-up authentication), and the agent receives only the result</td></tr>
   </tbody>
 </table></div>
 </section>
 
 <section id="gateway" aria-labelledby="h-gw">
-<h2 id="h-gw"><span class="no">16</span>레퍼런스 구현</h2>
-<p>MCP가 빠르게 퍼진 이유는 스펙과 함께 바로 쓸 수 있는 SDK가 있었기 때문입니다. ACI도 규격 문서와 함께 다음을 오픈소스로 냅니다.</p>
+<h2 id="h-gw"><span class="no">16</span>Reference implementation</h2>
+<p>MCP spread quickly because ready-to-use SDKs came with the specification. Along with the specification documents, ACI releases the following as open source.</p>
 <div class="tablewrap"><table>
-  <thead><tr><th>구성 요소</th><th>역할</th></tr></thead>
+  <thead><tr><th>Component</th><th>Role</th></tr></thead>
   <tbody>
-    <tr><td>ACI 게이트웨이</td><td>기존 API나 MCP 서버 앞에 붙는 프록시입니다. 에이전트 서명 검증, 토큰·권한·한도 검사, 요청량 제한, 사용량 기록, 재승인 연동, 영수증 서명을 맡습니다. 서비스는 비즈니스 로직만 유지하면 됩니다.</td></tr>
-    <tr><td>서비스용 SDK</td><td>매니페스트 생성, 기존 REST API를 MCP 도구로 감싸는 어댑터, 결제 어댑터 인터페이스</td></tr>
-    <tr><td>에이전트용 SDK</td><td>매니페스트 읽기, 요청 서명, OAuth·토큰 교환, 영수증 검증과 보관</td></tr>
-    <tr><td>적합성 테스트</td><td>레벨별 자동 점검 도구. 통과한 서비스와 에이전트에 ACI 레벨 표시를 부여</td></tr>
+    <tr><td>ACI gateway</td><td>A proxy placed in front of an existing API or MCP server. It handles agent signature verification, token, scope and limit checks, rate limiting, usage recording, re-approval integration and receipt signing. The service only needs to keep its business logic.</td></tr>
+    <tr><td>Service SDK</td><td>Manifest generation, an adapter that wraps an existing REST API as MCP tools, and the payment adapter interface</td></tr>
+    <tr><td>Agent SDK</td><td>Reading manifests, signing requests, OAuth and token exchange, receipt verification and storage</td></tr>
+    <tr><td>Conformance tests</td><td>Automated checking tools for each level. Services and agents that pass receive an ACI level badge</td></tr>
   </tbody>
 </table></div>
 
-<h3>게이트웨이 구조</h3>
-<p>게이트웨이는 모든 에이전트 요청의 길목에 있으므로, 붙이기 쉬워야 하고 느려지지 않아야 합니다. 그래서 두 부분으로 나눕니다.</p>
-<pre class="code"><code>에이전트 ──HTTPS──▶ ┌──────────── ACI 게이트웨이 ─────────────┐ ──▶ 기존 서비스
-                    │ 인터페이스 (Python · FastAPI)            │     (REST API 또는
-                    │  매니페스트·메타데이터 게시, MCP 처리,     │      MCP 서버)
-                    │  설정·정책, 상위 서비스 호출, 사용량 기록  │
-                    │        │ 함수 호출 (PyO3)                 │
-                    │ 핵심 엔진 (Rust · aci_core)              │
-                    │  서명 베이스 구성·Ed25519 검증, JWS 서명·  │
-                    │  검증, JWK 지문, 본문 다이제스트, 정규화   │
-                    │  해시, 요청량 제한, nonce 캐시            │
-                    └──────────────────────────────────────────┘</code></pre>
+<h3>Gateway structure</h3>
+<p>The gateway sits in the path of every agent request, so it must be easy to attach and must not slow things down. It is therefore split into two parts.</p>
+<pre class="code"><code>Agent ──HTTPS──▶ ┌──────────── ACI gateway ────────────────┐ ──▶ Existing service
+                 │ Interface (Python · FastAPI)             │     (REST API or
+                 │  Publish manifest/metadata, MCP handling,│      MCP server)
+                 │  config/policy, upstream calls, usage log│
+                 │        │ function call (PyO3)            │
+                 │ Core engine (Rust · aci_core)            │
+                 │  Signature base construction, Ed25519    │
+                 │  verification, JWS signing/verification, │
+                 │  JWK thumbprint, body digest, canonical  │
+                 │  hash, rate limiting, nonce cache        │
+                 └──────────────────────────────────────────┘</code></pre>
 <ul>
-  <li><strong>인터페이스(FastAPI):</strong> 서비스마다 달라지는 부분입니다. 설정 파일 하나로 도구, 권한 범위, 요금, 상위 서비스 주소를 정합니다.</li>
-  <li><strong>핵심 엔진(Rust):</strong> 요청마다 반드시 거치는 암호 연산과 상태 관리입니다. 파이썬 확장 모듈로 묶어 네트워크 왕복 없이 부르고, 연산 중에는 파이썬 인터프리터 잠금(GIL)을 풀어 동시 처리량을 확보합니다. 같은 엔진을 에이전트용 SDK에도 씁니다.</li>
-  <li><strong>상위 서비스 연결 두 방식:</strong> 이미 MCP 서버가 있으면 그 앞에서 요청을 검사해 넘기고(통과 방식), REST API만 있으면 게이트웨이가 설정의 도구-API 매핑대로 MCP 서버 역할을 대신합니다(변환 방식). 상위 서비스에는 사용자의 토큰이나 에이전트 서명 대신 확인된 신원(<code>X-ACI-User</code>, <code>X-ACI-Agent</code>, <code>X-ACI-Scopes</code>)만 넘깁니다.</li>
-  <li><strong>성능 목표:</strong> 키·토큰 캐시가 적중했을 때 게이트웨이가 더하는 지연은 p99 10ms 이하입니다.</li>
-  <li><strong>운영 도구:</strong> 지표·이벤트 수집과 설정 관리자(검증·적용·이력·감사·되돌리기)는 게이트웨이에 기본으로 들어 있습니다. 화면이 필요하면 관리 콘솔 플러그인을 따로 설치해 별도 포트로 붙입니다(<a href="#install">설치 가이드</a>).</li>
-  <li><strong>여러 대로 늘릴 때:</strong> 요청량 제한, nonce, 멱등성 키, 한도 사용 기록을 Redis 같은 공유 저장소로 옮깁니다. 영수증 해시 체인은 인스턴스마다 따로 둡니다.</li>
+  <li><strong>Interface (FastAPI):</strong> The part that differs for each service. A single configuration file defines the tools, scopes, pricing and upstream service address.</li>
+  <li><strong>Core engine (Rust):</strong> The cryptographic operations and state management that every request must pass through. It is packaged as a Python extension module and called without a network round trip, and it releases the Python interpreter lock (GIL) during computation to secure concurrent throughput. The same engine is also used in the agent SDK.</li>
+  <li><strong>Two ways to connect to the upstream service:</strong> If an MCP server already exists, the gateway inspects requests in front of it and passes them on (pass-through mode). If there is only a REST API, the gateway acts as the MCP server using the tool-to-API mapping in the configuration (translation mode). The upstream service receives only the verified identity (<code>X-ACI-User</code>, <code>X-ACI-Agent</code>, <code>X-ACI-Scopes</code>) instead of the user's token or the agent's signature.</li>
+  <li><strong>Performance target:</strong> When key and token caches hit, the latency the gateway adds is p99 10 ms or less.</li>
+  <li><strong>Operations tooling:</strong> Metrics and event collection and the configuration manager (validate, apply, history, audit, rollback) are built into the gateway. If a UI is needed, install the admin console plugin separately and attach it on a separate port (<a href="#install">Installation guide</a>).</li>
+  <li><strong>Scaling to multiple instances:</strong> Move rate limits, nonces, idempotency keys and limit usage records to a shared store such as Redis. The receipt hash chain is kept separately per instance.</li>
 </ul>
 </section>
 
 <section id="stack" aria-labelledby="h-stack">
-<h2 id="h-stack"><span class="no">17</span>소프트웨어 스택과 처리 흐름</h2>
-<p>레퍼런스 구현이 어떤 부품으로 이루어지고 요청 하나가 어떤 길을 지나는지를 그림으로 정리합니다. 서비스 운영자, 에이전트 운영사, 보안 담당자가 같은 그림을 보며 이야기하는 것이 목적입니다.</p>
+<h2 id="h-stack"><span class="no">17</span>Software stack and processing flow</h2>
+<p>These diagrams show the parts that make up the reference implementation and the path a single request takes. The goal is for service operators, agent operators, and security staff to discuss the same picture.</p>
 
-<h3>한눈에 보는 구성</h3>
+<h3>Overview of the components</h3>
 <figure class="dgw">
-<svg class="dg" viewBox="0 0 900 610" role="img" aria-labelledby="dg1t dg1d"><title id="dg1t">ACI 소프트웨어 스택과 배치</title><desc id="dg1d">에이전트가 서명한 요청이 ACI 게이트웨이를 거쳐 기존 서비스로 갑니다. 게이트웨이는 FastAPI 인터페이스와 Rust 핵심 엔진으로 이루어지고, 상태 저장소, 기록 데이터베이스, 인가 서버, 에이전트 키 디렉터리와 연결됩니다. 관리 콘솔은 선택 설치하는 플러그인으로 별도 포트에서 동작합니다.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker></defs><rect class="bx actor" x="24" y="30" width="150" height="92" rx="8"/><text class="th" x="99.0" y="56" text-anchor="middle">사용자</text><text class="ts" x="99.0" y="78" text-anchor="middle">로그인·동의</text><text class="ts" x="99.0" y="95" text-anchor="middle">고위험 작업 재승인</text><rect class="bx actor" x="24" y="160" width="150" height="110" rx="8"/><text class="th" x="99.0" y="186" text-anchor="middle">AI 에이전트</text><text class="ts" x="99.0" y="208" text-anchor="middle">에이전트 운영사</text><text class="ts" x="99.0" y="225" text-anchor="middle">요청 서명(Ed25519)</text><text class="ts" x="99.0" y="242" text-anchor="middle">DPoP 토큰</text><rect class="bx ext" x="24" y="310" width="150" height="92" rx="8"/><text class="th" x="99.0" y="336" text-anchor="middle">키 디렉터리</text><text class="ts" x="99.0" y="358" text-anchor="middle">운영사 도메인에 게시</text><text class="ts" x="99.0" y="375" text-anchor="middle">응답 자체도 서명</text><rect class="bx dep" x="24" y="470" width="150" height="74" rx="8"/><text class="tb" x="99.0" y="494" text-anchor="middle">인가 서버</text><text class="ts" x="99.0" y="514" text-anchor="middle">토큰 발급 · 검증 키</text><text class="ts" x="99.0" y="531" text-anchor="middle">CIBA 재승인 요청</text><rect class="bx gw" x="214" y="20" width="420" height="420" rx="12"/><text class="th" x="230" y="46" text-anchor="start">ACI 게이트웨이  aci-gateway (기본 설치)</text><rect class="bx lis" x="230" y="60" width="388" height="54" rx="8"/><text class="tb" x="244" y="82" text-anchor="start">공개 리스너 :8000</text><text class="ts" x="244" y="102" text-anchor="start">/mcp · /.well-known/aci.json · 영수증 공개키</text><rect class="bx py" x="230" y="124" width="388" height="120" rx="8"/><text class="tb" x="244" y="146" text-anchor="start">인터페이스 계층  Python · FastAPI</text><text class="ts" x="244" y="168" text-anchor="start">요청 파이프라인 · 정책(범위·한도)</text><text class="ts" x="244" y="185" text-anchor="start">트랜잭션(멱등 키 · CIBA · RAR 한도)</text><text class="ts" x="244" y="202" text-anchor="start">REST→MCP 변환 / MCP 통과 · 매니페스트</text><text class="ts" x="244" y="219" text-anchor="start">설정 관리자 · 관측(지표·이벤트) · 플러그인 규격</text><text class="tl" x="434.0" y="262" text-anchor="start">함수 호출 (PyO3, GIL 해제)</text><line class="ar" x1="424.0" y1="246" x2="424.0" y2="272" marker-end="url(#ah)"/><rect class="bx rs" x="230" y="276" width="388" height="100" rx="8"/><text class="tb" x="244" y="298" text-anchor="start">핵심 엔진  Rust · aci_core</text><text class="ts" x="244" y="320" text-anchor="start">HTTP 메시지 서명 · 디렉터리 응답 서명 · JWS/JWK</text><text class="ts" x="244" y="337" text-anchor="start">DPoP · 본문 다이제스트 · JSON 정규화(JCS)</text><text class="ts" x="244" y="354" text-anchor="start">요청량 제한 · nonce 캐시</text><text class="ts" x="230" y="402" text-anchor="start">추가 지연 목표 p99 10ms (키·토큰 캐시 적중 시)</text><text class="ts" x="230" y="422" text-anchor="start">서비스에는 확인된 신원만: X-ACI-User · Agent · Scopes</text><rect class="bx svc" x="714" y="120" width="176" height="130" rx="8"/><text class="th" x="802.0" y="146" text-anchor="middle">기존 서비스</text><text class="ts" x="802.0" y="168" text-anchor="middle">REST API 또는 MCP 서버</text><text class="ts" x="802.0" y="185" text-anchor="middle">비즈니스 로직만 유지</text><text class="ts" x="802.0" y="202" text-anchor="middle">멱등 키로 중복 제거</text><rect class="bx plug" x="714" y="300" width="176" height="120" rx="10" stroke-dasharray="6 4"/><text class="th" x="802.0" y="324" text-anchor="middle">관리 콘솔</text><text class="ts" x="802.0" y="346" text-anchor="middle">aci-admin (선택 설치)</text><text class="ts" x="802.0" y="363" text-anchor="middle">관리 리스너 :9101</text><text class="ts" x="802.0" y="380" text-anchor="middle">/admin · /admin/api</text><text class="ts" x="802.0" y="397" text-anchor="middle">/metrics</text><rect class="bx ext" x="714" y="470" width="176" height="74" rx="8"/><text class="tb" x="802.0" y="494" text-anchor="middle">운영자 브라우저</text><text class="ts" x="802.0" y="514" text-anchor="middle">Prometheus 수집기</text><rect class="bx dep" x="254" y="470" width="150" height="74" rx="8"/><text class="tb" x="329" y="494" text-anchor="middle">상태 저장소</text><text class="ts" x="329" y="514" text-anchor="middle">메모리(1프로세스)</text><text class="ts" x="329" y="531" text-anchor="middle">또는 Redis(공유)</text><rect class="bx dep" x="444" y="470" width="150" height="74" rx="8"/><text class="tb" x="519" y="494" text-anchor="middle">기록 DB</text><text class="ts" x="519" y="514" text-anchor="middle">사용량·영수증 체인</text><text class="ts" x="519" y="531" text-anchor="middle">설정 감사(sqlite)</text><line class="ar" x1="174" y1="215" x2="214" y2="215" marker-end="url(#ah)"/><text class="tl" x="194.0" y="207" text-anchor="middle">요청</text><line class="ar" x1="214" y1="356" x2="174" y2="356" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="194.0" y="348" text-anchor="middle">키 조회</text><line class="ar" x1="214" y1="410" x2="174" y2="500" marker-end="url(#ah)" stroke-dasharray="5 4"/><path class="ar" d="M 24 76 H 10 V 507 H 24" marker-end="url(#ah)" fill="none" stroke-dasharray="5 4"/><line class="ar" x1="634" y1="185" x2="714" y2="185" marker-end="url(#ah)"/><text class="tl" x="674.0" y="177" text-anchor="middle">내부 API</text><line class="ar" x1="714" y1="360" x2="634" y2="360" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="674.0" y="352" text-anchor="middle">규격 v1</text><line class="ar" x1="802.0" y1="470" x2="802.0" y2="420" marker-end="url(#ah)"/><line class="ar" x1="329" y1="440" x2="329" y2="470" marker-end="url(#ah)"/><line class="ar" x1="519" y1="440" x2="519" y2="470" marker-end="url(#ah)"/><text class="ts" x="10" y="590" text-anchor="start">실선: 요청 경로 · 점선: 조회·승인·선택 연결 · 점선 상자: 필요할 때만 설치하는 구성 요소</text></svg>
-<figcaption>그림 1. 기본 설치는 게이트웨이 하나입니다. 관리 콘솔은 필요할 때만 설치해 붙이는 플러그인입니다.</figcaption>
+<svg class="dg" viewBox="0 0 900 610" role="img" aria-labelledby="dg1t dg1d"><title id="dg1t">ACI software stack and deployment</title><desc id="dg1d">A request signed by an agent goes through the ACI gateway to the existing service. The gateway consists of a FastAPI interface and a Rust core engine, and connects to a state store, a record database, an authorization server, and the agent key directory. The admin console is an optional plugin that runs on a separate port.</desc><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker></defs><rect class="bx actor" x="24" y="30" width="150" height="92" rx="8"/><text class="th" x="99.0" y="56" text-anchor="middle">User</text><text class="ts" x="99.0" y="78" text-anchor="middle">Login · consent</text><text class="ts" x="99.0" y="95" text-anchor="middle">Re-approves risky actions</text><rect class="bx actor" x="24" y="160" width="150" height="110" rx="8"/><text class="th" x="99.0" y="186" text-anchor="middle">AI agent</text><text class="ts" x="99.0" y="208" text-anchor="middle">Agent operator</text><text class="ts" x="99.0" y="225" text-anchor="middle">Signs requests (Ed25519)</text><text class="ts" x="99.0" y="242" text-anchor="middle">DPoP token</text><rect class="bx ext" x="24" y="310" width="150" height="92" rx="8"/><text class="th" x="99.0" y="336" text-anchor="middle">Key directory</text><text class="ts" x="99.0" y="358" text-anchor="middle">Published on operator domain</text><text class="ts" x="99.0" y="375" text-anchor="middle">Responses are signed too</text><rect class="bx dep" x="24" y="470" width="150" height="74" rx="8"/><text class="tb" x="99.0" y="494" text-anchor="middle">Authorization server</text><text class="ts" x="99.0" y="514" text-anchor="middle">Token issuance · keys</text><text class="ts" x="99.0" y="531" text-anchor="middle">CIBA re-approval request</text><rect class="bx gw" x="214" y="20" width="420" height="420" rx="12"/><text class="th" x="230" y="46" text-anchor="start">ACI gateway  aci-gateway (default install)</text><rect class="bx lis" x="230" y="60" width="388" height="54" rx="8"/><text class="tb" x="244" y="82" text-anchor="start">Public listener :8000</text><text class="ts" x="244" y="102" text-anchor="start">/mcp · /.well-known/aci.json · receipt public key</text><rect class="bx py" x="230" y="124" width="388" height="120" rx="8"/><text class="tb" x="244" y="146" text-anchor="start">Interface layer  Python · FastAPI</text><text class="ts" x="244" y="168" text-anchor="start">Request pipeline · policy (scopes, limits)</text><text class="ts" x="244" y="185" text-anchor="start">Transactions (idempotency key · CIBA · RAR limit)</text><text class="ts" x="244" y="202" text-anchor="start">REST→MCP conversion / MCP passthrough · manifest</text><text class="ts" x="244" y="219" text-anchor="start">Config manager · observability · plugin spec</text><text class="tl" x="434.0" y="262" text-anchor="start">Function call (PyO3, GIL released)</text><line class="ar" x1="424.0" y1="246" x2="424.0" y2="272" marker-end="url(#ah)"/><rect class="bx rs" x="230" y="276" width="388" height="100" rx="8"/><text class="tb" x="244" y="298" text-anchor="start">Core engine  Rust · aci_core</text><text class="ts" x="244" y="320" text-anchor="start">HTTP message signing · directory response signing · JWS/JWK</text><text class="ts" x="244" y="337" text-anchor="start">DPoP · body digest · JSON canonicalization (JCS)</text><text class="ts" x="244" y="354" text-anchor="start">Rate limiting · nonce cache</text><text class="ts" x="230" y="402" text-anchor="start">Added latency target p99 10ms (on key/token cache hit)</text><text class="ts" x="230" y="422" text-anchor="start">Service sees verified identity only: X-ACI-User · Agent · Scopes</text><rect class="bx svc" x="714" y="120" width="176" height="130" rx="8"/><text class="th" x="802.0" y="146" text-anchor="middle">Existing service</text><text class="ts" x="802.0" y="168" text-anchor="middle">REST API or MCP server</text><text class="ts" x="802.0" y="185" text-anchor="middle">Keeps business logic only</text><text class="ts" x="802.0" y="202" text-anchor="middle">Dedupes by idempotency key</text><rect class="bx plug" x="714" y="300" width="176" height="120" rx="10" stroke-dasharray="6 4"/><text class="th" x="802.0" y="324" text-anchor="middle">Admin console</text><text class="ts" x="802.0" y="346" text-anchor="middle">aci-admin (optional)</text><text class="ts" x="802.0" y="363" text-anchor="middle">Admin listener :9101</text><text class="ts" x="802.0" y="380" text-anchor="middle">/admin · /admin/api</text><text class="ts" x="802.0" y="397" text-anchor="middle">/metrics</text><rect class="bx ext" x="714" y="470" width="176" height="74" rx="8"/><text class="tb" x="802.0" y="494" text-anchor="middle">Operator browser</text><text class="ts" x="802.0" y="514" text-anchor="middle">Prometheus scraper</text><rect class="bx dep" x="254" y="470" width="150" height="74" rx="8"/><text class="tb" x="329" y="494" text-anchor="middle">State store</text><text class="ts" x="329" y="514" text-anchor="middle">Memory (1 process)</text><text class="ts" x="329" y="531" text-anchor="middle">or Redis (shared)</text><rect class="bx dep" x="444" y="470" width="150" height="74" rx="8"/><text class="tb" x="519" y="494" text-anchor="middle">Record DB</text><text class="ts" x="519" y="514" text-anchor="middle">Usage · receipt chain</text><text class="ts" x="519" y="531" text-anchor="middle">Config audit (sqlite)</text><line class="ar" x1="174" y1="215" x2="214" y2="215" marker-end="url(#ah)"/><text class="tl" x="194.0" y="207" text-anchor="middle">Request</text><line class="ar" x1="214" y1="356" x2="174" y2="356" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="194.0" y="348" text-anchor="middle">Key lookup</text><line class="ar" x1="214" y1="410" x2="174" y2="500" marker-end="url(#ah)" stroke-dasharray="5 4"/><path class="ar" d="M 24 76 H 10 V 507 H 24" marker-end="url(#ah)" fill="none" stroke-dasharray="5 4"/><line class="ar" x1="634" y1="185" x2="714" y2="185" marker-end="url(#ah)"/><text class="tl" x="674.0" y="177" text-anchor="middle">Internal API</text><line class="ar" x1="714" y1="360" x2="634" y2="360" marker-end="url(#ah)" stroke-dasharray="5 4"/><text class="tl" x="674.0" y="352" text-anchor="middle">Spec v1</text><line class="ar" x1="802.0" y1="470" x2="802.0" y2="420" marker-end="url(#ah)"/><line class="ar" x1="329" y1="440" x2="329" y2="470" marker-end="url(#ah)"/><line class="ar" x1="519" y1="440" x2="519" y2="470" marker-end="url(#ah)"/><text class="ts" x="10" y="590" text-anchor="start">Solid: request path · Dashed: lookup, approval, optional links · Dashed box: install only when needed</text></svg>
+<figcaption>Figure 1. The default install is a single gateway. The admin console is a plugin that you install and attach only when needed.</figcaption>
 </figure>
 
 <div class="tablewrap"><table>
-  <thead><tr><th>구성 요소</th><th>설치</th><th>언어</th><th>하는 일</th></tr></thead>
+  <thead><tr><th>Component</th><th>Install</th><th>Language</th><th>What it does</th></tr></thead>
   <tbody>
-    <tr><td>aci-gateway</td><td><span class="pill ok">필수</span></td><td>Python 3.12 · FastAPI</td><td>
+    <tr><td>aci-gateway</td><td><span class="pill ok">Required</span></td><td>Python 3.12 · FastAPI</td><td>
       <ul style="margin:0;padding-left:18px">
-        <li>요청 처리: 공개 리스너, 요청 파이프라인, 정책·트랜잭션, 상위 서비스 연결</li>
-        <li>기록: 사용량, 영수증</li>
-        <li>운영: 설정 관리자, 지표·이벤트 수집, 플러그인 규격</li>
+        <li>Request handling: public listener, request pipeline, policy and transactions, upstream service connection</li>
+        <li>Records: usage, receipts</li>
+        <li>Operations: config manager, metrics and event collection, plugin spec</li>
       </ul></td></tr>
-    <tr><td>aci_core</td><td><span class="pill ok">필수</span> (게이트웨이에 포함)</td><td>Rust (PyO3 확장)</td><td>
+    <tr><td>aci_core</td><td><span class="pill ok">Required</span> (bundled with the gateway)</td><td>Rust (PyO3 extension)</td><td>
       <ul style="margin:0;padding-left:18px">
-        <li>검증: 요청 서명, 토큰, DPoP, 디렉터리 응답 서명</li>
-        <li>계산: 본문 다이제스트, JSON 정규화</li>
-        <li>제어: 요청량 제한, nonce 캐시</li>
-        <li>같은 엔진을 에이전트용 SDK도 씁니다.</li>
+        <li>Verification: request signatures, tokens, DPoP, directory response signatures</li>
+        <li>Computation: body digest, JSON canonicalization</li>
+        <li>Control: rate limiting, nonce cache</li>
+        <li>The agent SDK uses the same engine.</li>
       </ul></td></tr>
-    <tr><td>상태 저장소</td><td><span class="pill ok">필수</span> (둘 중 하나)</td><td>메모리 또는 Redis</td><td>요청량, nonce, 멱등 키, 금액 한도 사용량을 둡니다. 메모리는 프로세스 1개 전용이고, 여러 대로 늘릴 때는 Redis를 씁니다.</td></tr>
-    <tr><td>기록 DB</td><td><span class="pill ok">필수</span> (자동 생성)</td><td>SQLite</td><td>사용량 기록, 영수증 해시 체인, 설정 변경 감사, 경보 이벤트를 둡니다.</td></tr>
-    <tr><td>aci-admin</td><td><span class="pill mid">선택</span></td><td>Python + React</td><td>관리 콘솔입니다. 관측 화면, 설정 조회·추가·수정·되돌리기, Prometheus <code>/metrics</code>를 제공하고, 별도 포트에서만 열립니다.</td></tr>
+    <tr><td>State store</td><td><span class="pill ok">Required</span> (one of two)</td><td>Memory or Redis</td><td>Holds rate limits, nonces, idempotency keys, and amount limit usage. Memory is for a single process only; use Redis when you scale out to several instances.</td></tr>
+    <tr><td>Record DB</td><td><span class="pill ok">Required</span> (created automatically)</td><td>SQLite</td><td>Holds usage records, the receipt hash chain, config change audit, and alert events.</td></tr>
+    <tr><td>aci-admin</td><td><span class="pill mid">Optional</span></td><td>Python + React</td><td>The admin console. It provides monitoring screens, config viewing, adding, editing and rollback, and Prometheus <code>/metrics</code>, and it is opened only on a separate port.</td></tr>
   </tbody>
 </table></div>
 
-<h3>요청 한 건이 지나는 길</h3>
+<h3>The path of a single request</h3>
 <figure class="dgw">
-<svg class="dg" viewBox="0 0 860 470" role="img" aria-labelledby="dg2t dg2d"><title id="dg2t">요청 한 건의 처리 단계</title><desc id="dg2d">게이트웨이는 요청을 열 단계로 검사합니다. 어느 단계에서든 실패하면 표시된 오류로 거부합니다. 7~9단계는 변경 작업에만 적용됩니다. 서비스 호출 결과는 성공, 요청 전 실패, 결과 불명으로 나뉘어 처리됩니다.</desc><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker></defs><rect class="bx stp" x="10" y="20" width="150" height="96" rx="8"/><text class="num" x="22" y="44" text-anchor="start">1</text><text class="tb" x="44" y="44" text-anchor="start">대상 확인</text><text class="ts" x="22" y="68" text-anchor="start">Host = 공개 주소</text><rect class="bx deny" x="20" y="82" width="130" height="24" rx="5"/><text class="td" x="85.0" y="99" text-anchor="middle">거부 421</text><line class="ar" x1="160" y1="50" x2="182" y2="50" marker-end="url(#ah2)"/><rect class="bx stp" x="182" y="20" width="150" height="96" rx="8"/><text class="num" x="194" y="44" text-anchor="start">2</text><text class="tb" x="216" y="44" text-anchor="start">에이전트 서명</text><text class="ts" x="194" y="68" text-anchor="start">키 디렉터리 서명 키</text><rect class="bx deny" x="192" y="82" width="130" height="24" rx="5"/><text class="td" x="257.0" y="99" text-anchor="middle">거부 401</text><line class="ar" x1="332" y1="50" x2="354" y2="50" marker-end="url(#ah2)"/><rect class="bx stp" x="354" y="20" width="150" height="96" rx="8"/><text class="num" x="366" y="44" text-anchor="start">3</text><text class="tb" x="388" y="44" text-anchor="start">요청량·재전송</text><text class="ts" x="366" y="68" text-anchor="start">에이전트별 · nonce</text><rect class="bx deny" x="364" y="82" width="130" height="24" rx="5"/><text class="td" x="429.0" y="99" text-anchor="middle">거부 429 / 401</text><line class="ar" x1="504" y1="50" x2="526" y2="50" marker-end="url(#ah2)"/><rect class="bx stp" x="526" y="20" width="150" height="96" rx="8"/><text class="num" x="538" y="44" text-anchor="start">4</text><text class="tb" x="560" y="44" text-anchor="start">토큰·DPoP</text><text class="ts" x="538" y="68" text-anchor="start">aud · 만료 · 키 바인딩</text><rect class="bx deny" x="536" y="82" width="130" height="24" rx="5"/><text class="td" x="601.0" y="99" text-anchor="middle">거부 401</text><line class="ar" x1="676" y1="50" x2="698" y2="50" marker-end="url(#ah2)"/><rect class="bx stp" x="698" y="20" width="150" height="96" rx="8"/><text class="num" x="710" y="44" text-anchor="start">5</text><text class="tb" x="732" y="44" text-anchor="start">인자 검증</text><text class="ts" x="710" y="68" text-anchor="start">input_schema</text><rect class="bx deny" x="708" y="82" width="130" height="24" rx="5"/><text class="td" x="773.0" y="99" text-anchor="middle">거부 -32602</text><rect class="bx stp" x="10" y="190" width="150" height="96" rx="8"/><text class="num" x="22" y="214" text-anchor="start">6</text><text class="tb" x="44" y="214" text-anchor="start">권한 범위</text><text class="ts" x="22" y="238" text-anchor="start">도구 → scope</text><rect class="bx deny" x="20" y="252" width="130" height="24" rx="5"/><text class="td" x="85.0" y="269" text-anchor="middle">거부 403</text><line class="ar" x1="160" y1="220" x2="182" y2="220" marker-end="url(#ah2)"/><rect class="bx stp l3" x="182" y="190" width="150" height="96" rx="8"/><text class="num" x="194" y="214" text-anchor="start">7</text><text class="tb" x="216" y="214" text-anchor="start">멱등 키</text><text class="ts" x="194" y="238" text-anchor="start">변경 작업만</text><rect class="bx deny" x="192" y="252" width="130" height="24" rx="5"/><text class="td" x="257.0" y="269" text-anchor="middle">거부 409 / 422 / 429</text><line class="ar" x1="332" y1="220" x2="354" y2="220" marker-end="url(#ah2)"/><rect class="bx stp l3" x="354" y="190" width="150" height="96" rx="8"/><text class="num" x="366" y="214" text-anchor="start">8</text><text class="tb" x="388" y="214" text-anchor="start">금액 한도</text><text class="ts" x="366" y="238" text-anchor="start">RAR 한도 차감</text><rect class="bx deny" x="364" y="252" width="130" height="24" rx="5"/><text class="td" x="429.0" y="269" text-anchor="middle">거부 403 + 거부 영수증</text><line class="ar" x1="504" y1="220" x2="526" y2="220" marker-end="url(#ah2)"/><rect class="bx stp l3" x="526" y="190" width="150" height="96" rx="8"/><text class="num" x="538" y="214" text-anchor="start">9</text><text class="tb" x="560" y="214" text-anchor="start">재승인</text><text class="ts" x="538" y="238" text-anchor="start">CIBA · 서비스 문구</text><rect class="bx deny" x="536" y="252" width="130" height="24" rx="5"/><text class="td" x="601.0" y="269" text-anchor="middle">거부 403 / 401</text><line class="ar" x1="676" y1="220" x2="698" y2="220" marker-end="url(#ah2)"/><rect class="bx stp" x="698" y="190" width="150" height="96" rx="8"/><text class="num" x="710" y="214" text-anchor="start">10</text><text class="tb" x="732" y="214" text-anchor="start">서비스 호출</text><text class="ts" x="710" y="238" text-anchor="start">X-ACI-* 헤더</text><rect class="bx deny" x="708" y="252" width="130" height="24" rx="5"/><text class="td" x="773.0" y="269" text-anchor="middle">결과 분류 ↓</text><path class="ar" d="M 773.0 116 V 150 H 85.0 V 190" marker-end="url(#ah2)" fill="none"/><text class="tl" x="429.0" y="144" text-anchor="middle">검사 통과</text><text class="ts" x="10" y="304" text-anchor="start">7~9단계(옅은 강조)는 변경 작업(mutating 도구)에만 적용됩니다. 조회 도구는 6단계 다음 바로 서비스를 호출합니다.</text><path class="ar" d="M 773.0 286 V 330 H 140 V 350" marker-end="url(#ah2)" fill="none"/><line class="ar" x1="773.0" y1="330" x2="773.0" y2="350" marker-end="url(#ah2)"/><path class="ar" d="M 773.0 330 H 430 V 350" marker-end="url(#ah2)" fill="none"/><rect class="bx out ok" x="10" y="350" width="260" height="92" rx="8"/><text class="tb" x="24" y="376" text-anchor="start">성공</text><text class="ts" x="24" y="400" text-anchor="start">사용량 기록 · 서명 영수증 발급</text><text class="ts" x="24" y="417" text-anchor="start">같은 키 재시도 → 같은 응답·영수증</text><rect class="bx out warn" x="300" y="350" width="260" height="92" rx="8"/><text class="tb" x="314" y="376" text-anchor="start">요청 전 실패 (연결 불가)</text><text class="ts" x="314" y="400" text-anchor="start">서비스는 아무것도 받지 않음</text><text class="ts" x="314" y="417" text-anchor="start">한도 반환 · 멱등 키 해제 → 재시도 가능</text><rect class="bx out bad" x="590" y="350" width="260" height="92" rx="8"/><text class="tb" x="604" y="376" text-anchor="start">결과 불명 (타임아웃·끊김·5xx)</text><text class="ts" x="604" y="400" text-anchor="start">실행됐을 수 있음 → 한도 유지</text><text class="ts" x="604" y="417" text-anchor="start">504/502 저장, 같은 키로 재실행 안 함</text></svg>
-<figcaption>그림 2. 앞 단계에서 거부되면 뒤 단계는 실행되지 않습니다. 서비스는 10단계까지 통과한 요청만 받습니다.</figcaption>
+<svg class="dg" viewBox="0 0 860 470" role="img" aria-labelledby="dg2t dg2d"><title id="dg2t">Processing steps for a single request</title><desc id="dg2d">The gateway checks a request in ten steps. A failure at any step rejects the request with the error shown. Steps 7 to 9 apply only to mutating operations. The result of the service call is classified as success, failure before the request was sent, or unknown outcome.</desc><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker></defs><rect class="bx stp" x="10" y="20" width="150" height="96" rx="8"/><text class="num" x="22" y="44" text-anchor="start">1</text><text class="tb" x="44" y="44" text-anchor="start">Check target</text><text class="ts" x="22" y="68" text-anchor="start">Host = public address</text><rect class="bx deny" x="20" y="82" width="130" height="24" rx="5"/><text class="td" x="85.0" y="99" text-anchor="middle">Reject 421</text><line class="ar" x1="160" y1="50" x2="182" y2="50" marker-end="url(#ah2)"/><rect class="bx stp" x="182" y="20" width="150" height="96" rx="8"/><text class="num" x="194" y="44" text-anchor="start">2</text><text class="tb" x="216" y="44" text-anchor="start">Agent signature</text><text class="ts" x="194" y="68" text-anchor="start">Key-directory signing key</text><rect class="bx deny" x="192" y="82" width="130" height="24" rx="5"/><text class="td" x="257.0" y="99" text-anchor="middle">Reject 401</text><line class="ar" x1="332" y1="50" x2="354" y2="50" marker-end="url(#ah2)"/><rect class="bx stp" x="354" y="20" width="150" height="96" rx="8"/><text class="num" x="366" y="44" text-anchor="start">3</text><text class="tb" x="388" y="44" text-anchor="start">Rate · replay</text><text class="ts" x="366" y="68" text-anchor="start">Per agent · nonce</text><rect class="bx deny" x="364" y="82" width="130" height="24" rx="5"/><text class="td" x="429.0" y="99" text-anchor="middle">Reject 429 / 401</text><line class="ar" x1="504" y1="50" x2="526" y2="50" marker-end="url(#ah2)"/><rect class="bx stp" x="526" y="20" width="150" height="96" rx="8"/><text class="num" x="538" y="44" text-anchor="start">4</text><text class="tb" x="560" y="44" text-anchor="start">Token · DPoP</text><text class="ts" x="538" y="68" text-anchor="start">aud · expiry · key binding</text><rect class="bx deny" x="536" y="82" width="130" height="24" rx="5"/><text class="td" x="601.0" y="99" text-anchor="middle">Reject 401</text><line class="ar" x1="676" y1="50" x2="698" y2="50" marker-end="url(#ah2)"/><rect class="bx stp" x="698" y="20" width="150" height="96" rx="8"/><text class="num" x="710" y="44" text-anchor="start">5</text><text class="tb" x="732" y="44" text-anchor="start">Validate args</text><text class="ts" x="710" y="68" text-anchor="start">input_schema</text><rect class="bx deny" x="708" y="82" width="130" height="24" rx="5"/><text class="td" x="773.0" y="99" text-anchor="middle">Reject -32602</text><rect class="bx stp" x="10" y="190" width="150" height="96" rx="8"/><text class="num" x="22" y="214" text-anchor="start">6</text><text class="tb" x="44" y="214" text-anchor="start">Scope</text><text class="ts" x="22" y="238" text-anchor="start">Tool → scope</text><rect class="bx deny" x="20" y="252" width="130" height="24" rx="5"/><text class="td" x="85.0" y="269" text-anchor="middle">Reject 403</text><line class="ar" x1="160" y1="220" x2="182" y2="220" marker-end="url(#ah2)"/><rect class="bx stp l3" x="182" y="190" width="150" height="96" rx="8"/><text class="num" x="194" y="214" text-anchor="start">7</text><text class="tb" x="216" y="214" text-anchor="start">Idempotency key</text><text class="ts" x="194" y="238" text-anchor="start">Mutating only</text><rect class="bx deny" x="192" y="252" width="130" height="24" rx="5"/><text class="td" x="257.0" y="269" text-anchor="middle">Reject 409 / 422 / 429</text><line class="ar" x1="332" y1="220" x2="354" y2="220" marker-end="url(#ah2)"/><rect class="bx stp l3" x="354" y="190" width="150" height="96" rx="8"/><text class="num" x="366" y="214" text-anchor="start">8</text><text class="tb" x="388" y="214" text-anchor="start">Amount limit</text><text class="ts" x="366" y="238" text-anchor="start">Deduct RAR limit</text><rect class="bx deny" x="364" y="252" width="130" height="24" rx="5"/><text class="td" x="429.0" y="269" text-anchor="middle">Reject 403 + denial receipt</text><line class="ar" x1="504" y1="220" x2="526" y2="220" marker-end="url(#ah2)"/><rect class="bx stp l3" x="526" y="190" width="150" height="96" rx="8"/><text class="num" x="538" y="214" text-anchor="start">9</text><text class="tb" x="560" y="214" text-anchor="start">Re-approval</text><text class="ts" x="538" y="238" text-anchor="start">CIBA · service wording</text><rect class="bx deny" x="536" y="252" width="130" height="24" rx="5"/><text class="td" x="601.0" y="269" text-anchor="middle">Reject 403 / 401</text><line class="ar" x1="676" y1="220" x2="698" y2="220" marker-end="url(#ah2)"/><rect class="bx stp" x="698" y="190" width="150" height="96" rx="8"/><text class="num" x="710" y="214" text-anchor="start">10</text><text class="tb" x="732" y="214" text-anchor="start">Call service</text><text class="ts" x="710" y="238" text-anchor="start">X-ACI-* headers</text><rect class="bx deny" x="708" y="252" width="130" height="24" rx="5"/><text class="td" x="773.0" y="269" text-anchor="middle">Classify result ↓</text><path class="ar" d="M 773.0 116 V 150 H 85.0 V 190" marker-end="url(#ah2)" fill="none"/><text class="tl" x="429.0" y="144" text-anchor="middle">Checks passed</text><text class="ts" x="10" y="304" text-anchor="start">Steps 7-9 (lightly highlighted) apply only to mutating tools. Read-only tools call the service right after step 6.</text><path class="ar" d="M 773.0 286 V 330 H 140 V 350" marker-end="url(#ah2)" fill="none"/><line class="ar" x1="773.0" y1="330" x2="773.0" y2="350" marker-end="url(#ah2)"/><path class="ar" d="M 773.0 330 H 430 V 350" marker-end="url(#ah2)" fill="none"/><rect class="bx out ok" x="10" y="350" width="260" height="92" rx="8"/><text class="tb" x="24" y="376" text-anchor="start">Success</text><text class="ts" x="24" y="400" text-anchor="start">Log usage · issue signed receipt</text><text class="ts" x="24" y="417" text-anchor="start">Retry with same key → same response, receipt</text><rect class="bx out warn" x="300" y="350" width="260" height="92" rx="8"/><text class="tb" x="314" y="376" text-anchor="start">Failed before sending (no connection)</text><text class="ts" x="314" y="400" text-anchor="start">Service received nothing</text><text class="ts" x="314" y="417" text-anchor="start">Limit returned · key released → retry OK</text><rect class="bx out bad" x="590" y="350" width="260" height="92" rx="8"/><text class="tb" x="604" y="376" text-anchor="start">Unknown (timeout · drop · 5xx)</text><text class="ts" x="604" y="400" text-anchor="start">May have executed → limit kept</text><text class="ts" x="604" y="417" text-anchor="start">504/502 stored, no re-run on same key</text></svg>
+<figcaption>Figure 2. If a request is rejected at an early step, later steps do not run. The service receives only requests that passed through step 10.</figcaption>
 </figure>
 <ul>
-  <li><strong>싸고 빠른 검사를 먼저 합니다:</strong> 주소·서명·요청량처럼 계산이 적은 검사를 앞에 둡니다. 그래서 위조 요청과 과다 요청은 토큰을 검증하기 전에 걸러집니다.</li>
-  <li><strong>거래 단계는 변경 작업만 거칩니다:</strong> 예약·결제·취소 같은 도구는 멱등 키, 금액 한도, 재승인을 차례로 통과해야 하고, 결과마다 서명 영수증이 남습니다. 요청이 막힌 경우에도 "거부" 영수증이 남습니다.</li>
-  <li><strong>결과가 불명확하면 다시 실행하지 않습니다:</strong> 서비스가 요청을 받았는지 알 수 없는 실패(타임아웃, 연결 끊김, 5xx)는 실행됐을 수도 있다고 봅니다. 이때는 한도를 돌려주지 않고, 같은 멱등 키로 재시도해도 다시 실행하지 않습니다. 이중 결제를 막기 위해서입니다.</li>
-  <li><strong>설정 변경도 같은 원칙을 따릅니다:</strong> 관리 콘솔에서 바꾼 설정은 검증을 통과해야 적용되고, 처리 중인 요청은 바뀌기 전 설정으로 끝까지 처리됩니다. 모든 변경은 이력과 감사 기록으로 남고 되돌릴 수 있습니다.</li>
+  <li><strong>Cheap, fast checks come first:</strong> Checks that need little computation, such as address, signature, and rate, are placed at the front. Forged and excessive requests are therefore filtered out before the token is verified.</li>
+  <li><strong>Only mutating operations go through the transaction steps:</strong> Tools such as booking, payment, and cancellation must pass the idempotency key, amount limit, and re-approval in turn, and every outcome leaves a signed receipt. Even when a request is blocked, a "denial" receipt is recorded.</li>
+  <li><strong>When the outcome is unclear, the request is not run again:</strong> A failure where it cannot be known whether the service received the request (timeout, dropped connection, 5xx) is treated as possibly executed. In that case the limit is not returned, and a retry with the same idempotency key does not run the operation again. This prevents double payment.</li>
+  <li><strong>Config changes follow the same principle:</strong> A setting changed in the admin console takes effect only after it passes validation, and requests already in progress finish with the settings that applied before the change. Every change is kept in history and audit records and can be rolled back.</li>
 </ul>
 </section>
 
 <section id="install" aria-labelledby="h-install">
-<h2 id="h-install"><span class="no">18</span>설치 가이드</h2>
-<p>대상은 기존 서비스 앞에 ACI 게이트웨이를 두려는 <strong>서비스 운영자</strong>입니다. 게이트웨이만 설치해도 ACI의 모든 기능(L1~L3)이 동작합니다. 관리 콘솔은 원할 때 덧붙입니다.</p>
+<h2 id="h-install"><span class="no">18</span>Installation guide</h2>
+<p>This guide is for <strong>service operators</strong> who want to put an ACI gateway in front of an existing service. Installing the gateway alone enables every ACI feature (L1 to L3). Add the admin console when you want it.</p>
 
 <div class="who">
-  <div><b>준비물</b>Linux 서버, Python 3.12, Rust 툴체인(소스에서 빌드할 때), 공개 HTTPS 주소, 그리고 앞단에서 TLS를 종료할 로드밸런서나 리버스 프록시</div>
-  <div><b>미리 정할 것</b>공개할 도구와 권한 범위, 상위 서비스 주소(REST 또는 MCP), 토큰을 발급할 인가 서버, 허용할 에이전트 운영사</div>
-  <div><b>여러 대로 운영할 때</b>Redis 1대(단일 또는 Sentinel)가 필요합니다. Redis Cluster는 아직 지원하지 않습니다.</div>
+  <div><b>What you need</b>A Linux server, Python 3.12, a Rust toolchain (when building from source), a public HTTPS address, and a load balancer or reverse proxy in front to terminate TLS</div>
+  <div><b>Decide in advance</b>The tools and scopes to expose, the upstream service address (REST or MCP), the authorization server that issues tokens, and the agent operators to allow</div>
+  <div><b>For multi-instance operation</b>You need one Redis (single node or Sentinel). Redis Cluster is not supported yet.</div>
 </div>
 
-<h3>기본 설치: 게이트웨이만</h3>
+<h3>Basic install: gateway only</h3>
 <ol class="steps">
-  <li><p><strong>설치합니다.</strong> 저장소 루트에서 Rust 핵심 엔진을 빌드한 뒤 게이트웨이를 설치합니다.</p>
+  <li><p><strong>Install.</strong> From the repository root, build the Rust core engine and then install the gateway.</p>
 <pre class="code"><code>python3.12 -m venv .venv
 .venv/bin/pip install maturin
 (cd core/aci-core-py &amp;&amp; VIRTUAL_ENV=$PWD/../../.venv ../../.venv/bin/maturin develop --release)
-.venv/bin/pip install -e gateway            # Redis를 쓸 때: -e 'gateway[redis]'</code></pre></li>
-  <li><p><strong>영수증 서명 키를 만듭니다.</strong> 게이트웨이가 발급하는 영수증에 서명할 Ed25519 개인키입니다. 공개키는 <code>/.well-known/aci-receipt-keys.json</code>으로 자동 공개됩니다.</p>
+.venv/bin/pip install -e gateway            # When using Redis: -e 'gateway[redis]'</code></pre></li>
+  <li><p><strong>Create the receipt signing key.</strong> This is the Ed25519 private key that signs the receipts the gateway issues. The public key is published automatically at <code>/.well-known/aci-receipt-keys.json</code>.</p>
 <pre class="code"><code>mkdir -p keys
 .venv/bin/python -c "import aci_core; print(aci_core.generate_ed25519_jwk())" &gt; keys/receipt.jwk.json
 chmod 600 keys/receipt.jwk.json</code></pre></li>
-  <li><p><strong><code>gateway.yaml</code>을 씁니다.</strong> 아래는 REST API 하나를 도구 두 개로 여는 최소 설정입니다. 전체 항목은 <code>examples/restaurant/gateway.yaml</code>과 <code>gateway/README.md</code>에 있습니다.</p>
-<pre class="code"><code>public_base_url: "https://aci.myshop.example"   # 에이전트가 접속할 공개 주소
-service: { name: "마이숍", operator: "myshop.example" }
+  <li><p><strong>Write <code>gateway.yaml</code>.</strong> Below is a minimal configuration that exposes one REST API as two tools. All options are in <code>examples/restaurant/gateway.yaml</code> and <code>gateway/README.md</code>.</p>
+<pre class="code"><code>public_base_url: "https://aci.myshop.example"   # Public address agents connect to
+service: { name: "My Shop", operator: "myshop.example" }
 upstream: { type: rest, base_url: "http://10.0.0.12:8080", timeout_s: 10 }
 authorization:
   issuer: "https://login.myshop.example"
@@ -768,7 +769,7 @@ agents:
     - "https://agent.example/.well-known/http-message-signatures-directory"
 metering:  { db_path: "var/aci.db", price_krw: { "aci:read": 0, "aci:purchase": 50 } }
 receipts:  { signing_key_file: "keys/receipt.jwk.json" }
-state:     { backend: memory }                  # 여러 대: { backend: redis, redis_url: "redis://..." }
+state:     { backend: memory }                  # Multiple instances: { backend: redis, redis_url: "redis://..." }
 tools:
   product.search:
     scope: "aci:read"
@@ -776,303 +777,303 @@ tools:
     rest: { method: GET, path: "/products" }
   order.create:
     scope: "aci:purchase"
-    mutating: true                              # 멱등 키·한도·영수증 적용
+    mutating: true                              # Idempotency key, limit, and receipt apply
     amount: { value: "/total", currency_const: "KRW" }
     input_schema:
       type: object
       properties: { product_id: { type: string }, total: { type: integer, minimum: 0 } }
       required: [product_id, total]
     rest: { method: POST, path: "/orders" }</code></pre></li>
-  <li><p><strong>실행합니다.</strong> 게이트웨이는 내부 포트에서 요청을 받고, 공개 HTTPS는 앞단 프록시가 받아서 넘겨 줍니다.</p>
+  <li><p><strong>Run it.</strong> The gateway accepts requests on an internal port, and the proxy in front receives public HTTPS and forwards it.</p>
 <pre class="code"><code>.venv/bin/python -m aci_gateway --config gateway.yaml --host 127.0.0.1 --port 8000</code></pre></li>
-  <li><p><strong>동작을 확인합니다.</strong> 아래 세 주소가 모두 응답하면 에이전트를 붙일 준비가 끝난 것입니다.</p>
+  <li><p><strong>Check that it works.</strong> When all three addresses below respond, you are ready to connect agents.</p>
 <pre class="code"><code>curl -s https://aci.myshop.example/healthz
-curl -s https://aci.myshop.example/.well-known/aci.json            # 매니페스트: 도구·범위·요금
+curl -s https://aci.myshop.example/.well-known/aci.json            # Manifest: tools, scopes, prices
 curl -s https://aci.myshop.example/.well-known/oauth-protected-resource/mcp</code></pre></li>
 </ol>
 
-<h3>운영 전 점검</h3>
+<h3>Pre-production checklist</h3>
 <div class="tablewrap"><table>
-  <thead><tr><th>항목</th><th>권장 설정</th><th>이유</th></tr></thead>
+  <thead><tr><th>Item</th><th>Recommended setting</th><th>Reason</th></tr></thead>
   <tbody>
-    <tr><td>개발용 옵션</td><td><code>dev:</code> 블록 삭제</td><td>http 디렉터리 허용과 사설 IP 허용은 데모 전용입니다.</td></tr>
-    <tr><td>상위 서비스 접근</td><td>게이트웨이 IP에서 오는 요청만 허용</td><td>게이트웨이를 거치지 않은 호출은 서명·한도 검사를 받지 않습니다.</td></tr>
-    <tr><td>프로세스 수</td><td>메모리 저장소면 1개, 늘릴 때는 Redis로 전환</td><td>메모리 저장소로 여러 프로세스를 띄우면 게이트웨이가 시작을 거부합니다.</td></tr>
-    <tr><td>변경 작업 토큰</td><td><code>require_dpop: true</code></td><td>토큰이 유출돼도 에이전트 키가 없으면 쓸 수 없습니다.</td></tr>
-    <tr><td>디렉터리 응답 서명</td><td><code>directory.require_signed_response: true</code>(기본값)</td><td>운영사가 갖고 있지 않은 키가 디렉터리에 끼어드는 것을 막습니다.</td></tr>
-    <tr><td>감사 기록 외부 보관</td><td>Prometheus나 로그 시스템에 <code>aci_config_audit_head</code> 지표와 <code>config_change</code> 이벤트 보관</td><td>DB 쓰기 권한을 가진 사람이 감사 기록을 고치거나 끝부분을 지우면, 바깥에 남겨 둔 마지막 기록 위치와 대조해야 찾아낼 수 있습니다.</td></tr>
-    <tr><td>백업</td><td><code>var/aci.db</code>와 <code>config_history</code> 디렉터리</td><td>영수증 체인과 설정 감사 기록은 분쟁·감사에 대응할 자료입니다(기본 5년 보존).</td></tr>
+    <tr><td>Development options</td><td>Delete the <code>dev:</code> block</td><td>Allowing http directories and private IPs is for demos only.</td></tr>
+    <tr><td>Upstream service access</td><td>Allow only requests coming from the gateway IP</td><td>Calls that bypass the gateway skip signature and limit checks.</td></tr>
+    <tr><td>Number of processes</td><td>1 with the memory store; switch to Redis to scale out</td><td>If you start several processes with the memory store, the gateway refuses to start.</td></tr>
+    <tr><td>Tokens for mutating operations</td><td><code>require_dpop: true</code></td><td>Even if a token leaks, it cannot be used without the agent key.</td></tr>
+    <tr><td>Directory response signing</td><td><code>directory.require_signed_response: true</code> (default)</td><td>Prevents keys the operator does not hold from being slipped into the directory.</td></tr>
+    <tr><td>Off-box audit retention</td><td>Keep the <code>aci_config_audit_head</code> metric and <code>config_change</code> events in Prometheus or a log system</td><td>If someone with DB write access edits the audit records or deletes the tail, it can be detected only by comparing against the last record position kept outside.</td></tr>
+    <tr><td>Backup</td><td><code>var/aci.db</code> and the <code>config_history</code> directory</td><td>The receipt chain and config audit records are material for disputes and audits (kept 5 years by default).</td></tr>
   </tbody>
 </table></div>
 
-<h3>선택 설치: 관리 콘솔 플러그인</h3>
-<p>콘솔이 없어도 게이트웨이는 그대로 동작합니다.</p>
+<h3>Optional install: admin console plugin</h3>
+<p>The gateway works the same without the console.</p>
 <ul>
-  <li>플러그인을 설치만 하고 설정에 적지 않으면 불러오지 않습니다.</li>
-  <li>설정에 적었는데 설치하지 않았으면, 설치 방법을 안내하고 시작을 멈춥니다.</li>
+  <li>If you install the plugin but do not list it in the config, it is not loaded.</li>
+  <li>If you list it in the config but have not installed it, the gateway prints how to install it and stops starting.</li>
 </ul>
 <ol class="steps">
-  <li><p><strong>플러그인을 설치합니다.</strong> 화면은 빌드된 상태로 패키지에 들어 있어서 Node.js가 필요 없습니다.</p>
-<pre class="code"><code>.venv/bin/pip install -e plugins/aci-admin      # 배포판: pip install 'aci-gateway[admin]'</code></pre></li>
-  <li><p><strong>접속 토큰을 만듭니다.</strong> 토큰은 한 번만 출력되고, 설정에는 해시값만 들어갑니다. 조회만 하는 사람은 <code>viewer</code>, 설정을 바꾸는 사람은 <code>editor</code>로 만듭니다.</p>
+  <li><p><strong>Install the plugin.</strong> The UI is bundled in the package already built, so Node.js is not needed.</p>
+<pre class="code"><code>.venv/bin/pip install -e plugins/aci-admin      # Release: pip install 'aci-gateway[admin]'</code></pre></li>
+  <li><p><strong>Create an access token.</strong> The token is printed only once, and only its hash goes into the config. Create <code>viewer</code> for people who only view, and <code>editor</code> for people who change settings.</p>
 <pre class="code"><code>.venv/bin/python -m aci_admin token --name platform --role editor</code></pre></li>
-  <li><p><strong>설정에 플러그인을 적고 게이트웨이를 다시 시작합니다.</strong></p>
+  <li><p><strong>Add the plugin to the config and restart the gateway.</strong></p>
 <pre class="code"><code>plugins:
   admin:
-    bind: "127.0.0.1:9101"                       # 공개 포트와 분리. 외부 주소면 tls 필수
+    bind: "127.0.0.1:9101"                       # Separate from the public port. tls is required for an external address
     tokens:
-      - { name: "platform", role: editor, sha256: "&lt;2단계 출력값&gt;" }
+      - { name: "platform", role: editor, sha256: "&lt;output of step 2&gt;" }
 config_history: { dir: "var/config-history", keep: 50 }</code></pre></li>
-  <li><p><strong>접속합니다.</strong></p>
+  <li><p><strong>Connect.</strong></p>
     <ul>
-      <li>브라우저에서 <code>http://127.0.0.1:9101/admin/</code>을 열고 토큰을 입력합니다.</li>
-      <li>원격에서 볼 때는 SSH 터널이나 사내망 TLS 주소를 씁니다.</li>
-      <li>Prometheus는 같은 포트의 <code>/metrics</code>를 viewer 토큰으로 수집합니다.</li>
+      <li>Open <code>http://127.0.0.1:9101/admin/</code> in a browser and enter the token.</li>
+      <li>To view it remotely, use an SSH tunnel or an internal-network TLS address.</li>
+      <li>Prometheus scrapes <code>/metrics</code> on the same port with a viewer token.</li>
     </ul></li>
 </ol>
 
-<h3>한 번에 체험하기</h3>
-<p>예시 레스토랑 데모는 가짜 서비스, 에이전트 키 디렉터리, 인가 서버를 모두 띄운 뒤 15단계를 자동으로 실행합니다.</p>
+<h3>Try it all at once</h3>
+<p>The Example Restaurant demo starts a fake service, an agent key directory, and an authorization server, then runs 15 steps automatically.</p>
 <ul>
-  <li>정상 흐름: 발견, 토큰 발급, 조회, 결제 재승인, 영수증 발급, 같은 키 재시도</li>
-  <li>거부 흐름: 한도 초과, 사용자 거부, 탈취한 토큰 사용, 서명 없는 디렉터리 등</li>
+  <li>Normal flow: discovery, token issuance, lookup, payment re-approval, receipt issuance, retry with the same key</li>
+  <li>Rejection flow: limit exceeded, user denial, use of a stolen token, unsigned directory, and more</li>
 </ul>
-<pre class="code"><code>bash examples/restaurant/run_demo.sh            # 게이트웨이만
-bash examples/restaurant/run_demo.sh --admin    # 콘솔(:9101)까지 띄우고 유지, 토큰은 var/admin-tokens.txt</code></pre>
+<pre class="code"><code>bash examples/restaurant/run_demo.sh            # Gateway only
+bash examples/restaurant/run_demo.sh --admin    # Also starts and keeps the console (:9101); token in var/admin-tokens.txt</code></pre>
 </section>
 
 <section id="integrate" aria-labelledby="h-integrate">
-<h2 id="h-integrate"><span class="no">19</span>연동 가이드</h2>
-<p>ACI에는 네 당사자가 연결됩니다. 각자 무엇을 준비하고 무엇을 받는지 정리합니다.</p>
+<h2 id="h-integrate"><span class="no">19</span>Integration guide</h2>
+<p>Four parties connect through ACI. This section lists what each one prepares and what each one receives.</p>
 
 <div class="tablewrap"><table>
-  <thead><tr><th>당사자</th><th>준비할 것</th><th>받는 것</th></tr></thead>
+  <thead><tr><th>Party</th><th>What to prepare</th><th>What it receives</th></tr></thead>
   <tbody>
-    <tr><td>서비스(상위 API)</td><td>도구-API 매핑, 멱등 키 처리, 게이트웨이 외 접근 차단</td><td>검증된 신원 헤더, 서명 영수증, 사용량 기록</td></tr>
-    <tr><td>에이전트 운영사</td><td>서명 키, 서명된 키 디렉터리, 인가 서버 등록</td><td>매니페스트, 도구 호출 결과, 영수증</td></tr>
-    <tr><td>인가 서버</td><td>JWT 접근 토큰 발급(DPoP·RAR), CIBA 재승인</td><td>게이트웨이의 재승인 요청</td></tr>
-    <tr><td>운영·관제</td><td>Prometheus, 경보 채널</td><td>지표, 이벤트, 설정 감사 기록</td></tr>
+    <tr><td>Service (upstream API)</td><td>Tool-to-API mapping, idempotency key handling, blocking access that bypasses the gateway</td><td>Verified identity headers, signed receipts, usage records</td></tr>
+    <tr><td>Agent operator</td><td>Signing key, signed key directory, authorization server registration</td><td>Manifest, tool call results, receipts</td></tr>
+    <tr><td>Authorization server</td><td>Issuing JWT access tokens (DPoP, RAR), CIBA re-approval</td><td>Re-approval requests from the gateway</td></tr>
+    <tr><td>Operations and monitoring</td><td>Prometheus, alert channel</td><td>Metrics, events, configuration audit records</td></tr>
   </tbody>
 </table></div>
 
-<h3>A. 서비스 연결 (서비스 운영자)</h3>
-<p><strong>연결 방식을 고릅니다.</strong></p>
+<h3>A. Connecting a service (service operator)</h3>
+<p><strong>Choose a connection mode.</strong></p>
 <ul>
-  <li><strong>변환 방식</strong>(<code>upstream.type: rest</code>): REST API만 있을 때 씁니다. 게이트웨이가 MCP 서버 역할을 대신합니다.</li>
-  <li><strong>통과 방식</strong>(<code>upstream.type: mcp</code>): 이미 MCP 서버가 있을 때 씁니다. 게이트웨이는 앞에서 검사만 하고 요청을 넘깁니다.</li>
+  <li><strong>Translation mode</strong> (<code>upstream.type: rest</code>): Use this when you only have a REST API. The gateway acts as the MCP server on your behalf.</li>
+  <li><strong>Pass-through mode</strong> (<code>upstream.type: mcp</code>): Use this when you already have an MCP server. The gateway only inspects requests at the front and then forwards them.</li>
 </ul>
 <div class="tablewrap"><table>
-  <thead><tr><th>변환 방식 설정</th><th>뜻</th></tr></thead>
+  <thead><tr><th>Translation mode setting</th><th>Meaning</th></tr></thead>
   <tbody>
-    <tr><td><code>rest: { method, path }</code></td><td>도구를 부를 API입니다. <code>{reservation_id}</code>처럼 경로에 인자를 넣을 수 있습니다. 나머지 인자는 GET이면 쿼리로, 그 밖의 메서드면 JSON 본문으로 갑니다.</td></tr>
-    <tr><td><code>input_schema</code></td><td>인자 형식입니다. 정의하지 않은 필드는 거부됩니다(중첩 객체 포함).</td></tr>
-    <tr><td><code>mutating: true</code></td><td>상태를 바꾸는 도구입니다. 멱등 키, 금액 한도, 재승인, 영수증이 적용됩니다.</td></tr>
-    <tr><td><code>amount</code></td><td>결제 금액이 들어 있는 인자 위치(JSON Pointer)와 통화입니다. 게이트웨이가 이 값을 토큰의 금액 한도와 비교합니다.</td></tr>
-    <tr><td><code>approval_message</code></td><td>재승인 때 사용자 휴대폰에 보일 문구 틀입니다. 에이전트가 보낸 설명을 쓰지 않고, 검증된 인자로 게이트웨이가 문구를 만듭니다.</td></tr>
+    <tr><td><code>rest: { method, path }</code></td><td>The API that the tool calls. You can put arguments in the path, such as <code>{reservation_id}</code>. The remaining arguments go in the query string for GET and in a JSON body for other methods.</td></tr>
+    <tr><td><code>input_schema</code></td><td>The argument format. Fields that are not defined are rejected (including those in nested objects).</td></tr>
+    <tr><td><code>mutating: true</code></td><td>The tool changes state. Idempotency keys, amount limits, re-approval, and receipts apply.</td></tr>
+    <tr><td><code>amount</code></td><td>The argument location (JSON Pointer) that holds the payment amount, and its currency. The gateway compares this value with the amount limit in the token.</td></tr>
+    <tr><td><code>approval_message</code></td><td>A template for the text shown on the user's phone during re-approval. The gateway builds the text from verified arguments and does not use any description sent by the agent.</td></tr>
   </tbody>
 </table></div>
-<p><strong>서비스가 받는 요청</strong>에는 사용자 토큰이나 에이전트 서명이 들어 있지 않습니다. 대신 게이트웨이가 확인한 결과만 헤더로 전달됩니다.</p>
+<p><strong>The request a service receives</strong> contains neither the user token nor the agent signature. Only the results the gateway has verified are passed along as headers.</p>
 <div class="tablewrap"><table>
-  <thead><tr><th>헤더</th><th>내용</th><th>서비스가 할 일</th></tr></thead>
+  <thead><tr><th>Header</th><th>Content</th><th>What the service does</th></tr></thead>
   <tbody>
-    <tr><td><code>X-ACI-User</code></td><td>토큰의 사용자 식별자(sub)</td><td>회원 계정과 연결</td></tr>
-    <tr><td><code>X-ACI-Agent</code></td><td>에이전트 키 디렉터리 주소</td><td>운영사별 통계·정책</td></tr>
-    <tr><td><code>X-ACI-Scopes</code></td><td>이번 호출에 쓰인 권한 범위</td><td>추가 권한 확인(선택)</td></tr>
-    <tr><td><code>X-ACI-Request-Id</code></td><td>게이트웨이 요청 번호</td><td>로그 대조</td></tr>
-    <tr><td><code>Idempotency-Key</code></td><td>변경 작업의 멱등 키(에이전트·사용자별로 해시한 값)</td><td><strong>같은 키는 한 번만 처리</strong>합니다. 게이트웨이도 중복을 막지만, 결과 불명 상황에서는 이것이 마지막 방어선입니다.</td></tr>
+    <tr><td><code>X-ACI-User</code></td><td>The user identifier (sub) from the token</td><td>Link to the member account</td></tr>
+    <tr><td><code>X-ACI-Agent</code></td><td>The agent's key directory address</td><td>Per-operator statistics and policy</td></tr>
+    <tr><td><code>X-ACI-Scopes</code></td><td>The scopes used for this call</td><td>Additional permission checks (optional)</td></tr>
+    <tr><td><code>X-ACI-Request-Id</code></td><td>The gateway request number</td><td>Log reconciliation</td></tr>
+    <tr><td><code>Idempotency-Key</code></td><td>The idempotency key for a mutating operation (hashed per agent and user)</td><td><strong>Process the same key only once.</strong> The gateway also prevents duplicates, but when the outcome is unknown this is the last line of defense.</td></tr>
   </tbody>
 </table></div>
-<p><strong>응답 상태 코드의 뜻</strong>도 정해져 있습니다.</p>
+<p><strong>The meaning of response status codes</strong> is also defined.</p>
 <ul>
-  <li><strong>400·404·409·422:</strong> "요청을 거절했고 아무것도 바뀌지 않았다"로 봅니다. 과금 대상인 도구 오류로 처리합니다.</li>
-  <li><strong>5xx와 타임아웃:</strong> "실행됐을 수도 있다"로 봅니다. 그래서 서비스가 실패를 5xx로 돌려줄 때는, 실제로 아무것도 바뀌지 않았는지 확인할 수 있는 조회 API를 함께 두는 것이 좋습니다.</li>
+  <li><strong>400, 404, 409, 422:</strong> Treated as "the request was rejected and nothing changed." They are handled as billable tool errors.</li>
+  <li><strong>5xx and timeouts:</strong> Treated as "it may have been executed." So when a service returns a failure as 5xx, it should also provide a lookup API that can confirm whether anything actually changed.</li>
 </ul>
 
-<h3>B. 에이전트 연결 (에이전트 운영사)</h3>
+<h3>B. Connecting an agent (agent operator)</h3>
 <ol class="steps">
-  <li><p><strong>서명 키를 만들고 키 디렉터리를 게시합니다.</strong></p>
+  <li><p><strong>Create a signing key and publish the key directory.</strong></p>
     <ul>
-      <li>Ed25519 키의 공개키를 운영사 도메인의 <code>/.well-known/http-message-signatures-directory</code>에 JWKS로 올립니다.</li>
-      <li><strong>응답마다 디렉터리 서명</strong>을 붙입니다. 키마다 서명 한 개, 만료 시각 필수, 유효 기간은 최대 24시간입니다.</li>
+      <li>Publish the public key of an Ed25519 key as a JWKS at <code>/.well-known/http-message-signatures-directory</code> on the operator's domain.</li>
+      <li>Attach a <strong>directory signature to every response</strong>. Use one signature per key, an expiry time is required, and the validity period is at most 24 hours.</li>
     </ul>
 <pre class="code"><code>sig_input, sig = aci_core.sign_directory_response(
     "agent.example", private_jwks_json, created=now, expires=now + 3600)
-# 응답 헤더: Content-Type: application/http-message-signatures-directory+json
+# Response headers: Content-Type: application/http-message-signatures-directory+json
 #           Signature-Input: sig_input   Signature: sig</code></pre></li>
-  <li><p><strong>서비스에 등록합니다.</strong> 서비스 매니페스트의 <code>agent_registration</code> 주소에서 운영사 정보와 디렉터리 주소를 등록합니다. 서비스는 이 주소를 <code>allowed_directories</code>에 넣습니다.</p></li>
-  <li><p><strong>매니페스트를 읽고 토큰을 받습니다.</strong></p>
+  <li><p><strong>Register with the service.</strong> At the <code>agent_registration</code> address in the service manifest, register the operator information and the directory address. The service adds this address to <code>allowed_directories</code>.</p></li>
+  <li><p><strong>Read the manifest and obtain a token.</strong></p>
     <ul>
-      <li><code>/.well-known/aci.json</code>에서 도구, 권한 범위, 요금을 확인합니다.</li>
-      <li>인가 서버에서 OAuth 2.1 + PKCE로 사용자 동의를 받습니다.</li>
-      <li>변경 작업에 쓸 토큰은 DPoP로 에이전트 키에 묶어서 받고, 금액 한도(<code>authorization_details</code>)도 함께 받습니다.</li>
+      <li>Check the tools, scopes, and pricing at <code>/.well-known/aci.json</code>.</li>
+      <li>Get user consent from the authorization server using OAuth 2.1 + PKCE.</li>
+      <li>For mutating operations, get a token bound to the agent key with DPoP, together with an amount limit (<code>authorization_details</code>).</li>
     </ul></li>
-  <li><p><strong>요청마다 서명합니다.</strong> MCP 요청(<code>POST /mcp</code>)에 다음 헤더를 붙입니다.</p>
+  <li><p><strong>Sign every request.</strong> Attach the following headers to the MCP request (<code>POST /mcp</code>).</p>
 <pre class="code"><code>Signature-Agent: "https://agent.example/.well-known/http-message-signatures-directory"
 Content-Digest:  sha-256=:...:
-Authorization:   DPoP eyJ...            DPoP: eyJ...   (변경 작업)
-Idempotency-Key: "booking-7f3a"         (변경 작업, 재시도 때 같은 값)
+Authorization:   DPoP eyJ...            DPoP: eyJ...   (mutating operations)
+Idempotency-Key: "booking-7f3a"         (mutating operations, same value on retry)
 Signature-Input: sig1=("@method" "@authority" "@path" "content-digest" "authorization" "dpop"
-                 "signature-agent");created=...;expires=...;nonce="...";keyid="&lt;JWK 지문&gt;";tag="web-bot-auth"
+                 "signature-agent");created=...;expires=...;nonce="...";keyid="&lt;JWK thumbprint&gt;";tag="web-bot-auth"
 Signature:       sig1=:...:</code></pre></li>
-  <li><p><strong>영수증을 보관합니다.</strong> 변경 작업 응답에 담긴 영수증(JWS)을 <code>/.well-known/aci-receipt-keys.json</code>의 공개키로 검증합니다. 그다음 사용자에게 보여 주거나 분쟁에 대비해 보관합니다.</p></li>
+  <li><p><strong>Keep the receipts.</strong> Verify the receipt (JWS) in a mutating operation's response with the public key at <code>/.well-known/aci-receipt-keys.json</code>. Then show it to the user or keep it in case of a dispute.</p></li>
 </ol>
-<p><strong>오류 대응표:</strong> 에이전트는 아래 규칙에 따라 재시도 여부를 정합니다.</p>
+<p><strong>Error handling table:</strong> The agent decides whether to retry according to the rules below.</p>
 <div class="tablewrap"><table>
-  <thead><tr><th>응답</th><th>뜻</th><th>에이전트가 할 일</th></tr></thead>
+  <thead><tr><th>Response</th><th>Meaning</th><th>What the agent does</th></tr></thead>
   <tbody>
-    <tr><td>401 <code>aci_signature_invalid</code> / <code>aci_signature_replay</code></td><td>서명·디렉터리 문제 / nonce 재사용</td><td>서명 구성, 시계, 디렉터리 서명을 점검하고 새 nonce로 다시 서명</td></tr>
-    <tr><td>401 <code>aci_token_invalid</code></td><td>토큰 만료, 대상 불일치, DPoP 오류</td><td>토큰을 갱신하고 DPoP 증명을 다시 생성</td></tr>
-    <tr><td>401 <code>aci_step_up_required</code></td><td>재승인 시간 초과</td><td>사용자에게 알리고 나중에 다시 시도</td></tr>
-    <tr><td>403 <code>aci_insufficient_scope</code></td><td>권한 범위 부족</td><td>필요한 범위로 사용자 동의를 다시 받기</td></tr>
-    <tr><td>403 <code>aci_limit_exceeded</code> / <code>aci_step_up_denied</code></td><td>금액 한도 초과 / 사용자가 거부</td><td><strong>재시도하지 않습니다.</strong> 사용자에게 결과를 전달합니다(거부 영수증 포함).</td></tr>
-    <tr><td>409 / 422 <code>aci_idempotency_error</code></td><td>같은 키 처리 중 / 같은 키에 다른 내용</td><td>409면 잠시 뒤 같은 키로 재시도. 422면 내용이 바뀐 새 요청이므로 새 키 사용</td></tr>
-    <tr><td>429 <code>aci_rate_limited</code></td><td>요청량 한도 또는 재승인 요청 한도 초과</td><td><code>Retry-After</code>만큼 기다린 뒤 재시도</td></tr>
-    <tr><td>502 / 504 <code>aci_upstream_outcome_unknown</code></td><td>서비스가 실행했는지 알 수 없음</td><td><strong>같은 키로만</strong> 재시도합니다(같은 결과가 돌아옴). 새 키로 다시 보내면 이중 실행 위험이 있습니다.</td></tr>
-    <tr><td>503 <code>aci_unavailable</code></td><td>게이트웨이 상태 저장소 장애</td><td>잠시 뒤 같은 키로 재시도</td></tr>
+    <tr><td>401 <code>aci_signature_invalid</code> / <code>aci_signature_replay</code></td><td>Signature or directory problem / nonce reused</td><td>Check the signature construction, the clock, and the directory signature, then sign again with a new nonce</td></tr>
+    <tr><td>401 <code>aci_token_invalid</code></td><td>Token expired, audience mismatch, or DPoP error</td><td>Refresh the token and generate a new DPoP proof</td></tr>
+    <tr><td>401 <code>aci_step_up_required</code></td><td>Re-approval timed out</td><td>Tell the user and try again later</td></tr>
+    <tr><td>403 <code>aci_insufficient_scope</code></td><td>Scope is insufficient</td><td>Get user consent again with the required scope</td></tr>
+    <tr><td>403 <code>aci_limit_exceeded</code> / <code>aci_step_up_denied</code></td><td>Amount limit exceeded / the user declined</td><td><strong>Do not retry.</strong> Report the result to the user (including the denial receipt).</td></tr>
+    <tr><td>409 / 422 <code>aci_idempotency_error</code></td><td>The same key is still being processed / the same key was used with different content</td><td>For 409, retry with the same key after a short wait. For 422, the content has changed and this is a new request, so use a new key</td></tr>
+    <tr><td>429 <code>aci_rate_limited</code></td><td>Request rate limit or re-approval request limit exceeded</td><td>Wait for the <code>Retry-After</code> period, then retry</td></tr>
+    <tr><td>502 / 504 <code>aci_upstream_outcome_unknown</code></td><td>It is unknown whether the service executed the request</td><td>Retry <strong>only with the same key</strong> (the same result is returned). Sending it again with a new key risks double execution.</td></tr>
+    <tr><td>503 <code>aci_unavailable</code></td><td>The gateway state store has failed</td><td>Retry with the same key after a short wait</td></tr>
   </tbody>
 </table></div>
 
-<h3>C. 인가 서버 연결</h3>
+<h3>C. Connecting an authorization server</h3>
 <ul>
-  <li><strong>접근 토큰:</strong> RFC 9068 JWT(<code>typ: at+jwt</code>)를 씁니다.
+  <li><strong>Access token:</strong> Use an RFC 9068 JWT (<code>typ: at+jwt</code>).
     <ul>
-      <li><code>aud</code>에는 게이트웨이의 MCP 주소를 넣고, <code>scope</code>, <code>sub</code>, <code>exp</code>, <code>jti</code>도 넣습니다.</li>
-      <li>변경 작업용 토큰에는 <code>cnf.jkt</code>(에이전트 DPoP 키 지문)를 추가합니다.</li>
+      <li>Set <code>aud</code> to the gateway's MCP address, and also include <code>scope</code>, <code>sub</code>, <code>exp</code>, and <code>jti</code>.</li>
+      <li>Add <code>cnf.jkt</code> (the thumbprint of the agent's DPoP key) to tokens for mutating operations.</li>
     </ul></li>
-  <li><strong>금액 한도:</strong> <code>authorization_details</code>에 <code>{"type": "aci_purchase", "max_amount": {"currency": "KRW", "value": 50000}, "max_uses": 1, "valid_until": ...}</code> 형식으로 넣습니다. 사용량은 위임(grant) 단위로 세므로, 토큰을 다시 발급받아도 한도가 초기화되지 않습니다.</li>
-  <li><strong>재승인(CIBA):</strong> 게이트웨이가 백채널 인증 엔드포인트에 <code>login_hint</code>(사용자)와 <code>binding_message</code>(서비스가 만든 문구)를 보내고 결과를 폴링합니다. 알림 폭주를 막기 위해 다음 제한을 둡니다.
+  <li><strong>Amount limit:</strong> Put it in <code>authorization_details</code> in the form <code>{"type": "aci_purchase", "max_amount": {"currency": "KRW", "value": 50000}, "max_uses": 1, "valid_until": ...}</code>. Usage is counted per delegation (grant), so reissuing a token does not reset the limit.</li>
+  <li><strong>Re-approval (CIBA):</strong> The gateway sends <code>login_hint</code> (the user) and <code>binding_message</code> (text built by the service) to the backchannel authentication endpoint and polls for the result. To prevent notification floods, the following limits apply.
     <ul>
-      <li>사용자당 진행 중인 요청은 1건까지</li>
-      <li>분당 5건까지</li>
-      <li>연속 3번 거부되면 10분간 요청을 보내지 않음</li>
+      <li>At most 1 pending request per user</li>
+      <li>At most 5 requests per minute</li>
+      <li>After 3 denials in a row, no requests are sent for 10 minutes</li>
     </ul></li>
-  <li><strong>검증 키:</strong> 토큰 서명 공개키 위치를 게이트웨이 설정 <code>authorization.jwks_uri</code>(또는 파일)에 적습니다.</li>
+  <li><strong>Verification keys:</strong> Put the location of the token-signing public keys in the gateway setting <code>authorization.jwks_uri</code> (or a file).</li>
 </ul>
 
-<h3>D. 운영·관제 연결</h3>
+<h3>D. Connecting operations and monitoring</h3>
 <ul>
-  <li><strong>지표:</strong> Prometheus가 수집할 주소는 둘 중 하나입니다.
+  <li><strong>Metrics:</strong> Prometheus scrapes one of two addresses.
     <ul>
-      <li>콘솔 플러그인을 쓰면 그 포트의 <code>/metrics</code></li>
-      <li>플러그인 없이 쓰면 <code>observability.metrics_bind</code>로 연 전용 포트</li>
+      <li>If you use the console plugin, <code>/metrics</code> on that port</li>
+      <li>If you do not use the plugin, a dedicated port opened with <code>observability.metrics_bind</code></li>
     </ul>
-    주요 지표는 다음과 같습니다.
+    The main metrics are as follows.
     <ul>
-      <li>요청 수·지연: <code>aci_requests_total</code>, <code>aci_request_duration_seconds</code></li>
-      <li>거부 사유: <code>aci_denials_total</code></li>
-      <li>결과 불명: <code>aci_upstream_requests_total{outcome="unknown"}</code></li>
-      <li>경보: <code>aci_alarms_total</code></li>
+      <li>Request count and latency: <code>aci_requests_total</code>, <code>aci_request_duration_seconds</code></li>
+      <li>Denial reasons: <code>aci_denials_total</code></li>
+      <li>Unknown outcome: <code>aci_upstream_requests_total{outcome="unknown"}</code></li>
+      <li>Alarms: <code>aci_alarms_total</code></li>
     </ul></li>
-  <li><strong>경보로 걸어 둘 것:</strong>
+  <li><strong>What to set alerts on:</strong>
     <ul>
-      <li>결과 불명 증가: 서비스 장애일 수 있고, 실제 처리 여부를 대사해야 합니다.</li>
-      <li>영수증 발급 실패</li>
-      <li>상태 저장소 오류</li>
-      <li>디렉터리 서명 실패 급증</li>
+      <li>A rise in unknown outcomes: this may be a service outage, and you need to reconcile whether the requests were actually processed.</li>
+      <li>Receipt issuance failures</li>
+      <li>State store errors</li>
+      <li>A spike in directory signature failures</li>
     </ul></li>
-  <li><strong>감사:</strong>
+  <li><strong>Audit:</strong>
     <ul>
-      <li>콘솔의 영수증 화면에서 영수증 체인을 검증할 수 있습니다.</li>
-      <li>변경 이력 화면에서 누가 언제 무엇을 바꿨는지 보고, 이전 버전으로 되돌릴 수 있습니다.</li>
-      <li>사용자 식별자는 화면과 이벤트에 해시로만 나타납니다.</li>
+      <li>You can verify the receipt chain on the console's receipts screen.</li>
+      <li>The change history screen shows who changed what and when, and lets you roll back to an earlier version.</li>
+      <li>User identifiers appear only as hashes on screens and in events.</li>
     </ul></li>
 </ul>
 </section>
 
 <section id="roadmap" aria-labelledby="h-rm">
-<h2 id="h-rm"><span class="no">20</span>로드맵과 거버넌스</h2>
-<p>아래 일정은 제안입니다.</p>
+<h2 id="h-rm"><span class="no">20</span>Roadmap and governance</h2>
+<p>The schedule below is a proposal.</p>
 <div class="timeline">
-  <div class="tl"><span class="when">2027 1분기</span><p>규격 v0.2 공개, 게이트웨이 프로토타입(L1·L2 + 서명 영수증), 에이전트용 SDK 초판</p></div>
-  <div class="tl"><span class="when">2027 2분기</span><p>예약 업종 시범 운영: 에이전트 운영사 2~3곳, 서비스 제공자 3~5곳. 결제 위험이 낮고 차단 갈등이 큰 영역부터 시작</p></div>
-  <div class="tl"><span class="when">2027 3분기</span><p>규격 v0.5, L3(거래·결제) 시범, 국내 PG 어댑터</p></div>
-  <div class="tl"><span class="when">2027 4분기</span><p>규격 v1.0, 쇼핑 업종 확대, TTA 단체표준 제안, MCP 확장으로 Agentic AI Foundation에 제안</p></div>
+  <div class="tl"><span class="when">2027 Q1</span><p>Publish spec v0.2, gateway prototype (L1, L2 + signed receipts), first release of the agent SDK</p></div>
+  <div class="tl"><span class="when">2027 Q2</span><p>Pilot in the reservation sector: 2-3 agent operators and 3-5 service providers. Start with areas where payment risk is low and the conflict over blocking is large</p></div>
+  <div class="tl"><span class="when">2027 Q3</span><p>Spec v0.5, L3 (transactions and payments) pilot, domestic PG adapter</p></div>
+  <div class="tl"><span class="when">2027 Q4</span><p>Spec v1.0, expansion to the shopping sector, propose a TTA group standard, propose it to the Agentic AI Foundation as an MCP extension</p></div>
 </div>
-<h3>거버넌스</h3>
+<h3>Governance</h3>
 <ul>
-  <li>초기에는 공개 저장소에서 규격과 레퍼런스 구현을 함께 관리합니다.</li>
-  <li>에이전트 운영사와 서비스 제공자가 같은 비율로 참여하는 작업반을 둡니다. 한쪽만 있으면 채택이 멈춥니다.</li>
-  <li>안정화되면 국내 표준(TTA)과 국제 표준(MCP 생태계)으로 각각 이관합니다.</li>
+  <li>At first, the spec and the reference implementation are managed together in a public repository.</li>
+  <li>A working group is formed with agent operators and service providers participating in equal numbers. If only one side is present, adoption stalls.</li>
+  <li>Once stable, the work moves to a domestic standard (TTA) and an international standard (the MCP ecosystem) respectively.</li>
 </ul>
 </section>
 
 <section id="risks" aria-labelledby="h-risk">
-<h2 id="h-risk"><span class="no">21</span>미해결 과제</h2>
+<h2 id="h-risk"><span class="no">21</span>Open issues</h2>
 <div class="tablewrap"><table>
-  <thead><tr><th>과제</th><th>내용</th><th>대응 방향</th></tr></thead>
+  <thead><tr><th>Issue</th><th>Details</th><th>Direction</th></tr></thead>
   <tbody>
-    <tr><td>결제 표준 경쟁</td><td>AP2·ACP·카드사 규약 중 무엇이 남을지 불확실</td><td>어댑터 구조로 특정 규약에 묶이지 않음, 승인 기록만 표준화</td></tr>
-    <tr><td>참여 유인</td><td>초기에 서비스 제공자가 열 이유가 약함</td><td>L1만으로 사기·부하 감소 효과를 보여주고, 성과 수수료 모델 제시</td></tr>
-    <tr><td>고객 접점</td><td>서비스가 에이전트의 하청이 될 거란 우려</td><td>회원 계정 유지, 데이터 범위는 서비스가 결정, 브랜드 노출 필드</td></tr>
-    <tr><td>키 탈취</td><td>에이전트 키나 토큰이 털리면 대규모 오남용</td><td>짧은 토큰 수명, DPoP 바인딩, 키 폐기 목록, 이상 거래 시 자동 재승인</td></tr>
-    <tr><td>법적 불확실성</td><td>에이전트 주문의 법적 효력과 책임 배분</td><td>감독기관과 시범 운영 중 해석 정리, 필요 시 규제 샌드박스 활용</td></tr>
-    <tr><td>에이전트 신뢰 체계</td><td>서비스마다 운영사를 따로 심사하면 비용이 크고 진입 장벽이 됨</td><td>작업반의 공동 등록부·폐기 목록 검토(v0.5)</td></tr>
-    <tr><td>초안 표준의 변화</td><td>Web Bot Auth, Client ID Metadata Document, 멱등성 키, RateLimit 헤더가 아직 초안이라 바뀔 수 있음</td><td>ACI 버전마다 채택한 초안 버전을 고정, 적합성 테스트에 반영</td></tr>
-    <tr><td>다중 인스턴스 상태</td><td>게이트웨이를 여러 대 띄우면 한도·nonce·멱등성 상태가 갈라짐</td><td>공유 저장소 인터페이스 표준화, 레퍼런스 구현에 Redis 어댑터</td></tr>
+    <tr><td>Competing payment standards</td><td>It is unclear which of AP2, ACP, and the card network protocols will survive</td><td>An adapter structure avoids tying ACI to any one protocol, and only the approval record is standardized</td></tr>
+    <tr><td>Incentives to participate</td><td>Service providers have little reason to open up early on</td><td>Show the fraud and load reduction from L1 alone, and offer a performance-fee model</td></tr>
+    <tr><td>Customer touchpoint</td><td>Concern that services will become subcontractors of agents</td><td>Keep member accounts, let the service decide the data scope, and provide a brand display field</td></tr>
+    <tr><td>Key theft</td><td>If an agent key or token is stolen, abuse could be large-scale</td><td>Short token lifetime, DPoP binding, key revocation list, automatic re-approval on anomalous transactions</td></tr>
+    <tr><td>Legal uncertainty</td><td>The legal effect of agent orders and the allocation of liability</td><td>Settle the interpretation with regulators during the pilot, and use a regulatory sandbox if needed</td></tr>
+    <tr><td>Agent trust framework</td><td>If each service vets operators separately, the cost is high and it becomes a barrier to entry</td><td>Review a shared registry and revocation list run by the working group (v0.5)</td></tr>
+    <tr><td>Changes in draft standards</td><td>Web Bot Auth, Client ID Metadata Document, idempotency keys, and RateLimit headers are still drafts and may change</td><td>Pin the draft version adopted in each ACI version and reflect it in conformance tests</td></tr>
+    <tr><td>Multi-instance state</td><td>When several gateways run, limit, nonce, and idempotency state diverge</td><td>Standardize the shared store interface and include a Redis adapter in the reference implementation</td></tr>
   </tbody>
 </table></div>
 </section>
 
 <section id="refs" aria-labelledby="h-ref">
-<h2 id="h-ref"><span class="no">22</span>참고 표준</h2>
+<h2 id="h-ref"><span class="no">22</span>Referenced standards</h2>
 <div class="tablewrap"><table>
-  <thead><tr><th>표준</th><th>ACI에서의 쓰임</th><th>성숙도</th></tr></thead>
+  <thead><tr><th>Standard</th><th>How ACI uses it</th><th>Maturity</th></tr></thead>
   <tbody>
-    <tr><td>MCP</td><td>연결 층 (도구 호출, 인증 규격, elicitation)</td><td><span class="pill ok">사실상 표준</span></td></tr>
-    <tr><td>OAuth 2.1</td><td>사용자 인가</td><td><span class="pill ok">널리 사용</span></td></tr>
-    <tr><td>RFC 9728 / 8414 / 8707</td><td>리소스·인가 서버 메타데이터, 토큰 대상 지정</td><td><span class="pill ok">RFC</span></td></tr>
-    <tr><td>Client ID Metadata Document</td><td>사전 등록 없는 OAuth 클라이언트 (MCP 인증 규격에서 채택)</td><td><span class="pill mid">초안</span></td></tr>
-    <tr><td>RFC 9421 HTTP Message Signatures</td><td>에이전트 요청 서명</td><td><span class="pill ok">RFC</span></td></tr>
-    <tr><td>Web Bot Auth</td><td>에이전트 키 디렉터리, 서명 관례</td><td><span class="pill mid">IETF 초안</span></td></tr>
-    <tr><td>RFC 9396 RAR</td><td>금액·횟수·기간 한도</td><td><span class="pill ok">RFC</span></td></tr>
-    <tr><td>RFC 8693 Token Exchange</td><td>위임 체인과 권한 축소</td><td><span class="pill ok">RFC</span></td></tr>
-    <tr><td>RFC 9449 DPoP</td><td>토큰을 에이전트 키에 묶기</td><td><span class="pill ok">RFC</span></td></tr>
-    <tr><td>OpenID CIBA</td><td>고위험 작업 재승인</td><td><span class="pill ok">최종 규격</span></td></tr>
-    <tr><td>AP2 (Google)</td><td>구매 의도·장바구니 승인 증명</td><td><span class="pill low">경쟁 중</span></td></tr>
-    <tr><td>ACP (OpenAI·Stripe)</td><td>에이전트 결제 흐름, 결제 토큰</td><td><span class="pill low">경쟁 중</span></td></tr>
-    <tr><td>Visa Intelligent Commerce, Mastercard Agent Pay</td><td>카드사 에이전트 토큰</td><td><span class="pill low">경쟁 중</span></td></tr>
-    <tr><td>x402 (Coinbase)</td><td>호출당 소액결제 (선택)</td><td><span class="pill low">초기</span></td></tr>
-    <tr><td>A2A</td><td>에이전트 간 통신 (선택)</td><td><span class="pill mid">확산 중</span></td></tr>
-    <tr><td>RFC 9530 Digest Fields</td><td>요청 본문 다이제스트(Content-Digest)</td><td><span class="pill ok">RFC</span></td></tr>
-    <tr><td>RFC 9068 JWT Access Token</td><td>게이트웨이가 검증하는 접근 토큰 형식</td><td><span class="pill ok">RFC</span></td></tr>
-    <tr><td>RFC 9470 Step-Up Authentication</td><td>재승인 필요 신호</td><td><span class="pill ok">RFC</span></td></tr>
-    <tr><td>RFC 7009 Token Revocation</td><td>권한 회수</td><td><span class="pill ok">RFC</span></td></tr>
-    <tr><td>RFC 7638 / 6901 / 8785</td><td>JWK 지문(keyid), JSON Pointer(금액 경로), JSON 정규화(인자 해시)</td><td><span class="pill ok">RFC</span></td></tr>
-    <tr><td>Idempotency-Key 헤더</td><td>변경 작업 중복 실행 방지</td><td><span class="pill mid">IETF 초안</span></td></tr>
-    <tr><td>RateLimit 헤더</td><td>요청량 한도 안내</td><td><span class="pill mid">IETF 초안</span></td></tr>
-    <tr><td>OpenID Shared Signals (CAEP)</td><td>권한 회수 즉시 전파 (선택)</td><td><span class="pill mid">확산 중</span></td></tr>
+    <tr><td>MCP</td><td>Connection layer (tool calls, authorization spec, elicitation)</td><td><span class="pill ok">De facto standard</span></td></tr>
+    <tr><td>OAuth 2.1</td><td>User authorization</td><td><span class="pill ok">Widely used</span></td></tr>
+    <tr><td>RFC 9728 / 8414 / 8707</td><td>Resource and authorization server metadata, token audience designation</td><td><span class="pill ok">RFC</span></td></tr>
+    <tr><td>Client ID Metadata Document</td><td>OAuth clients without prior registration (adopted in the MCP authorization spec)</td><td><span class="pill mid">Draft</span></td></tr>
+    <tr><td>RFC 9421 HTTP Message Signatures</td><td>Signing agent requests</td><td><span class="pill ok">RFC</span></td></tr>
+    <tr><td>Web Bot Auth</td><td>Agent key directory, signing conventions</td><td><span class="pill mid">IETF draft</span></td></tr>
+    <tr><td>RFC 9396 RAR</td><td>Limits on amount, count, and period</td><td><span class="pill ok">RFC</span></td></tr>
+    <tr><td>RFC 8693 Token Exchange</td><td>Delegation chains and scope narrowing</td><td><span class="pill ok">RFC</span></td></tr>
+    <tr><td>RFC 9449 DPoP</td><td>Binding tokens to the agent key</td><td><span class="pill ok">RFC</span></td></tr>
+    <tr><td>OpenID CIBA</td><td>Re-approval for high-risk operations</td><td><span class="pill ok">Final spec</span></td></tr>
+    <tr><td>AP2 (Google)</td><td>Proof of purchase intent and cart approval</td><td><span class="pill low">Competing</span></td></tr>
+    <tr><td>ACP (OpenAI, Stripe)</td><td>Agent payment flow, payment tokens</td><td><span class="pill low">Competing</span></td></tr>
+    <tr><td>Visa Intelligent Commerce, Mastercard Agent Pay</td><td>Card network agent tokens</td><td><span class="pill low">Competing</span></td></tr>
+    <tr><td>x402 (Coinbase)</td><td>Per-call micropayments (optional)</td><td><span class="pill low">Early</span></td></tr>
+    <tr><td>A2A</td><td>Agent-to-agent communication (optional)</td><td><span class="pill mid">Spreading</span></td></tr>
+    <tr><td>RFC 9530 Digest Fields</td><td>Request body digest (Content-Digest)</td><td><span class="pill ok">RFC</span></td></tr>
+    <tr><td>RFC 9068 JWT Access Token</td><td>Access token format that the gateway verifies</td><td><span class="pill ok">RFC</span></td></tr>
+    <tr><td>RFC 9470 Step-Up Authentication</td><td>Signal that re-approval is needed</td><td><span class="pill ok">RFC</span></td></tr>
+    <tr><td>RFC 7009 Token Revocation</td><td>Revoking permissions</td><td><span class="pill ok">RFC</span></td></tr>
+    <tr><td>RFC 7638 / 6901 / 8785</td><td>JWK thumbprint (keyid), JSON Pointer (amount path), JSON canonicalization (argument hash)</td><td><span class="pill ok">RFC</span></td></tr>
+    <tr><td>Idempotency-Key header</td><td>Preventing duplicate execution of mutating operations</td><td><span class="pill mid">IETF draft</span></td></tr>
+    <tr><td>RateLimit headers</td><td>Advertising request rate limits</td><td><span class="pill mid">IETF draft</span></td></tr>
+    <tr><td>OpenID Shared Signals (CAEP)</td><td>Immediate propagation of permission revocation (optional)</td><td><span class="pill mid">Spreading</span></td></tr>
   </tbody>
 </table></div>
 </section>
 
 <section id="changelog" aria-labelledby="h-cl">
-<h2 id="h-cl"><span class="no">23</span>변경 이력</h2>
+<h2 id="h-cl"><span class="no">23</span>Change log</h2>
 <div class="tablewrap"><table>
-  <thead><tr><th>버전</th><th>날짜</th><th>변경</th></tr></thead>
+  <thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead>
   <tbody>
     <tr><td>0.3</td><td>2026-12-14</td><td>
       <ul style="margin:0;padding-left:18px">
-        <li>신설: 소프트웨어 스택과 처리 흐름(구성도·요청 처리 단계 도식), 설치 가이드, 연동 가이드(서비스·에이전트 운영사·인가 서버·관제)</li>
-        <li>인증: 키 디렉터리 응답 서명(디렉터리에 실린 키마다 서명, 만료 시각 필수, 캐시는 서명 만료까지)</li>
-        <li>신뢰성: 결과 불명 실패(타임아웃·연결 끊김·5xx)는 한도를 유지하고 같은 멱등 키로 재실행하지 않음, 서비스에도 멱등 키 전달</li>
-        <li>권한: 금액 한도 사용량을 토큰이 아닌 위임(grant) 단위로 계산, 재승인 알림 폭주 방지</li>
-        <li>레퍼런스 구현: 관측(지표·이벤트), 설정 관리자(검증·적용·이력·감사·되돌리기), 선택 설치형 관리 콘솔 플러그인</li>
+        <li>New: software stack and processing flow (component diagram and request processing step diagram), installation guide, integration guide (service, agent operator, authorization server, monitoring)</li>
+        <li>Authentication: signed key directory responses (one signature per key listed in the directory, expiry time required, cache valid until the signature expires)</li>
+        <li>Reliability: failures with unknown outcome (timeout, dropped connection, 5xx) keep the limit in place and are not re-executed with the same idempotency key, and the idempotency key is passed to the service as well</li>
+        <li>Authorization: amount limit usage is counted per delegation (grant) rather than per token, and re-approval notification floods are prevented</li>
+        <li>Reference implementation: observability (metrics, events), configuration manager (validate, apply, history, audit, roll back), optionally installed admin console plugin</li>
       </ul></td></tr>
     <tr><td>0.2</td><td>2026-12-08</td><td>
       <ul style="margin:0;padding-left:18px">
-        <li>매니페스트: <code>tools</code>(도구-범위 매핑, 금액 경로), <code>identity.signature</code>, <code>agent_registration</code>, <code>receipts</code>(검증 키, 보존 기간) 추가, <code>ACI-Version</code> 헤더</li>
-        <li>인증: 본문 다이제스트·사용자 토큰 헤더 서명 필수, 대상 서비스 고정, 유효 시간·nonce 재전송 방지, keyid는 JWK 지문, 에이전트 등록·키 디렉터리 조회 규칙(SSRF 방지)·키 교체, pairwise 사용자 식별자</li>
-        <li>권한: 동의 방식 값 정의, 게이트웨이의 한도 집행, 재승인 문구는 서비스가 생성, RFC 9470 단계 상향, 권한 회수</li>
-        <li>과금: 사용량 기록 필드와 과금 대상, 월 명세 대조</li>
-        <li>감사: 영수증 <code>iss</code>·<code>kid</code>·<code>prev</code>(해시 체인)·멱등성 키, 검증 키 공개, 거부 기록, 보존 기간</li>
-        <li>신설: 신뢰성(멱등성 키, 표준 오류 코드, 장애 시 동작), 보안 위협 모델, 변경 이력</li>
-        <li>준수 레벨, 국내 법·제도(기록 보존, 국외 이전), 레퍼런스 구현(게이트웨이 구조: FastAPI + Rust), 미해결 과제, 참고 표준 보강</li>
+        <li>Manifest: added <code>tools</code> (tool-to-scope mapping, amount path), <code>identity.signature</code>, <code>agent_registration</code>, <code>receipts</code> (verification keys, retention period), and the <code>ACI-Version</code> header</li>
+        <li>Authentication: body digest and user token header signing required, target service pinning, validity period and nonce replay prevention, keyid as JWK thumbprint, agent registration and key directory lookup rules (SSRF prevention), key rotation, pairwise user identifiers</li>
+        <li>Authorization: defined consent method values, gateway enforcement of limits, re-approval text generated by the service, RFC 9470 step-up, permission revocation</li>
+        <li>Billing: usage record fields and billable items, monthly statement reconciliation</li>
+        <li>Audit: receipt <code>iss</code>, <code>kid</code>, <code>prev</code> (hash chain), and idempotency key, publishing verification keys, denial records, retention period</li>
+        <li>New: reliability (idempotency keys, standard error codes, behavior during failures), security threat model, change log</li>
+        <li>Expanded conformance levels, domestic laws and regulations (record retention, cross-border transfer), reference implementation (gateway structure: FastAPI + Rust), open issues, and referenced standards</li>
       </ul></td></tr>
-    <tr><td>0.1</td><td>2026-12-08</td><td>최초 초안</td></tr>
+    <tr><td>0.1</td><td>2026-12-08</td><td>First draft</td></tr>
   </tbody>
 </table></div>
 </section>
 
-<footer class="doc">Agent Connect Interface 기술 제안서 v0.3 초안 · 2026-12-14 · 외부 표준 현황은 2026년 중반 기준이며 확정 전 재확인이 필요합니다.</footer>
+<footer class="doc">Agent Connect Interface Technical Proposal v0.3 draft · 2026-12-14 · The status of external standards is as of mid-2026 and should be rechecked before finalization.</footer>
 </main>
 </div>

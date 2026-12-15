@@ -4,7 +4,7 @@
 
 **AI 에이전트가 사용자를 대신해 서비스를 이용하게 하되, 안전하게, 사용자가 통제하고, 모든 호출을 기록으로 남깁니다.**
 
-📄 제안서 보기: **[agent-connect-interface.html](https://r2d209git.github.io/ACI/agent-connect-interface.html)** ([소스](agent-connect-interface.html) · [English](https://r2d209git.github.io/ACI/agent-connect-interface.en.html))
+📄 제안서 보기: **[agent-connect-interface.ko.html](https://r2d209git.github.io/ACI/agent-connect-interface.ko.html)** ([소스](agent-connect-interface.ko.html) · [English](https://r2d209git.github.io/ACI/agent-connect-interface.html))
 
 ---
 
@@ -154,7 +154,7 @@ bash examples/restaurant/run_demo.sh --admin    # 같은 시나리오 + 콘솔 h
 
 | 문서 | 내용 |
 |---|---|
-| [제안서 v0.3](https://r2d209git.github.io/ACI/agent-connect-interface.html) ([English](https://r2d209git.github.io/ACI/agent-connect-interface.en.html)) | 규격 본문. 17장(SW 스택·흐름), 18장(설치), 19장(연동)부터 읽기를 권함 |
+| [제안서 v0.3](https://r2d209git.github.io/ACI/agent-connect-interface.ko.html) ([English](https://r2d209git.github.io/ACI/agent-connect-interface.html)) | 규격 본문. 17장(SW 스택·흐름), 18장(설치), 19장(연동)부터 읽기를 권함 |
 | [`gateway/README.md`](gateway/README.md) | 게이트웨이 설정 항목 전체, 엔드포인트, 관측, 플러그인 규격 |
 | [`plugins/aci-admin/README.md`](plugins/aci-admin/README.md) | 관리 콘솔: 설치, 토큰, 보안 |
 | [`docs/design/`](docs/design) | 구현 계약서: 게이트웨이 아키텍처, 관리 콘솔 |
