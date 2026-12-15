@@ -76,6 +76,60 @@ Two mock agents call a real gateway every few seconds:
 - **A**, a well-behaved concierge
 - **B**, a bargain hunter that tries forged signatures, stolen tokens, replays, over-limit payments and request floods
 
+**What is running** (everything except the gateway is a mock):
+
+```mermaid
+flowchart LR
+  subgraph SIM["Simulator :8007"]
+    A["Agent A<br/>concierge"]
+    B["Agent B<br/>bargain hunter"]
+    UI["Simulator page<br/>expected vs actual"]
+  end
+  GW["ACI gateway :8000<br/>(real code)"]
+  UP["Fake restaurant API :9000"]
+  DA["Key directory A :9100"]
+  DB["Key directory B :9110"]
+  PH["Mock phone / auth server :9200<br/>approve or deny payments"]
+  CON["Admin console :8010"]
+
+  A -- "signed MCP request" --> GW
+  B -- "signed MCP request<br/>(often forged on purpose)" --> GW
+  GW -- "fetch agent public key" --> DA
+  GW -- "fetch agent public key" --> DB
+  GW -- "ask user to approve payment" --> PH
+  GW -- "plain REST call" --> UP
+  GW -- "response + signed receipt" --> SIM
+  GW -. "metrics, events, receipts" .-> CON
+  SIM --> UI
+```
+
+**One payment call, step by step:**
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Ag as Agent A
+  participant GW as ACI gateway
+  participant Dir as Key directory
+  participant Ph as User's phone (mock)
+  participant Svc as Restaurant API
+  participant Sim as Simulator page
+
+  Ag->>Ag: get user token (scope, 50,000 KRW limit) and sign request
+  Ag->>GW: tools/call reservation.create
+  GW->>Dir: who is this? (fetch signed public key)
+  Dir-->>GW: key
+  GW->>GW: check signature, replay, token, scope, limit
+  GW->>Ph: "Example Restaurant 18:00, 2 people, deposit 30,000 KRW?"
+  Ph-->>GW: approved
+  GW->>Svc: POST /reservations
+  Svc-->>GW: confirmed
+  GW-->>Ag: result + signed receipt
+  Ag->>Sim: expected 200 / actual 200 → match
+```
+
+If B sends a forged or over-limit request, the gateway stops it at the check step (401/403/429) and never calls the restaurant API. The simulator marks that as a **match**, because blocking was the expected answer.
+
 The simulator page (`:8007`) shows, for each call, what ACI *should* answer next to what it *did* answer, plus a mock phone where you approve or deny payments.
 The admin console (`:8010`) shows the same traffic from the operator's side.
 `./start.sh --local` binds to localhost only. To change the address it prints, set `ACI_PUBLIC_HOST` in a git-ignored `.env.local` file.
