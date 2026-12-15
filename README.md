@@ -9,7 +9,7 @@ MCP 위의 확장 프로필로 정의하며, 이 저장소에는 다음이 함�
 
 | 문서 | 내용 |
 |---|---|
-| [`agent-connect-interface.html`](agent-connect-interface.html) | 기술 제안서 v0.3 |
+| [`agent-connect-interface.html`](https://raw.githack.com/r2d209git/ACI/main/agent-connect-interface.html) ([소스](agent-connect-interface.html)) | 기술 제안서 v0.3 (링크를 누르면 웹페이지로 열림) |
 | [`gateway/README.md`](gateway/README.md) | 게이트웨이 설정 항목 전체, 엔드포인트, 관측, 플러그인 규격 |
 | [`plugins/aci-admin/README.md`](plugins/aci-admin/README.md) | 관리 콘솔 플러그인: 설치, 토큰, 보안 |
 | [`docs/design/`](docs/design) | 구현 계약서: 게이트웨이 아키텍처, 관리 콘솔 |
