@@ -1,62 +1,163 @@
+**English** | [한국어](README.ko.md)
+
 # ACI — Agent Connect Interface
 
-ACI는 AI 에이전트가 사용자를 대신해 서비스를 이용할 때 필요한 인증·권한·과금(AAA) 규약입니다.
-MCP 위의 확장 프로필로 정의하며, 이 저장소에는 다음이 함께 들어 있습니다.
+**Let AI agents use your service on a user's behalf — safely, with the user in control and every call on record.**
 
-- 규격 제안서
-- 기존 서비스 앞에 두는 레퍼런스 게이트웨이
-- 선택 설치형 관리 콘솔
+📄 Read the proposal: **[agent-connect-interface.html](https://r2d209git.github.io/ACI/agent-connect-interface.html)** ([source](agent-connect-interface.html))
 
-| 문서 | 내용 |
-|---|---|
-| [`agent-connect-interface.html`](https://r2d209git.github.io/ACI/agent-connect-interface.html) ([소스](agent-connect-interface.html)) | 기술 제안서 v0.3 (링크를 누르면 웹페이지로 열림) |
-| [`gateway/README.md`](gateway/README.md) | 게이트웨이 설정 항목 전체, 엔드포인트, 관측, 플러그인 규격 |
-| [`plugins/aci-admin/README.md`](plugins/aci-admin/README.md) | 관리 콘솔 플러그인: 설치, 토큰, 보안 |
-| [`docs/design/`](docs/design) | 구현 계약서: 게이트웨이 아키텍처, 관리 콘솔 |
-| [`docs/reviews/`](docs/reviews) | 보안 리뷰 보고서와 수정 확인 기록 |
+---
 
-제안서에서 처음 읽을 곳:
+## Why ACI?
 
-- 17장: SW 스택·흐름 도식
-- 18장: 설치 가이드
-- 19장: 연동 가이드
+AI agents are starting to do real things for people: book a table, buy a ticket, cancel an order.
+Today's services were built for humans clicking buttons, so when an agent shows up the service can't answer three basic questions:
 
-## 구성
+| Question | Without ACI | With ACI |
+|---|---|---|
+| **Who is calling?** | Just an API key — could be anyone who copied it | Every request is signed by the agent's key, published in a signed key directory |
+| **What is it allowed to do?** | All or nothing | The user grants a scoped token: *"search freely, book up to ₩50,000, 3 times"* |
+| **Did the user really agree?** | No way to tell | Risky actions (payments) pop up on the user's phone for approval first |
+
+And afterwards, **what happened?** ACI issues a signed receipt for every call, allowed or denied, so the service, the user and the agent all hold the same verifiable record.
+
+ACI is an extension profile on top of [MCP](https://modelcontextprotocol.io), the protocol agents already use to call tools. It invents no new cryptography; it combines existing standards: HTTP Message Signatures (RFC 9421), Web Bot Auth key directories, OAuth DPoP (RFC 9449), Rich Authorization Requests (RFC 9396) and CIBA.
+
+## How it works
+
+You don't rewrite your service. You put the **ACI gateway** in front of it:
 
 ```
-core/                 Rust 핵심 엔진 aci_core (PyO3): 서명·JWS·DPoP·디렉터리 서명·JCS·요청량·nonce
-gateway/              aci-gateway (Python · FastAPI): 파이프라인, 정책, 트랜잭션, 기록, 설정 관리자, 관측, 플러그인 규격
-plugins/aci-admin/    aci-admin (선택): 관리 API + 콘솔 SPA(web/, React · TypeScript) + /metrics
-examples/restaurant/  종단 데모: 가짜 서비스·키 디렉터리·인가 서버 + 15단계 시나리오
-tools/                개발 보조 스크립트
+  AI agent ──signed MCP request──▶  ACI gateway  ──plain REST call──▶  your existing service
+                                       │  1. who?     check the signature against the agent's key directory
+                                       │  2. allowed? check the user's token: scope, amount limit, rate limit
+                                       │  3. agreed?  ask the user's phone for approval on risky actions
+                                       │  4. record   sign a receipt, count usage for billing
+                                       ▼
+                                   admin console (optional): traffic, denials, receipts, live config
 ```
 
-게이트웨이만 설치해도 모든 기능(L1~L3)이 동작합니다. 관리 콘솔은 `plugins:`에 이름을 적었을 때만 불러옵니다.
+## How to use it
 
-## 빠른 시작
+### If you run a service
+
+1. Install the gateway (see [Quick start](#quick-start)).
+2. Describe your API as tools in one YAML file: which endpoint to call, which permission it needs, what needs the user's approval.
+
+   ```yaml
+   upstream: { type: rest, base_url: "http://127.0.0.1:9000" }   # your existing service
+   tools:
+     reservation.create:
+       scope: "aci:purchase"            # permission the user must grant
+       mutating: true
+       amount: { value: "/deposit", currency_const: "KRW" }   # checked against the user's limit
+       approval_message: "{service} {date} {time}, deposit {deposit:,} KRW"  # shown on the phone
+       rest: { method: POST, path: "/reservations" }
+   ```
+   A complete example: [`examples/restaurant/gateway.yaml`](examples/restaurant/gateway.yaml). Every option: [`gateway/README.md`](gateway/README.md).
+3. Run the gateway and give agents its MCP URL. Optionally add the admin console to watch traffic and change settings live.
+
+### If you build an agent
+
+1. Publish your public key in a signed key directory (`/.well-known/http-message-signatures-directory`) and ask the service to list it.
+2. Get a token from the user, through the service's authorization server, with the scopes and limits you need.
+3. Sign every MCP request with your key, and keep the receipts you get back.
+
+A working Python client in about 100 lines: [`examples/restaurant/aci_client.py`](examples/restaurant/aci_client.py). Step-by-step guide: chapter 19 of the proposal.
+
+## See it live (simulator)
+
+```bash
+./start.sh     # start everything in the background
+./stop.sh      # stop everything
+```
+
+Two mock agents call a real gateway every few seconds:
+- **A**, a well-behaved concierge
+- **B**, a bargain hunter that tries forged signatures, stolen tokens, replays, over-limit payments and request floods
+
+The simulator page (`:8007`) shows, for each call, what ACI *should* answer next to what it *did* answer, plus a mock phone where you approve or deny payments.
+The admin console (`:8010`) shows the same traffic from the operator's side.
+`./start.sh --local` binds to localhost only. To change the address it prints, set `ACI_PUBLIC_HOST` in a git-ignored `.env.local` file.
+
+### Opening the console and the simulator
+
+`./start.sh` prints both addresses when it is ready:
+
+```
+admin console : http://<host>:8010/admin/
+simulator     : http://<host>:8007/#t=<simulator token>
+```
+
+**Admin console (`:8010/admin/`)**: log in with an admin token. A token is either `editor` (can change settings) or `viewer` (read only).
+
+- **Your own token (recommended)**: create it once and it keeps working across restarts.
+
+  ```bash
+  cd examples/restaurant
+  ../../.venv/bin/python admin_config.py add-token --name alice --role editor   # or --role viewer
+  ```
+  - The token (`aci_adm_…`) is printed **only once**. Save it somewhere safe, such as a password manager.
+  - Only its SHA-256 digest is stored, in `examples/restaurant/keys/admin-tokens.yaml` (git-ignored), and it is loaded on every start.
+  - Run `./stop.sh && ./start.sh` once after adding it.
+  - Lost it, or want a new one? Run the same command with the same `--name`. The old token stops working and a new one is printed.
+  - To remove a token, delete its line from `keys/admin-tokens.yaml` and restart.
+- **Demo tokens**: `start.sh` also creates `demo-editor` and `demo-viewer` tokens in `examples/restaurant/var/admin-tokens.txt`. They change on **every start**, so use them only for a quick look.
+
+The browser keeps you logged in until the tab is closed (session storage).
+
+**Simulator (`:8007`)**: open the full URL that `start.sh` printed. The `#t=…` part is the access token.
+
+- The token is created on first start and saved in `examples/restaurant/var/sim-token.txt` (owner-only). The same token, and so the same URL, is reused on every start.
+- To issue a new one, delete that file and restart. The old URL then stops working.
+- The `#t=` part never leaves your browser (browsers don't send URL fragments to the server). Still, treat the full URL like a password.
+- With `./start.sh --local`, no token is needed. Reach it through an SSH tunnel: `ssh -L 8010:127.0.0.1:8010 -L 8007:127.0.0.1:8007 <host>`, then open `http://127.0.0.1:8007/`.
+
+All plaintext tokens and keys stay in git-ignored folders (`keys/`, `var/`) and are never committed.
+
+## Stack
+
+| Part | What it does | Built with |
+|---|---|---|
+| [`core/`](core) | Security engine: signatures, tokens, DPoP, nonce and rate checks | Rust (called from Python via PyO3) |
+| [`gateway/`](gateway) | The gateway: request pipeline, policies, receipts, usage metering, config | Python 3.12 · FastAPI |
+| [`plugins/aci-admin/`](plugins/aci-admin) | Optional admin console and `/metrics` | Python API + React · TypeScript UI |
+| [`examples/restaurant/`](examples/restaurant) | End-to-end demo: fake restaurant API, agent key directories, mock phone-approval server, simulator | Python |
+| [`docs/`](docs) | Design contracts and security review reports | — |
+
+The gateway alone delivers every protocol feature. The console loads only when listed under `plugins:` in the config.
+
+## Quick start
+
+Requires Python 3.12 and a Rust toolchain.
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install maturin
 (cd core/aci-core-py && VIRTUAL_ENV=$PWD/../../.venv ../../.venv/bin/maturin develop --release)
-.venv/bin/pip install -e gateway
-bash examples/restaurant/run_demo.sh                 # 게이트웨이만
-.venv/bin/pip install -e plugins/aci-admin
-bash examples/restaurant/run_demo.sh --admin         # 콘솔 http://127.0.0.1:9101/admin/
-bash examples/restaurant/run_sim.sh                  # 실시간 시뮬레이션: 콘솔 :8010, 시뮬레이터 :8007
-./start.sh   /   ./stop.sh                           # 위 시뮬레이션 전체를 백그라운드로 켜고 끄기 (--local: 내부 전용)
+.venv/bin/pip install -e gateway -e plugins/aci-admin
+
+bash examples/restaurant/run_demo.sh            # one scripted walk-through, gateway only
+bash examples/restaurant/run_demo.sh --admin    # same, with the console at http://127.0.0.1:9101/admin/
+./start.sh                                      # live simulation: console :8010, simulator :8007
 ```
 
-`run_sim.sh` 는 에이전트 목업 2개(A 컨시어지, B 바겐헌터)가 실제 게이트웨이를 계속 호출하게 둡니다.
-시뮬레이터 화면(:8007)에는 시나리오마다 기대한 응답과 실제 응답이 나란히 나오고, 사용자 폰의 CIBA 승인·거부 문구와 보완사항 메모 칸이 있습니다.
-메모는 `var/sim-notes.md` 에 저장됩니다. 원격에서는 `ssh -L 8010:127.0.0.1:8010 -L 8007:127.0.0.1:8007 <host>` 로 접속합니다.
-
-## 테스트
+## Tests
 
 ```bash
-(cd core && cargo test)                               # Rust 핵심 엔진
+(cd core && cargo test)
 .venv/bin/pytest gateway/tests core/aci-core-py/tests --cov=aci_gateway
 (cd plugins/aci-admin && ../../.venv/bin/pytest tests --cov=aci_admin)
-(cd plugins/aci-admin/web && pnpm install && pnpm test && pnpm build)   # 콘솔 화면(빌드 결과는 aci_admin/static)
+(cd plugins/aci-admin/web && pnpm install && pnpm test && pnpm build)   # console UI (build goes to aci_admin/static)
 ```
 
-게이트웨이 테스트에는 `aci_admin`을 설치하지 않은 상태에서도 core 스위트가 통과하는지 확인하는 테스트가 들어 있습니다.
+## Documents
+
+| Document | Contents |
+|---|---|
+| [Proposal v0.3](https://r2d209git.github.io/ACI/agent-connect-interface.html) | The specification. Start with ch. 17 (stack & flows), 18 (install), 19 (integration) |
+| [`gateway/README.md`](gateway/README.md) | All gateway settings, endpoints, observability, plugin interface |
+| [`plugins/aci-admin/README.md`](plugins/aci-admin/README.md) | Admin console: install, tokens, security |
+| [`docs/design/`](docs/design) | Implementation contracts: gateway architecture, admin console |
+| [`docs/reviews/`](docs/reviews) | Security review reports and fix verification |
+
+Most documents other than this README are written in Korean.
